@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion, scroll reveals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* Reveals. A block below the fold waits 12 px low and clear, then rises once, over 640 ms, as it comes into the window.
+   Anything already on screen when the page opens is left alone, and the attribute is removed when the block has arrived. */
+[data-rv="pre"]{opacity:0;transform:translateY(12px)}
+[data-rv="in"]{opacity:1;transform:none;transition:opacity 640ms cubic-bezier(0.22,0.61,0.36,1),transform 640ms cubic-bezier(0.22,0.61,0.36,1);transition-delay:var(--rv-d,0ms)}
+@media (prefers-reduced-motion:reduce){[data-rv]{opacity:1!important;transform:none!important;transition:none!important}}
+@media print{[data-rv]{opacity:1!important;transform:none!important}}
+</style>
+</helmet>
+<span hidden></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1,"height":1}}'>
+// Scroll reveals, for the whole site. The header loads this on every page; one observer serves the document.
+// A block opts in with data-rv="" in its markup. Without this script, or with reduced motion, nothing is ever hidden.
+class Component extends DCLogic {
+componentDidMount() {
+if (typeof window === 'undefined' || typeof document === 'undefined' || window.__dmReveal) return;
+window.__dmReveal = true;
+let calm = false;
+try {
+calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+calm = false;
+}
+const can = !calm && 'IntersectionObserver' in window && 'MutationObserver' in window;
+const clear = (el) => {
+el.removeAttribute('data-rv');
+el.style.removeProperty('--rv-d');
+};
+const reveal = (el, d) => {
+if (el.getAttribute('data-rv') !== 'pre') return;
+el.style.setProperty('--rv-d', d + 'ms');
+el.setAttribute('data-rv', 'in');
+setTimeout(() => clear(el), 640 + d + 80);
+};
+let io = null;
+const waiting = new Set();
+if (can) {
+io = new IntersectionObserver((entries) => {
+const hit = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+// Blocks that arrive together follow each other by 90 ms, up to 3 steps.
+hit.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+hit.forEach((el, i) => {
+io.unobserve(el);
+waiting.delete(el);
+reveal(el, Math.min(i, 3) * 90);
+});
+}, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
+}
+const take = (el) => {
+if (el.getAttribute('data-rv') !== '') return;
+if (!can) {
+clear(el);
+return;
+}
+const r = el.getBoundingClientRect();
+const vh = window.innerHeight || 800;
+const de = document.documentElement;
+// On screen, above it, or on a page that cannot scroll (a tall frame): leave it as it is. Below the fold: wait for it.
+if (r.bottom <= 0 || r.top < vh * 0.94 || (r.width === 0 && r.height === 0) || (de.scrollHeight || 0) <= vh + 8) {
+clear(el);
+return;
+}
+el.setAttribute('data-rv', 'pre');
+waiting.add(el);
+io.observe(el);
+};
+const scan = (root) => {
+if (!root || root.nodeType !== 1) return;
+if (root.matches && root.matches('[data-rv=""]')) take(root);
+if (root.querySelectorAll) root.querySelectorAll('[data-rv=""]').forEach(take);
+};
+scan(document.body);
+if (can) {
+const mo = new MutationObserver((list) => {
+list.forEach((m) => m.addedNodes.forEach(scan));
+});
+mo.observe(document.body, { childList: true, subtree: true });
+// At the very bottom of the page, whatever is still waiting arrives, so nothing can stay hidden.
+window.addEventListener('scroll', () => {
+if (!waiting.size) return;
+const de = document.documentElement;
+if ((window.scrollY || de.scrollTop || 0) + (window.innerHeight || 0) >= (de.scrollHeight || 0) - 2) {
+Array.from(waiting).forEach((el, i) => {
+io.unobserve(el);
+waiting.delete(el);
+reveal(el, Math.min(i, 3) * 90);
+});
+}
+}, { passive: true });
+}
+}
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

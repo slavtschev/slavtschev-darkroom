@@ -1,0 +1,63 @@
+---
+/**
+ * The head of /system: what the page is, how many tokens there are, and how to
+ * preview a direction. The counts come from the manifest, so they are right.
+ */
+import manifest from '~/lib/token-manifest.json';
+import { directions } from '~/lib/direction';
+
+const counts = {
+  all: manifest.tokens.length,
+  primitive: manifest.tokens.filter((t) => t.tier === 'primitive').length,
+  semantic: manifest.tokens.filter((t) => t.tier === 'semantic').length,
+  component: manifest.tokens.filter((t) => t.tier === 'component').length,
+};
+
+const previewable = directions.filter((name) => name !== 'default');
+---
+
+<header class="intro">
+  <h1 class="title">System</h1>
+  <p class="lead">
+    Every token the site has, rendered rather than described — {counts.all} in all:{' '}
+    {counts.primitive} primitives, {counts.semantic} semantic roles, {counts.component} component
+    dials. Colour is shown in both themes at once, and the fluid scales move as you resize the
+    window.
+  </p>
+  <p class="note">
+    {previewable.length > 0
+      ? `In development, add ?direction=${previewable[0]} to any URL to preview a direction — this page included.`
+      : 'No directions are defined yet. Add tokens/directions/<name>.json and it appears here.'}
+  </p>
+</header>
+
+<style>
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-loose);
+    padding-block-end: var(--space-block);
+  }
+
+  .title {
+    font-family: var(--type-title-family);
+    font-size: var(--type-title-size);
+    font-weight: var(--type-title-weight);
+    line-height: var(--type-title-line-height);
+    letter-spacing: var(--type-title-tracking);
+  }
+
+  .lead {
+    max-width: var(--type-measure-text);
+    font-family: var(--type-lead-family);
+    font-size: var(--type-lead-size);
+    font-weight: var(--type-lead-weight);
+    line-height: var(--type-lead-line-height);
+  }
+
+  .note {
+    max-width: var(--type-measure-text);
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+  }
+</style>

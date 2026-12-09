@@ -1,0 +1,67 @@
+{
+  "space": {
+    "section": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.96}",
+        "max": "{space.160}",
+        "preferred": "11vw"
+      },
+      "$description": "Between major sections, and before the footer."
+    },
+    "section-minor": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.64}",
+        "max": "{space.96}",
+        "preferred": "6.7vw"
+      },
+      "$description": "A section continuing the one before it."
+    },
+    "head-gap": {
+      "$type": "dimension",
+      "$value": "{space.12}",
+      "$description": "A label to its hairline."
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "The grid gutter, at every width."
+    },
+    "block": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$description": "Between blocks inside one section."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "Inside a list row, above and below its content."
+    },
+    "stack-tight": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "A line to the line it belongs to: a title to its meta."
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": "{space.16}",
+      "$description": "The usual gap between stacked things."
+    },
+    "stack-loose": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "Stacked things that are separate thoughts."
+    },
+    "inline": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "Between two things on one line: a value and its unit, a label and its figure."
+    },
+    "inset": {
+      "$type": "dimension",
+      "$value": "{space.12}",
+      "$description": "Inside a small box: a chip, a table cell, the skip link."
+    }
+  }
+}

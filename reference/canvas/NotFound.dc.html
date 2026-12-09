@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>404, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+@keyframes dm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dm-in{animation:dm-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+@media (prefers-reduced-motion:reduce){.dm-in{animation:none!important}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="none" hint-size="100%,72px"></dc-import>
+<main style="padding: 0 var(--dm-side, clamp(20px, 3.4vw, 48px))" class="dm-page">
+<section aria-labelledby="nf-title" style="padding-top: clamp(96px, 11vw, 160px)">
+<div class="dm-in" style="--i: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">404</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Not found</span>
+</div>
+<h1 id="nf-title" class="dm-in" style="--i: 1; margin: 0; padding-top: 48px; max-width: 12em; font-size: clamp(36px, 6.1vw, 88px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em">This address leads nowhere.</h1>
+<p class="dm-in" style="--i: 2; margin: 0; padding-top: 24px; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: {{t.muted}}">Every page on the site is below.</p>
+</section>
+<section aria-labelledby="nf-pages" style="padding-top: clamp(64px, 6.7vw, 96px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="nf-pages" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">The site</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{count}}</span>
+</div>
+<ol data-rv="" style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{pages}}" as="p" hint-placeholder-count="8">
+<li><dc-import name="Row" theme="{{theme}}" idx="{{p.idx}}" title="{{p.title}}" line="{{p.line}}" years="{{p.kind}}" href="{{p.href}}" hint-size="100%,130px"></dc-import></li>
+</sc-for>
+</ol>
+</section>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2080}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const PAGES = [
+['Home', 'Work', 'The case studies and notes: how the work gets made.', 'Page'],
+['Work', 'Pieces', 'Design pieces, outside the case studies.', 'Page'],
+['About', 'Info', 'Roles, tools and photography.', 'Page'],
+['Yettel', 'Yettel', 'Ads and campaigns, and the design process behind them.', 'Case study'],
+['Storytel', 'Storytel', 'Campaign videos for many markets, and the automation behind them.', 'Case study'],
+['Polyglot', 'Polyglot', 'My After Effects localization panel, imagined as a web platform.', 'Case study'],
+['Photography', 'Photography sites', '4 sites for photographers, each built a different way.', 'Case study'],
+['Note', 'Vibe Flow: vibe coding in After Effects', 'How I built a localization extension for After Effects by prompting.', 'Note']
+];
+return {
+theme,
+t: T[theme],
+count: PAGES.length + ' pages',
+pages: PAGES.map((p, i) => ({ idx: '0' + (i + 1), title: p[1], line: p[2], kind: p[3], href: link(p[0]) }))
+};
+}
+}
+</script>
+</body>
+</html>

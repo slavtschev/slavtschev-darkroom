@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pieces, the design pieces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&family=Martian+Mono:wght@500&display=swap">
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+.pc-f:hover{color:var(--pc-fg)!important}
+.pc-bar::-webkit-scrollbar{display:none}
+/* The filter dot is out of the flow: it sits in the gap before its label, so choosing a filter moves nothing. The bar reaches 16 px past the
+   page edge so the first dot is not clipped. */
+.pc-bar{margin-left:-16px;padding-left:16px}
+.pc-f{position:relative}
+.pc-dot{position:absolute;left:-14px;top:50%;width:8px;height:8px;margin-top:-4px;background:var(--pc-signal);opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+.pc-f[aria-pressed="true"] .pc-dot{opacity:1;transform:scale(1)}
+/* Page intro: the heading, the filters and the first cards rise 12 px and fade in over 640 ms, 90 ms apart. */
+@keyframes dm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dm-in{animation:dm-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+/* Choosing a filter: the cards that come up rise 8 px and fade in, 30 ms apart. The two names alternate, so every choice plays again. */
+@keyframes pc-a{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pc-b{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pc-grid[data-p="a"]>li{animation:pc-a 240ms cubic-bezier(0.2,1,0.4,1) backwards;animation-delay:calc(min(var(--i,0), 5) * 30ms)}
+.pc-grid[data-p="b"]>li{animation:pc-b 240ms cubic-bezier(0.2,1,0.4,1) backwards;animation-delay:calc(min(var(--i,0), 5) * 30ms)}
+/* Pressing a card: the cover settles 1.5 %, so the click is felt before the viewer opens from it. */
+.pc-cover{transition:transform 120ms cubic-bezier(0.2,1,0.4,1)}
+.pc-card:active .pc-cover{transform:scale(0.985)}
+.pc-card{-webkit-tap-highlight-color:transparent}
+.pc-card:focus-visible{outline:2px solid var(--pc-signal);outline-offset:4px}
+/* A card is quiet. Pointing at it brings an outline square into the gap before its title and says what a click does. Nothing in the grid moves. */
+.pc-title{position:relative}
+.pc-td{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.pc-card:hover .pc-td{opacity:0.5;transform:scale(1)}}
+.pc-card:focus-visible .pc-td{opacity:0.5;transform:scale(1)}
+.pc-n2{display:none}
+@media (hover:hover){.pc-card:hover .pc-n1,.pc-card:focus-visible .pc-n1{display:none}.pc-card:hover .pc-n2,.pc-card:focus-visible .pc-n2{display:inline}}
+/* The viewer opens from the card that was pressed: the sheet fades in over 140 ms while it grows from 97 % to full size in 240 ms, the piece a touch more
+   (96 %), both on the ease-snap, so it settles at once. Closing is one quick fade and a 1.5 % shrink. One crossfade between versions. */
+@keyframes pv-fade{from{opacity:0}to{opacity:1}}
+@keyframes pv-grow{from{transform:scale(0.97)}to{transform:none}}
+@keyframes pv-art{from{transform:scale(0.96)}to{transform:none}}
+@keyframes pv-fadeout{from{opacity:1}to{opacity:0}}
+@keyframes pv-shrink{from{transform:none}to{transform:scale(0.985)}}
+.pv{transform-origin:var(--pv-ox,50%) var(--pv-oy,50%);animation:pv-fade 140ms linear both,pv-grow 240ms cubic-bezier(0.2,1,0.4,1) both}
+.pv[data-out="1"]{animation:pv-fadeout 160ms linear both,pv-shrink 160ms cubic-bezier(0.4,0,1,1) both}
+.pv-art{animation:pv-art 280ms cubic-bezier(0.2,1,0.4,1) 30ms backwards}
+.pv:focus{outline:none}
+.pv-slide{transition:opacity 200ms cubic-bezier(.2,1,.4,1)}
+.pv-sc{scrollbar-width:none}
+.pv-sc::-webkit-scrollbar{display:none}
+/* Close answers with the outline square before it; Go steps its arrow forward. */
+.pv-xl{position:relative}
+.pv-xd{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.pv-x:hover .pv-xd{opacity:0.5;transform:scale(1)}}
+.pv-x:focus-visible .pv-xd{opacity:0.5;transform:scale(1)}
+.pv-x:focus-visible,.pv-btn:focus-visible,.pv-go:focus-visible{outline:2px solid var(--pv-signal);outline-offset:2px}
+.pv-th:focus-visible{outline:2px solid var(--pv-signal);outline-offset:-2px}
+.pv-btn:hover{border-color:var(--pv-fg)!important}
+.pv-th{opacity:.55;transition:opacity 200ms cubic-bezier(.2,1,.4,1)}
+.pv-th:hover,.pv-th:focus-visible,.pv-th[aria-current="true"]{opacity:1}
+.pv-go svg{transition:transform 200ms cubic-bezier(.2,1,.4,1)}
+.pv-go:hover svg,.pv-go:focus-visible svg{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.pv,.pv[data-out="1"],.pv-art,.dm-in,.pc-grid>li{animation:none!important}.pv-slide,.pv-th,.pv-go svg,.pc-dot,.pc-td,.pv-xd,.pc-cover{transition:none}.pc-card:active .pc-cover{transform:none}}
+</style>
+</helmet>
+<div id="{{rootId}}" style="position: relative; --pc-fg: {{t.fg}}; --pc-signal: {{t.signal}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<div id="{{pageId}}">
+<dc-import name="Header" theme="{{theme}}" current="pieces" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<section id="pieces" aria-labelledby="pieces-title" style="padding: clamp(48px, 5.6vw, 80px) clamp(20px, 3.4vw, 48px) 0">
+<div class="dm-in" style="--i: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px">
+<h1 id="pieces-title" style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">Design Pieces</h1>
+<p aria-live="polite" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{countText}}</p>
+</div>
+<div class="dm-in" style="--i: 1; margin-top: 24px; border-bottom: 1px solid {{t.line}}">
+<div class="pc-bar" role="group" aria-label="Show pieces by type" style="display: flex; gap: 0 24px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="7">
+<button type="button" class="pc-f" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: {{f.color}}; font-family: inherit; font-size: 17px; line-height: 1; font-weight: 500; cursor: pointer; white-space: nowrap"><i class="pc-dot" aria-hidden="true"></i>{{f.label}}<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{f.count}}</span></button>
+</sc-for>
+</div>
+</div>
+<ul class="pc-grid" data-p="{{gridP}}" style="margin: 0; padding: 32px 0 0; list-style: none; display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}; align-items: start">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="9">
+<li class="{{c.cls}}" data-rv="{{c.rv}}" style="--i: {{c.i}}; min-width: 0">
+<button id="{{c.id}}" type="button" class="pc-card" aria-haspopup="dialog" aria-labelledby="{{c.tid}}" aria-describedby="{{c.did}}" onClick="{{c.open}}" style="display: flex; flex-direction: column; gap: 16px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+<span class="pc-cover" style="position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: {{c.bg}}">
+<sc-if value="{{c.img}}" hint-placeholder-val="{{true}}">
+<img src="{{c.src}}" alt="" draggable="false" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; box-sizing: border-box; padding: {{c.pad}}; object-fit: {{c.fit}}">
+</sc-if>
+<sc-if value="{{c.word}}" hint-placeholder-val="{{false}}">
+<span style="position: absolute; inset: 0; box-sizing: border-box; padding: 6%; display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; color: {{c.fg}}"><span style="font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; font-weight: 500; text-transform: uppercase; color: {{c.tagc}}">{{c.tag}}</span><span lang="{{c.lang}}" style="font-family: Manrope, Satoshi, sans-serif; font-weight: 700; font-size: {{c.size}}cqw; line-height: 1.1; letter-spacing: -0.035em; white-space: nowrap">{{c.text}}<span aria-hidden="true" style="display: inline-block; width: 0.075em; height: 0.8em; margin-left: 0.08em; background: {{c.caret}}; vertical-align: -0.06em"></span></span></span>
+</sc-if>
+<sc-if value="{{c.lock}}" hint-placeholder-val="{{false}}">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: {{c.bg}}; color: {{c.fg}}"><dc-import name="Lockup" cap="{{c.cap}}" script="{{c.script}}" switchable="{{no}}" hint-size="200px,24px"></dc-import></span>
+</sc-if>
+<sc-if value="{{c.slot}}" hint-placeholder-val="{{false}}">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; color: {{t.muted}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">{{c.text}}</span>
+</sc-if>
+</span>
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}"><span>{{c.kind}}</span><span style="flex: none; font-variant-numeric: tabular-nums"><span class="pc-n1">{{c.count}}</span><span class="pc-n2">Open</span></span></span>
+<span id="{{c.tid}}" class="pc-title" style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500"><span class="pc-td" aria-hidden="true"></span>{{c.title}}</span>
+<span id="{{c.did}}" style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: {{t.muted}}">{{c.line}}</span>
+</span>
+</button>
+</li>
+</sc-for>
+</ul>
+</section>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+<div id="{{vid}}" class="pv" data-out="{{out}}" role="dialog" aria-modal="true" aria-labelledby="{{titleId}}" tabindex="-1" style="--pv-fg: {{t.fg}}; --pv-signal: {{t.signal}}; --pv-pad: {{stagePad}}; --pv-ox: {{vOx}}px; --pv-oy: {{vOy}}px; position: {{vPos}}; top: {{vTop}}; right: 0; bottom: {{vBottom}}; left: 0; height: {{vH}}; z-index: 100; box-shadow: {{vFrame}}; box-sizing: border-box; display: grid; grid-template-columns: {{vCols}}; grid-template-rows: {{vRows}}; overflow-y: auto; overscroll-behavior: contain; background: {{t.bg}}; color: {{t.fg}}">
+<div style="grid-column: {{g.topC}}; grid-row: {{g.topR}}; box-sizing: border-box; min-width: 0; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: {{g.topPad}}; border-bottom: 1px solid {{t.line}}; border-left: {{g.sideLine}}">
+<span style="min-width: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{v.kind}}</span>
+<button id="{{xId}}" type="button" class="pv-x" onClick="{{close}}" style="flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: 17px; line-height: 1; font-weight: 500; cursor: pointer"><span class="pv-xl"><span class="pv-xd" aria-hidden="true"></span>Close</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M5 5l14 14"></path><path d="M19 5L5 19"></path></svg></button>
+</div>
+<div onPointerDown="{{sDown}}" onPointerUp="{{sUp}}" onPointerCancel="{{sCancel}}" onClick="{{sClick}}" role="group" aria-roledescription="carousel" aria-label="{{v.versions}}" style="grid-column: {{g.stageC}}; grid-row: {{g.stageR}}; position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: size; background: {{t.raised}}; touch-action: pan-y; user-select: none; -webkit-user-select: none">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+<div class="pv-slide" data-bd="1" role="group" aria-roledescription="slide" aria-label="{{s.n}}" aria-hidden="{{s.hidden}}" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: {{s.op}}; pointer-events: {{s.ev}}">
+<div class="pv-art" style="position: relative; flex: none; width: 70%; width: min(calc(100cqw - 2 * var(--pv-pad)), calc((100cqh - 2 * var(--pv-pad)) * {{s.r}})); aspect-ratio: {{s.ar}}">
+<sc-if value="{{s.img}}" hint-placeholder-val="{{true}}">
+<img src="{{s.src}}" alt="{{s.alt}}" draggable="false" style="display: block; width: 100%; height: 100%; object-fit: contain">
+</sc-if>
+<sc-if value="{{s.word}}" hint-placeholder-val="{{false}}">
+<div style="width: 100%; height: 100%; box-sizing: border-box; padding: 6%; display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; background: {{s.bg}}; color: {{s.fg}}"><span style="font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; font-weight: 500; text-transform: uppercase; color: {{s.tagc}}">{{s.tag}}</span><span lang="{{s.lang}}" style="font-family: Manrope, Satoshi, sans-serif; font-weight: 700; font-size: {{s.size}}cqw; line-height: 1.1; letter-spacing: -0.035em; white-space: nowrap">{{s.text}}<span aria-hidden="true" style="display: inline-block; width: 0.075em; height: 0.8em; margin-left: 0.08em; background: {{s.caret}}; vertical-align: -0.06em"></span></span></div>
+</sc-if>
+<sc-if value="{{s.lock}}" hint-placeholder-val="{{false}}">
+<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: {{s.bg}}; color: {{s.fg}}"><dc-import name="Lockup" cap="{{s.cap}}" script="{{s.script}}" switchable="{{no}}" hint-size="200px,24px"></dc-import></div>
+</sc-if>
+<sc-if value="{{s.slot}}" hint-placeholder-val="{{false}}">
+<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; box-sizing: border-box; background: {{s.bg}}; color: {{t.muted}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">{{s.text}}</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="grid-column: {{g.footC}}; grid-row: {{g.footR}}; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: {{g.footPad}}; border-top: 1px solid {{t.line}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px">
+<p aria-live="polite" style="margin: 0; flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: {{capSize}}px; line-height: 1.45; color: {{t.muted}}">{{caption}}</p>
+<sc-if value="{{many}}" hint-placeholder-val="{{true}}">
+<div style="flex: none; display: flex; align-items: center; gap: 16px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}; font-variant-numeric: tabular-nums; white-space: nowrap">{{counter}}</span>
+<sc-if value="{{arrows}}" hint-placeholder-val="{{true}}">
+<div style="display: flex">
+<button type="button" class="pv-btn" aria-label="Previous version" onClick="{{prev}}" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid {{t.line}}; background: none; color: inherit; cursor: pointer"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M20 12H5"></path><path d="m11 6-6 6 6 6"></path></svg></button>
+<button type="button" class="pv-btn" aria-label="Next version" onClick="{{next}}" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-left: -1px; padding: 0; border: 1px solid {{t.line}}; background: none; color: inherit; cursor: pointer"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg></button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{many}}" hint-placeholder-val="{{true}}">
+<div id="{{thBoxId}}" class="pv-sc" role="group" aria-label="Versions" style="position: relative; display: flex; gap: {{thGap}}px; overflow-x: auto">
+<sc-for list="{{thumbs}}" as="th" hint-placeholder-count="5">
+<button id="{{th.id}}" type="button" class="pv-th" aria-label="{{th.label}}" aria-current="{{th.on}}" onClick="{{th.go}}" style="position: relative; flex: 1 1 0; min-width: 28px; max-width: {{thSize}}px; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; overflow: hidden; background: {{th.bg}}; color: {{th.fg}}; cursor: pointer">
+<sc-if value="{{th.img}}" hint-placeholder-val="{{true}}">
+<img src="{{th.src}}" alt="" draggable="false" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 4px; object-fit: contain">
+</sc-if>
+<sc-if value="{{th.word}}" hint-placeholder-val="{{false}}">
+<span style="font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: 0.04em">{{th.text}}</span>
+</sc-if>
+<sc-if value="{{th.lock}}" hint-placeholder-val="{{false}}">
+<dc-import name="Lockup" cap="{{th.cap}}" script="{{th.script}}" switchable="{{no}}" hint-size="40px,5px"></dc-import>
+</sc-if>
+<i aria-hidden="true" style="position: absolute; inset: 0; box-sizing: border-box; border: 2px solid {{th.ring}}; pointer-events: none"></i>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="grid-column: {{g.bodyC}}; grid-row: {{g.bodyR}}; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: {{g.bodyPad}}; border-left: {{g.sideLine}}; border-top: {{g.bodyTop}}">
+<h2 id="{{titleId}}" style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">{{v.title}}</h2>
+<p style="margin: 0; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: {{t.muted}}">{{v.line}}</p>
+<p style="margin: 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{v.meta}}</p>
+</div>
+<div style="grid-column: {{g.linkC}}; grid-row: {{g.linkR}}; box-sizing: border-box; min-width: 0; display: {{g.linkShow}}; align-items: flex-start; padding: {{g.linkPad}}; border-top: 1px solid {{t.line}}; border-left: {{g.sideLine}}">
+<sc-if value="{{hasLink}}" hint-placeholder-val="{{true}}">
+<a class="pv-go" href="{{v.href}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: inherit; text-decoration: none; font-size: 17px; line-height: 1; font-weight: 500"><span class="pv-gl">{{v.toLabel}}</span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"start":{"editor":"text","default":""},"$preview":{"width":1440,"height":2150}}'>
+// Pieces: the design pieces that live outside the case studies. A card is calm: a cover, a label, a title and a line.
+// Pointing at a card brings a square before its title. A click opens the viewer, where the piece is shown larger, version by version.
+// `start` opens the viewer on load, for the boards that show it.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'pc' + Math.random().toString(36).slice(2, 8);
+const I = (id, alt, w, h) => ({ kind: 'img', src: '/_blob/' + id, alt, w, h });
+// The word for "polyglot" in each language, as on the Polyglot page.
+const WORDS = [['polyglot', 'EN', 'English', 'en'], ['polyglotte', 'FR', 'French', 'fr'], ['polyglott', 'DE', 'German', 'de'], ['políglota', 'ES', 'Spanish', 'es'], ['poliglotta', 'IT', 'Italian', 'it'], ['полиглот', 'BG', 'Bulgarian', 'bg'], ['πολύγλωσσος', 'GR', 'Greek', 'el'], ['poliglota', 'PL', 'Polish', 'pl']];
+// Every piece, in the order of the board. `cover` is the version the card shows and the viewer opens on.
+// [Bracketed] pieces wait for work from Dimitar.
+this.PIECES = [
+{
+key: 'k1', type: 'ads', kind: 'Yettel · Ads', title: 'Phone ads', line: 'One template for every new phone.', meta: 'Facebook · GDN · 9 formats', to: 'Yettel', toLabel: 'Case study', cover: 0,
+slides: [
+I('78ed1004330136974d4ec37ee6232993', 'Yettel ads for phones from Motorola, Nokia, Xiaomi, Samsung, Huawei, Apple and Realme', 1581, 1600),
+I('1d0712b0bd6ca9cf48e3a8006e86a5a5', 'iPhone 13 5G ad, 1200×1200', 1, 1),
+I('c5573d6d43d5885efa9ae640e02981e4', 'iPhone 13 5G ad, 300×600', 1, 2),
+I('a84d7ee5df7e496cfeb74f92b183d438', 'iPhone 13 5G ad, 160×600', 160, 600),
+I('dab832fa8561e689ff06c36033d01621', 'Realme GT Neo 3 5G ad, 1200×1200', 1, 1),
+I('864a9dc5db32d13a69e251ba71035367', 'Realme GT Neo 3 5G ad, 300×600', 1, 2),
+I('5c75c904a3636a1e9c7eefd7d7b0eddf', 'iPhone 13 5G ad, 1200×628', 1200, 628)
+]
+},
+{
+key: 'k2', type: 'ads', kind: 'Yettel · Ads', title: 'Yettel TV', line: 'Launching TV in summer.', meta: 'Meta · YouTube · Always-on', to: 'Yettel', toLabel: 'Case study', cover: 0,
+slides: [
+I('d8e2af7ffd2c5bb4b713cb85e21815d7', 'Yettel TV ad: one season of your favourite series and you’re at the seaside', 1, 1),
+I('249b18d538ef86276a959803291f4c05', 'Yettel TV ad: don’t look for the film, it found you', 707, 1256),
+I('e1001180601a278ad3289b639fcf8d13', 'Yettel TV ad: watching the match?', 1, 1),
+I('272011171745ef13610019eccd87b803', 'Yettel TV ad: TV for 1 lev a month for the first 6 months', 720, 1280),
+I('95dc4189e96629ad5776baf8d34860bf', 'Yettel TV ad: Friday night on the couch', 1, 1),
+I('ee712929714b7bbf5de57774fbcc10cf', 'Yettel TV re-engagement ad, 970×250', 970, 250)
+]
+},
+{
+key: 'k3', type: 'ads', kind: 'Yettel · Ads · 2022', title: 'Advent calendar', line: '31 days of Christmas in the app.', meta: 'Meta · GDN · 3 stages', to: 'Yettel', toLabel: 'Case study', cover: 0,
+slides: [
+I('ead4fea4b45797e8cd1e2aa85094cebe', 'Key visual: 31 дни Коледа в приложението Yettel', 1, 1),
+I('3c6e2d025d06c4caa2b4ab2ad525c983', 'Awareness story ad for the advent calendar', 566, 1005),
+I('f95e892fdde1551cdb7a37abb9498a08', 'Retargeting ad: Игра ли за изненади днес?', 1, 1),
+I('e07a0da3482326a5120aa7cec18d9ce9', 'Incentive screen: Игра ли 10 пъти?', 600, 1130),
+I('e30d0fc0adc4b411a3ac3d587a468c42', 'Awareness ad, 300×600', 1, 2),
+I('6d31e8b4a20ffd4ae6bb53fc42b93974', 'Awareness ad, 1200×628', 629, 330)
+]
+},
+{
+key: 'k4', type: 'systems', kind: 'Yettel · Design systems', title: 'Design production', line: 'A design system, workflows, tools.', meta: 'Figma · 3 files', to: 'Yettel', toLabel: 'Case study', cover: 0,
+slides: [
+I('a390cf7f91329adc4d40120255f0cf44', 'Figma: the Yettel design system, with colors, type and buttons', 1600, 822),
+I('df885bafbc556d2fe11e1cc03eca9103', 'Figma: the Yettel Digital Design file and its workflows', 1600, 822),
+I('ef7dd3515cf50c520a87ab5b47be374d', 'Figma: the website banners guideline file', 1600, 824)
+]
+},
+{
+key: 'k5', type: 'ui', kind: 'Self-initiated · UI design · 2026', title: 'Polyglot platform', line: 'My After Effects panel, imagined as a web platform.', meta: '5 screens · Concept', to: 'Polyglot', toLabel: 'Case study', cover: 2, cbg: '#F3F2EC',
+slides: [
+I('681e4a25b1b3d91448e740eb1e09f577', 'Polyglot concept: mark the fields in After Effects', 4, 3),
+I('2b14ba35ea615f8af263a85aa4fa1c0f', 'Polyglot concept: set up a template', 4, 3),
+I('f7a2a0cf614a31193c8cae328fb8d9e0', 'Polyglot concept: create the videos for every market', 4, 3),
+I('821c548347ee1ec2f55586c4e1b8f96d', 'Polyglot concept: review every version', 4, 3),
+I('22deb13d75a04e13caa686160dcc058e', 'Polyglot concept: publish', 4, 3)
+]
+},
+{
+key: 'k6', type: 'identity', kind: 'Self-initiated · Identity · 2026', title: 'Polyglot logo', line: 'A wordmark that types itself.', meta: '8 languages', to: 'Polyglot', toLabel: 'Case study', cover: 0,
+slides: WORDS.map((w) => ({ kind: 'word', text: w[0], code: w[1], name: w[2], lang: w[3], alt: 'The wordmark in ' + w[2], w: 4, h: 3 }))
+},
+{
+key: 'k7', type: 'identity', kind: 'Own brand · Identity · 2026', title: 'SLAVTSCHEV', line: 'One name, two scripts.', meta: 'Latin, Cyrillic', to: 'About', toLabel: 'The name', cover: 0,
+slides: [
+{ kind: 'lock', script: 'latin', inv: false, alt: 'The mark in Latin: Д SLAVTSCHEV', w: 4, h: 3 },
+{ kind: 'lock', script: 'cyrillic', inv: true, alt: 'The mark in Cyrillic: Д СЛАВЧЕВ', w: 4, h: 3 }
+]
+},
+{
+key: 'k8', type: 'motion', kind: '[Client] · Motion · [Year]', title: '[Motion piece]', line: '[One line about it.]', meta: '[Formats · Tools]', to: '', toLabel: '', cover: 0,
+slides: [{ kind: 'slot', text: '[Motion: frames or a loop]', alt: 'A slot for a motion piece', w: 4, h: 3 }]
+},
+{
+key: 'k9', type: 'web', kind: '[Client] · Web · [Year]', title: '[Site]', line: '[One line about it.]', meta: '[Built with]', to: '', toLabel: '', cover: 0,
+slides: [{ kind: 'slot', text: '[Site: pages, desktop and phone]', alt: 'A slot for a site', w: 4, h: 3 }]
+}
+];
+this.TYPES = [['all', 'All'], ['ads', 'Ads'], ['systems', 'Design systems'], ['ui', 'UI design'], ['identity', 'Identity'], ['motion', 'Motion'], ['web', 'Web']];
+this.state = { type: 'all', open: null, i: 0, out: false, boxed: false, top: 0, h: 0, ox: 0, oy: 0, p: '' };
+this._was = null;
+this._lastI = 0;
+this._sx = null;
+this._sy = 0;
+this._drag = false;
+this._quiet = false;
+this._lock = null;
+this._fromId = '';
+this._tm = 0;
+this._tc = 0;
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+// A board can show the viewer already open.
+const k = this.props.start;
+if (k && !this.state.open) {
+const p = this.PIECES.find((x) => x.key === k);
+if (p) {
+this._quiet = true;
+this.setState({ open: p.key, i: p.cover || 0, out: false, boxed: false, top: 0, h: 0, ox: 0, oy: 0 });
+}
+}
+}
+
+componentDidUpdate() {
+const o = this.state.open || null;
+if (o !== this._was) {
+const was = this._was;
+this._was = o;
+if (o && !was) this.afterOpen();
+else if (!o && was) this.afterClose();
+}
+if (o && this.state.i !== this._lastI) {
+this._lastI = this.state.i;
+this.thumbIntoView();
+}
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+clearTimeout(this._tm);
+clearTimeout(this._tc);
+this.unlock();
+}
+
+calm() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+// Runs fn until it reports done: the elements of the viewer arrive a moment after the state changes.
+later(fn, k) {
+const n = k || 0;
+if (fn()) return;
+if (n < 20) this._tm = setTimeout(() => this.later(fn, n + 1), 50);
+}
+
+lockPage() {
+const de = document.documentElement;
+if (!de || this._lock) return;
+// The scrollbar leaves with the lock. The page keeps its width, so nothing shifts behind the viewer.
+const sw = Math.max(0, (window.innerWidth || 0) - (de.clientWidth || 0));
+this._lock = [de.style.overflow, de.style.paddingRight];
+de.style.overflow = 'hidden';
+if (sw) de.style.paddingRight = sw + 'px';
+const pg = document.getElementById(this._uid + '-pg');
+if (pg) {
+try {
+pg.inert = true;
+} catch (e) {}
+}
+// Keys are heard on the whole document while the viewer is open, so they work wherever the focus is.
+if (!this._onKey) {
+this._onKey = (e) => this.vKey(e);
+document.addEventListener('keydown', this._onKey, true);
+}
+}
+
+unlock() {
+const de = typeof document !== 'undefined' ? document.documentElement : null;
+if (de && this._lock) {
+de.style.overflow = this._lock[0];
+de.style.paddingRight = this._lock[1];
+}
+this._lock = null;
+if (typeof document === 'undefined') return;
+if (this._onKey) {
+document.removeEventListener('keydown', this._onKey, true);
+this._onKey = null;
+}
+const pg = document.getElementById(this._uid + '-pg');
+if (pg) {
+try {
+pg.inert = false;
+} catch (e) {}
+}
+}
+
+afterOpen() {
+this.lockPage();
+this._lastI = this.state.i;
+this.later(() => {
+const x = document.getElementById(this._uid + '-x');
+if (!x) return false;
+if (!this._quiet) {
+try {
+x.focus({ preventScroll: true });
+} catch (e) {
+x.focus();
+}
+}
+this.thumbIntoView();
+return true;
+});
+}
+
+afterClose() {
+this.unlock();
+this._quiet = false;
+const from = this._fromId ? document.getElementById(this._fromId) : null;
+this._fromId = '';
+if (from && from.focus) {
+try {
+from.focus({ preventScroll: true });
+} catch (e) {}
+}
+}
+
+thumbIntoView() {
+const box = document.getElementById(this._uid + '-th');
+const el = document.getElementById(this._uid + '-th' + this.state.i);
+if (!box || !el) return;
+const to = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
+try {
+box.scrollTo({ left: to, behavior: this.calm() ? 'auto' : 'smooth' });
+} catch (e) {
+box.scrollLeft = to;
+}
+}
+
+// In a window, the viewer fills the window. In a frame much taller than any window (a board in the canvas), it is a window-sized panel beside the piece that was opened.
+open(key) {
+if (this.state.open) return;
+const p = this.PIECES.find((x) => x.key === key);
+if (!p) return;
+const live = typeof window !== 'undefined';
+const el = live ? document.getElementById(this._uid + '-' + key) : null;
+const vh = live ? window.innerHeight || 900 : 900;
+const vw = live ? window.innerWidth || 1440 : 1440;
+const boxed = vh > 1300;
+let top = 0;
+let h = 0;
+if (boxed) {
+const de = (live && document.documentElement) || {};
+const docH = Math.max(de.scrollHeight || 0, vh);
+h = vw < 720 ? 844 : 900;
+const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+const mid = r ? r.top + (window.scrollY || 0) + r.height / 2 : h / 2;
+top = Math.max(0, Math.min(docH - h, Math.round(mid - h / 2)));
+}
+this._fromId = el ? el.id : '';
+this._quiet = false;
+// The viewer grows from the middle of the card that was pressed, in the viewer's own coordinates.
+const r2 = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+const W = vw;
+const Hh = boxed ? h : vh;
+let ox = W / 2;
+let oy = Hh / 2;
+if (r2) {
+ox = r2.left + r2.width / 2;
+oy = boxed ? r2.top + (window.scrollY || 0) + r2.height / 2 - top : r2.top + r2.height / 2;
+}
+ox = Math.round(Math.max(0, Math.min(W, ox)));
+oy = Math.round(Math.max(0, Math.min(Hh, oy)));
+this.setState({ open: key, i: p.cover || 0, out: false, boxed, top, h, ox, oy });
+}
+
+// Choosing a filter replays the cards' rise: the grid's attribute alternates between two animation names.
+pickType(k) {
+if (this.state.type === k) return;
+this.setState({ type: k, p: this.state.p === 'a' ? 'b' : 'a' });
+}
+
+close() {
+if (!this.state.open || this.state.out) return;
+if (this.calm()) {
+this.setState({ open: null, out: false });
+return;
+}
+this.setState({ out: true });
+clearTimeout(this._tc);
+this._tc = setTimeout(() => this.setState({ open: null, out: false }), 170);
+}
+
+step(d) {
+const p = this.PIECES.find((x) => x.key === this.state.open);
+if (!p || this.state.out) return;
+const n = p.slides.length;
+if (n < 2) return;
+this.setState({ i: (this.state.i + d + n) % n });
+}
+
+go(k) {
+if (this.state.out) return;
+this.setState({ i: k });
+}
+
+// Esc closes, the arrows step, and Tab stays inside the viewer.
+vKey(e) {
+if (!e || !this.state.open) return;
+if (e.key === 'Escape') {
+e.preventDefault();
+this.close();
+} else if (e.key === 'ArrowRight') {
+e.preventDefault();
+this.step(1);
+} else if (e.key === 'ArrowLeft') {
+e.preventDefault();
+this.step(-1);
+} else if (e.key === 'Tab') {
+const d = document.getElementById(this._uid + '-v');
+if (!d) return;
+const f = Array.prototype.slice.call(d.querySelectorAll('button, a[href]')).filter((x) => !x.disabled);
+if (!f.length) return;
+const a = document.activeElement;
+if (!a || !d.contains(a) || a === d) {
+e.preventDefault();
+(e.shiftKey ? f[f.length - 1] : f[0]).focus();
+} else if (e.shiftKey && a === f[0]) {
+e.preventDefault();
+f[f.length - 1].focus();
+} else if (!e.shiftKey && a === f[f.length - 1]) {
+e.preventDefault();
+f[0].focus();
+}
+}
+}
+
+// A swipe steps. A click on the bare stage, outside the work, closes.
+sDown(e) {
+if (!e) return;
+this._sx = e.clientX;
+this._sy = e.clientY;
+this._drag = false;
+}
+
+sUp(e) {
+if (!e || this._sx === null) return;
+const dx = e.clientX - this._sx;
+const dy = e.clientY - this._sy;
+this._sx = null;
+if (Math.abs(dx) > 10 || Math.abs(dy) > 10) this._drag = true;
+if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) this.step(dx < 0 ? 1 : -1);
+}
+
+sClick(e) {
+if (this._drag) {
+this._drag = false;
+return;
+}
+const el = e && e.target;
+if (el && el.getAttribute && el.getAttribute('data-bd') === '1') this.close();
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const t = T[theme];
+const s = this.state;
+const live = typeof window !== 'undefined';
+const vw = live ? window.innerWidth || 1440 : 1440;
+const vhRaw = live ? window.innerHeight || 900 : 900;
+const narrow = vw < 720;
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const HREF = { Yettel: link('Yettel'), Polyglot: link('Polyglot'), About: link('About') };
+const px = (n) => Math.round(n * 10) / 10;
+const hatch = (a, b) => 'repeating-linear-gradient(135deg, ' + a + ' 0 10px, ' + b + ' 10px 20px)';
+// The word slides keep the Polyglot palette.
+const WB = '#0E1A14';
+const WF = '#F3F2EC';
+const WT = '#A3B3AA';
+const WC = '#FF6B4A';
+const wsize = (txt) => Math.round(Math.min(15, 121 / txt.length) * 10) / 10;
+
+// The grid: 3 columns, then 2, then 1. Every cover is a 4 by 3 frame.
+const cols = vw >= 1000 ? 3 : vw >= 720 ? 2 : 1;
+const pagePad = Math.min(48, Math.max(20, vw * 0.034));
+const cellW = (vw - 2 * pagePad - (cols - 1) * (cols > 1 ? 24 : 0)) / cols;
+const shown = this.PIECES.filter((p) => s.type === 'all' || p.type === s.type);
+
+const v = {
+theme,
+t,
+no: false,
+rootId: this._uid + '-root',
+pageId: this._uid + '-pg',
+countText: shown.length + (shown.length === 1 ? ' piece' : ' pieces'),
+gridCols: 'repeat(' + cols + ', minmax(0, 1fr))',
+gridGap: narrow ? '40px 0' : '48px 24px',
+gridP: s.p || ''
+};
+
+v.filters = this.TYPES.map((x) => {
+const on = s.type === x[0];
+const n = x[0] === 'all' ? this.PIECES.length : this.PIECES.filter((p) => p.type === x[0]).length;
+return {
+label: x[1],
+count: String(n),
+on: on,
+color: on ? t.fg : t.muted,
+pick: () => this.pickType(x[0])
+};
+});
+
+// The first screen of cards rises with the page; the cards below it wait to be scrolled to (Motion).
+const firstScreen = cols === 1 ? 2 : cols * 2;
+v.cards = shown.map((p, ci) => {
+const c = p.slides[p.cover || 0];
+const r = c.w / c.h;
+const fill = Math.abs(r - 4 / 3) < 0.02;
+const n = p.slides.length;
+const id = this._uid + '-' + p.key;
+const o = {
+id,
+// 2 steps after the heading and the filters, then 60 ms apart, 4 steps at most.
+i: Math.min(ci, 4) + 2,
+cls: ci < firstScreen ? 'dm-in' : '',
+rv: ci < firstScreen ? undefined : '',
+tid: id + '-t',
+did: id + '-d',
+kind: p.kind,
+title: p.title,
+line: p.line,
+count: n > 1 ? n + ' views' : '',
+img: c.kind === 'img',
+word: c.kind === 'word',
+lock: c.kind === 'lock',
+slot: c.kind === 'slot',
+src: c.src || '',
+// A frame that is not 4 by 3 sits inside the cover: wide ones edge to edge, square and tall ones with a mat.
+pad: fill || r >= 1.4 ? '0' : '8%',
+fit: fill ? 'cover' : 'contain',
+bg: p.cbg || t.raised,
+fg: t.fg,
+tag: '',
+tagc: WT,
+caret: WC,
+text: '',
+lang: '',
+size: 15,
+cap: 20,
+script: 'latin',
+open: () => this.open(p.key)
+};
+if (c.kind === 'word') {
+o.bg = WB;
+o.fg = WF;
+o.text = c.text;
+o.tag = c.code + ' · ' + c.name;
+o.lang = c.lang;
+o.size = wsize(c.text);
+} else if (c.kind === 'lock') {
+o.script = c.script;
+o.bg = c.inv ? t.fg : t.raised;
+o.fg = c.inv ? t.bg : t.fg;
+o.cap = Math.max(10, Math.round(cellW * 0.052));
+} else if (c.kind === 'slot') {
+o.bg = hatch(t.raised, t.bg);
+o.text = c.text;
+}
+return o;
+});
+
+// The viewer.
+const op = s.open ? this.PIECES.find((p) => p.key === s.open) : null;
+const wideV = vw >= 960;
+const arrows = vw >= 720;
+const pr = Math.round(pagePad);
+const n = op ? op.slides.length : 1;
+const i = op ? Math.max(0, Math.min(n - 1, s.i)) : 0;
+const many = n > 1;
+const vh = s.boxed ? s.h || vhRaw : vhRaw;
+// The text column starts where the hero description does: column 10 of 12.
+const side = wideV ? Math.round(Math.max(320, Math.min(460, vw - pagePad - (9 * (vw - 2 * pagePad + 24)) / 12 + 24))) : 0;
+const thSize = narrow ? 44 : 48;
+const footH = (wideV || arrows ? 133 : 121);
+const stageW = wideV ? vw - side : vw;
+const stageH = wideV ? vh - footH : Math.max(220, vh - 56 - footH - 190 - 57);
+const sp = Math.min(48, Math.max(16, vw * 0.03));
+const boxW = Math.min(stageW - 2 * sp, ((stageH - 2 * sp) * 4) / 3);
+const stageCap = Math.max(12, Math.round(boxW * 0.058));
+v.open = !!op;
+v.out = s.out ? '1' : '0';
+v.vid = this._uid + '-v';
+v.xId = this._uid + '-x';
+v.thBoxId = this._uid + '-th';
+v.titleId = this._uid + '-vt';
+v.stagePad = 'clamp(16px, 3vw, 48px)';
+v.vPos = s.boxed ? 'absolute' : 'fixed';
+v.vOx = s.ox || 0;
+v.vOy = s.oy || 0;
+v.vTop = s.boxed ? s.top + 'px' : '0';
+v.vBottom = s.boxed ? 'auto' : '0';
+v.vH = s.boxed ? s.h + 'px' : 'auto';
+// In a tall frame the viewer is a sheet on the page, so it gets an edge. In a window it fills the window and needs none.
+v.vFrame = s.boxed ? '0 0 0 1px ' + t.fg : 'none';
+v.vCols = wideV ? 'minmax(0, 1fr) ' + side + 'px' : 'minmax(0, 1fr)';
+v.vRows = wideV ? 'auto minmax(0, 1fr) auto' : 'auto minmax(220px, 1fr) auto auto auto';
+v.g = wideV
+? {
+topC: '2', topR: '1', stageC: '1', stageR: '1 / span 2', footC: '1', footR: '3', bodyC: '2', bodyR: '2', linkC: '2', linkR: '3',
+sideLine: '1px solid ' + t.line,
+topPad: '0 ' + pr + 'px 0 24px',
+bodyPad: '32px ' + pr + 'px 24px 24px',
+bodyTop: '0',
+linkPad: '12px ' + pr + 'px 12px 24px',
+linkShow: 'flex',
+footPad: '12px 24px 12px ' + pr + 'px'
+}
+: {
+topC: '1', topR: '1', stageC: '1', stageR: '2', footC: '1', footR: '3', bodyC: '1', bodyR: '4', linkC: '1', linkR: '5',
+sideLine: '0',
+topPad: '0 ' + pr + 'px',
+bodyPad: '24px ' + pr + 'px 12px',
+bodyTop: '1px solid ' + t.line,
+linkPad: '0 ' + pr + 'px',
+linkShow: op && op.to ? 'flex' : 'none',
+footPad: '12px ' + pr + 'px'
+};
+v.many = many;
+v.arrows = arrows;
+v.hasLink = !!(op && op.to);
+v.thSize = thSize;
+v.thGap = narrow ? 6 : 8;
+v.capSize = narrow ? 15 : 17;
+v.counter = (i + 1) + ' / ' + n;
+v.caption = op ? op.slides[i].alt : '';
+v.v = op
+? { kind: op.kind, title: op.title, line: op.line, meta: op.meta, href: HREF[op.to] || '#', toLabel: op.toLabel, versions: op.title + ', versions' }
+: { kind: '', title: '', line: '', meta: '', href: '#', toLabel: '', versions: '' };
+
+v.slides = op
+? op.slides.map((sl, k) => {
+const on = k === i;
+const o = {
+n: k + 1 + ' of ' + n,
+hidden: !on,
+op: on ? 1 : 0,
+ev: on ? 'auto' : 'none',
+r: Math.round((sl.w / sl.h) * 10000) / 10000,
+ar: sl.w + ' / ' + sl.h,
+img: sl.kind === 'img',
+word: sl.kind === 'word',
+lock: sl.kind === 'lock',
+slot: sl.kind === 'slot',
+src: sl.src || '',
+alt: sl.alt || '',
+bg: t.raised,
+fg: t.fg,
+tag: '',
+tagc: WT,
+caret: WC,
+text: '',
+lang: '',
+size: 15,
+cap: stageCap,
+script: 'latin'
+};
+if (sl.kind === 'word') {
+o.bg = WB;
+o.fg = WF;
+o.text = sl.text;
+o.tag = sl.code + ' · ' + sl.name;
+o.lang = sl.lang;
+o.size = wsize(sl.text);
+} else if (sl.kind === 'lock') {
+o.script = sl.script;
+o.bg = sl.inv ? t.fg : t.bg;
+o.fg = sl.inv ? t.bg : t.fg;
+} else if (sl.kind === 'slot') {
+o.bg = hatch(t.bg, t.raised);
+o.text = sl.text;
+}
+return o;
+})
+: [];
+
+v.thumbs = op
+? op.slides.map((sl, k) => {
+const o = {
+id: this._uid + '-th' + k,
+label: 'Version ' + (k + 1) + ' of ' + n + ': ' + sl.alt,
+on: k === i,
+ring: k === i ? t.fg : 'transparent',
+img: sl.kind === 'img',
+word: sl.kind === 'word',
+lock: sl.kind === 'lock',
+src: sl.src || '',
+text: sl.code || '',
+cap: 4,
+script: sl.script || 'latin',
+bg: t.raised,
+fg: t.fg,
+go: () => this.go(k)
+};
+if (sl.kind === 'word') {
+o.bg = WB;
+o.fg = WF;
+} else if (sl.kind === 'lock') {
+o.bg = sl.inv ? t.fg : t.raised;
+o.fg = sl.inv ? t.bg : t.fg;
+} else if (sl.kind === 'slot') {
+o.bg = hatch(t.raised, t.bg);
+}
+return o;
+})
+: [];
+
+v.close = () => this.close();
+v.prev = () => this.step(-1);
+v.next = () => this.step(1);
+v.sDown = (e) => this.sDown(e);
+v.sUp = (e) => this.sUp(e);
+v.sCancel = () => {
+this._sx = null;
+};
+v.sClick = (e) => this.sClick(e);
+return v;
+}
+}
+</script>
+</body>
+</html>

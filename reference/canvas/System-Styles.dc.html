@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System, 03 Styles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sy{width:1440px;box-sizing:border-box;padding:56px 48px 64px;background:#FFFFFF;color:#161616;font-family:Satoshi,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:96px}
+.sy p,.sy h1,.sy h2{margin:0}
+.lb{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.mu{color:#6B6B6B}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-bottom:12px;border-bottom:1px solid #DADADA}
+.shead{padding-bottom:12px;border-bottom:1px solid #161616}
+.row{padding:12px 0;border-bottom:1px solid #DADADA;align-items:baseline}
+.t15{font-size:15px;line-height:1.45}
+.t18{font-size:18px;line-height:1.35;font-weight:500}
+.say{font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-0.015em;max-width:46em}
+.tag{display:inline-block;margin-left:8px;padding:2px 6px;outline:1px solid #DADADA;outline-offset:-1px;vertical-align:2px}
+</style>
+</helmet>
+<div class="sy">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div class="head"><p class="lb">v2 System · 03 Styles</p><p class="lb mu">Type, space, layout and the few elements</p></div>
+<h1 style="max-width: 22em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance">Name a style once, then use it by name.</h1>
+</div>
+<section style="display: flex; flex-direction: column">
+<div class="shead" style="display: flex; justify-content: space-between; align-items: baseline"><p class="lb">Type</p><p class="lb mu">Satoshi · 2 weights · sizes at 1440 / 390 px · how often each is used today</p></div>
+<sc-for list="{{type}}" as="ty" hint-placeholder-count="8">
+<div class="g12" style="padding: 20px 0; border-bottom: 1px solid #DADADA; align-items: end">
+<span style="grid-column: 1 / 8; min-width: 0; white-space: nowrap; font-size: {{ty.size}}; line-height: {{ty.lh}}; font-weight: {{ty.fw}}; letter-spacing: {{ty.ls}}; text-transform: {{ty.tt}}; color: {{ty.color}}">{{ty.sample}}</span>
+<span style="grid-column: 8 / 13; display: flex; flex-direction: column; gap: 4px" class="t15"><span style="font-weight: 500">{{ty.name}}<span class="lb mu tag" style="display: {{ty.flag}}">{{ty.flagText}}</span></span><span class="mu">{{ty.spec}}</span><span>{{ty.use}}</span></span>
+</div>
+</sc-for>
+<p class="say" style="padding-top: 24px">4 styles are named today and 4 more are in use without a name. Naming Title, Heading, Lead and Small, and folding their near-copies into them, gives 8. The sizes inside case studies (16, 14, 13, 11 px, and sizes set to a device) belong to those devices, not to the site.</p>
+</section>
+<div class="g12" style="align-items: start; row-gap: 96px">
+<section style="grid-column: 1 / 7; display: flex; flex-direction: column">
+<div class="shead"><p class="lb">Space</p></div>
+<sc-for list="{{space}}" as="sp" hint-placeholder-count="12">
+<div style="display: grid; grid-template-columns: 168px 176px minmax(0, 1fr); column-gap: 16px; padding: 10px 0; border-bottom: 1px solid #DADADA; align-items: center">
+<span class="t15" style="font-weight: 500">{{sp.name}}</span>
+<span style="display: block; height: 8px; width: {{sp.w}}; background: {{sp.c}}"></span>
+<span class="t15 mu">{{sp.use}}</span>
+</div>
+</sc-for>
+</section>
+<section style="grid-column: 7 / 13; display: flex; flex-direction: column; gap: 16px">
+<div class="shead"><p class="lb">Layout</p></div>
+<div style="display: flex; gap: 6px; height: 120px; padding: 0 22px; outline: 1px solid #DADADA; outline-offset: -1px; background: #FFFFFF">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="12"><span style="flex: 1; background: #F5F5F5"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between" class="lb mu"><span>Side margin</span><span>12 columns · 24 px gutter</span><span>Side margin</span></div>
+<sc-for list="{{layout}}" as="l" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 16px; padding: 10px 0; border-bottom: 1px solid #DADADA"><span class="t15" style="font-weight: 500">{{l.name}}</span><span class="t15 mu">{{l.use}}</span></div>
+</sc-for>
+</section>
+</div>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 3">Element</p>
+<p class="lb mu" style="grid-column: 3 / 7">What it is</p>
+<p class="lb mu" style="grid-column: 7 / 10">States</p>
+<p class="lb mu" style="grid-column: 10 / 13">Never</p>
+</div>
+<sc-for list="{{elements}}" as="e" hint-placeholder-count="8">
+<div class="g12 row">
+<span class="t18" style="grid-column: 1 / 3">{{e.name}}</span>
+<span class="t15" style="grid-column: 3 / 7">{{e.what}}</span>
+<span class="t15 mu" style="grid-column: 7 / 10">{{e.states}}</span>
+<span class="t15 mu" style="grid-column: 10 / 13">{{e.never}}</span>
+</div>
+</sc-for>
+<p class="say" style="padding-top: 24px">No buttons: everything that acts is a link, a tab, the drawing pad or a square you drag. One kind of card, for case studies only; nothing else sits in a box.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2925}}'>
+// The styles the site already uses, counted across its pages and parts, with the 4 unnamed ones named.
+// Specimens are set at the size each style has at 1440 px, except Display and Title, shown smaller to fit.
+class Component extends DCLogic {
+renderVals() {
+const T = (name, size, lh, fw, ls, sample, spec, use, flagText, o) => Object.assign({ name, size, lh, fw, ls, tt: 'none', color: '#161616', sample, spec, use, flag: flagText ? 'inline-block' : 'none', flagText: flagText || '' }, o || {});
+const type = [
+T('Display', '96px', '0.94', 500, '-0.058em', 'I design workflows,', '220 / 44 px, measured to the line · 500 · −0.058 em · 0.94. Shown at 96', 'The hero line. 1 per page · used 1 time'),
+T('Title', '72px', '0.98', 500, '-0.045em', 'Vibe Flow: vibe coding', '88 / 36 px · 500 · −0.045 em · 0.98. Shown at 72', 'Page titles: a note, a case study, the 404 · 6 times', 'Unnamed'),
+T('Statement', '40px', '1.1', 500, '-0.03em', 'Campaign videos for many markets', '40 / 26 px · 500 · −0.03 em · 1.1', 'Intros, card and list names, the email, Found · 35 times'),
+T('Heading', '32px', '1.12', 500, '-0.03em', 'Video production and automation', '32 / 22 px · 500 · −0.03 em · 1.12 (−0.02 em and 1.15 in the note: pick one)', 'Tabs and note sections · 5 times, and 7 more at 28 px in case studies to fold in', 'Unnamed'),
+T('Lead', '24px', '1.4', 400, '0', 'The first paragraph of a note or a case study.', '24 / 19 px · 400 · 1.4', 'Opening paragraphs · 9 times. In case studies the same size also sets 500-weight subheads: those are Headings', 'Unnamed'),
+T('Text', '18px', '1.45', 400, '0', 'Everything you read, at most 30 em wide.', '18 / 17 px · 400, and 500 for names · 1.45', 'Everything you read · 80 times'),
+T('Small', '17px', '1', 500, '0', 'Work\u2003Pieces\u2003Info\u20032024–now\u2003LinkedIn ↗', '17 px · 500 for links, 400 for years; 15 px inside a chip', 'Navigation, links, years · 19 times, chips 21', 'Unnamed'),
+T('Label', '12px', '16px', 500, '0.08em', 'Case studies · How the work gets made', '12 px · 500 · +0.08 em · capitals', 'Section heads and meta. Never a sentence · 137 times', '', { tt: 'uppercase' })
+];
+const space = [
+['8', '8px', 'Icon to label'], ['12', '12px', 'A label to its hairline'], ['16', '16px', 'Columns inside a row'], ['24', '24px', 'Gutter; a hairline to its content'],
+['48', '48px', 'Side margin from 1440 px'], ['64', '64px', 'Between sections on a phone'], ['96', '96px', 'Between sections'], ['160', '160px', 'Air: before the work, before the footer']
+].map(([name, w, use]) => ({ name, w, use, c: '#161616' })).concat([
+{ name: 'Section', w: '160px', use: 'clamp(96px, 11vw, 160px): between sections', c: '#6B6B6B' },
+{ name: 'Minor section', w: '96px', use: 'clamp(64px, 6.7vw, 96px): a section that continues the one before', c: '#6B6B6B' },
+{ name: '--dm-side', w: '48px', use: 'The side margin: 20 to 48 px, wider past the frame. New, in every part on Work, Info, Note and 404', c: '#3B4BFF' },
+{ name: '--dm-frame', w: '176px', use: 'The widest the layout grows. Not set yet: see At 1920', c: '#3B4BFF' }
+]);
+const layout = [
+['Grid', '12 columns, 24 px gutter, on every page and every width'],
+['Measure', 'Text stops at 30 em; titles balance their lines'],
+['Hairlines', 'They carry the layout: under every section head and every row'],
+['Corners', '0, everywhere: images, frames, focus rings']
+].map(([name, use]) => ({ name, use }));
+const elements = [
+['Link', 'Words and an arrow: → here, ↗ elsewhere, ↓ a file', 'Hover: the arrow moves 3 px', 'A box, a fill, an underline'],
+['Square', '10 px of Signal, or a case study’s colour', 'Marks the one selected thing: page, tab, row, pen', 'Decoration'],
+['Section head', 'A label, a note on the right, a hairline under', 'None', 'A heading in a box'],
+['Row', 'Number, name and line, years, arrow', 'Link, hover, plain (no page yet)', 'An image'],
+['Card', 'A cover that becomes a loop; name, years, line', 'Link, hover, plain, no cover yet (a slot)', 'Anything but a case study'],
+['Chip', 'A hairline box with a tool’s mark or name', 'None', 'A button'],
+['Slot', 'Raised fill and a bracketed label', 'Canvas only', 'The live site'],
+['Cursor label', 'The pen and “Click and drag”, over the drawing pad and the three squares', 'Pointing; pressed (the words go)', 'Anything you cannot drag'],
+['Overlap', 'Raised where two squares overlap, Signal where all three do; a phrase inside when it fits', 'Fills and empties as a square moves; arrow keys on a focused square', 'A card, a badge']
+].map(([name, what, states, never]) => ({ name, what, states, never }));
+return { type, space, layout, elements, cols: Array.from({ length: 12 }, (_, i) => i) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/*
+ * The one place the cascade order is decided (CLAUDE.md §6.4).
+ *
+ * Later layers win, whatever the selector specificity. That is what lets a
+ * component style a state with a plain class and lets a utility override it
+ * without !important anywhere on the site.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import url('./reset.css') layer(reset);
+@import url('./tokens.css');
+@import url('./base.css') layer(base);
+@import url('./layout.css') layer(layout);
+@import url('./utilities.css') layer(utilities);

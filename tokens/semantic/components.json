@@ -1,0 +1,163 @@
+{
+  "card": {
+    "gap-y": {
+      "$type": "dimension",
+      "$value": "{space.56}",
+      "$description": "Between rows of the Home grid."
+    },
+    "gap-x": {
+      "$type": "dimension",
+      "$value": "{space.gutter}",
+      "$description": "Between columns of the Home grid."
+    },
+    "media-gap": {
+      "$type": "dimension",
+      "$value": "{space.stack}",
+      "$description": "A card's cover to its name."
+    }
+  },
+  "square": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.10}",
+      "$description": "The mark that means \"selected\": before the current nav item, in place of a row's number."
+    }
+  },
+  "chip": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.32}"
+    },
+    "inset": {
+      "$type": "dimension",
+      "$value": "{space.inset}",
+      "$description": "Left and right inside the hairline box."
+    },
+    "border": {
+      "$type": "raw",
+      "$value": "var(--border-hairline)"
+    }
+  },
+  "rule": {
+    "head": {
+      "$type": "raw",
+      "$value": "var(--border-hairline)",
+      "$description": "Under a section head."
+    },
+    "row": {
+      "$type": "raw",
+      "$value": "var(--border-hairline)",
+      "$description": "Between rows of a list."
+    }
+  },
+  "slot": {
+    "fill": {
+      "$type": "color",
+      "$value": "{color.raised}",
+      "$description": "The ground of a missing image or loop."
+    },
+    "label": {
+      "$type": "color",
+      "$value": "{color.muted}",
+      "$description": "Its bracketed name."
+    }
+  },
+  "cursor": {
+    "pen": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{size.8}",
+        "$description": "The pen square over the drawing pad."
+      },
+      "fill": {
+        "$type": "color",
+        "$value": "{color.signal}"
+      }
+    },
+    "tag": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.ink}",
+        "$description": "The inverted \"Click and drag\" label."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.surface}"
+      },
+      "inset": {
+        "$type": "dimension",
+        "$value": "{space.8}"
+      }
+    }
+  },
+  "overlap": {
+    "pair": {
+      "fill": {
+        "$type": "color",
+        "$value": "{color.raised}",
+        "$description": "Where two squares cross."
+      }
+    },
+    "triple": {
+      "fill": {
+        "$type": "color",
+        "$value": "{color.signal}",
+        "$description": "Where all three cross."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.on-signal}"
+      }
+    },
+    "snap": {
+      "$type": "number",
+      "$value": 30,
+      "$description": "A square settles on a grid of 1/30 of its own side; arrow keys move it one step, Shift six."
+    }
+  },
+  "header": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.48}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "Between nav items."
+    }
+  },
+  "link": {
+    "arrow-gap": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "A link's words to its arrow."
+    }
+  },
+  "system": {
+    "swatch": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{size.24}",
+        "$description": "One half of a /system colour swatch — the pair shows light and dark."
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.48}"
+      }
+    },
+    "bar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.12}",
+        "$description": "The measuring bar /system draws a spacing role at."
+      }
+    },
+    "box": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{size.48}",
+        "$description": "The square /system shows a border or a corner radius on."
+      }
+    }
+  }
+}

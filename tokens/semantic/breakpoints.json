@@ -1,0 +1,24 @@
+{
+  "bp": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "{size.700}",
+      "$description": "Below this: one column, phone menu."
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{size.1056}",
+      "$description": "At and above this: the full desktop layout."
+    },
+    "grid-wide": {
+      "$type": "dimension",
+      "$value": "{size.1200}",
+      "$description": "Where the Home grid gives the lead card its two rows."
+    },
+    "frame": {
+      "$type": "dimension",
+      "$value": "{grid.frame}",
+      "$description": "Past this the side margins grow."
+    }
+  }
+}

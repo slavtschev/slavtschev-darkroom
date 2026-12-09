@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+.ab-tab:hover{color:var(--ab-fg)!important}
+.ab-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 9px;box-sizing:border-box;border:1px solid var(--ab-line);font-size:15px;line-height:1;font-weight:500;white-space:nowrap}
+/* A tool shows its own mark when one has been supplied, a monogram for the Adobe apps, and its name alone otherwise. Every mark sits in the same 16 px slot. */
+.ab-chip[data-i="0"]{padding-left:12px}
+.ab-ic{display:flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px}
+.ab-ic svg{display:block;flex:none}
+.ab-mono{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:16px;height:16px;border:1px solid var(--ab-line);border:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:8px;line-height:1;font-weight:700;letter-spacing:-0.02em}
+.ab-file{display:block;width:16px;height:16px;background:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+/* Choosing a role: its text rises 8 px, 30 ms apart; the two names alternate so every choice plays. The page opens with the Found hero, then Hand and system. */
+@keyframes ab-a{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ab-b{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ab-panel[data-p="a"]>*{animation:ab-a 240ms cubic-bezier(0.2,1,0.4,1) backwards;animation-delay:calc(var(--j,0) * 30ms)}
+.ab-panel[data-p="b"]>*{animation:ab-b 240ms cubic-bezier(0.2,1,0.4,1) backwards;animation-delay:calc(var(--j,0) * 30ms)}
+.ab-go svg{transition:transform 200ms cubic-bezier(.2,1,.4,1)}
+.ab-go:hover svg,.ab-go:focus-visible svg{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.ab-go svg{transition:none}.ab-panel>*{animation:none!important}}
+</style>
+</helmet>
+<div style="--ab-fg: {{t.fg}}; --ab-line: {{t.line}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="info" hint-size="100%,72px"></dc-import>
+<main id="about" style="padding: 0 var(--dm-side, clamp(20px, 3.4vw, 48px))" class="dm-page">
+
+<dc-import name="Found" theme="{{theme}}" hint-size="100%,828px"></dc-import>
+<dc-import name="ThreeSquares" theme="{{theme}}" hint-size="100%,610px"></dc-import>
+
+<section aria-labelledby="roles-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="roles-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Roles</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">2018–now · pick one</span>
+</div>
+<div data-rv="" style="display: grid; grid-template-columns: {{roleGrid}}; gap: 32px 48px; align-items: start">
+<div role="tablist" aria-label="Roles" aria-orientation="vertical" onKeyDown="{{roleKey}}">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="5">
+<button type="button" role="tab" class="ab-tab" id="{{r.id}}" aria-selected="{{r.on}}" aria-controls="{{panelId}}" tabindex="{{r.tab}}" onClick="{{r.pick}}" style="display: grid; grid-template-columns: {{rowCols}}; column-gap: 16px; row-gap: 4px; align-items: baseline; width: 100%; padding: 16px 0 18px; border: 0; border-bottom: 1px solid {{t.line}}; background: none; color: {{r.color}}; text-align: left; font-family: inherit; cursor: pointer"><span style="display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><i aria-hidden="true" style="display: {{r.mark}}; width: 10px; height: 10px; background: {{t.signal}}"></i><span style="display: {{r.num}}">{{r.idx}}</span></span><span style="font-size: clamp(22px, 2.2vw, 32px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">{{r.title}}</span><span style="grid-column: {{placeCol}}; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: {{t.muted}}; white-space: nowrap">{{r.place}}</span></button>
+</sc-for>
+</div>
+<div role="tabpanel" id="{{panelId}}" class="ab-panel" data-p="{{panelP}}" aria-labelledby="{{rp.tabId}}" style="padding-top: 16px; display: flex; flex-direction: column; gap: 16px">
+<p style="--j: 0; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{rp.where}}</p>
+<p style="--j: 1; margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">{{rp.title}}</p>
+<p style="--j: 2; margin: 0; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">{{rp.text}}</p>
+<div style="--j: 3; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 32px">
+<sc-for list="{{rp.links}}" as="l" hint-placeholder-count="1">
+<a class="ab-go" href="{{l.href}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; font-size: 17px; line-height: 1; font-weight: 500">{{l.label}}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="tools-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="tools-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Tools</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; text-align: right">By what they are for</span>
+</div>
+<dl data-rv="" style="margin: 0; padding-top: 24px; display: grid; grid-template-columns: {{toolCols}}; gap: 28px 48px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<dt style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{g.name}}</dt>
+<dd style="margin: 0">
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{g.tools}}" as="x" hint-placeholder-count="3"><li class="ab-chip" data-i="{{x.has}}"><sc-if value="{{x.isMark}}" hint-placeholder-val="{{false}}"><span class="ab-ic" aria-hidden="true"><svg viewBox="{{x.vb}}" width="{{x.mw}}" height="{{x.mh}}" fill="currentColor"><path d="{{x.d}}"></path></svg></span></sc-if><sc-if value="{{x.isMono}}" hint-placeholder-val="{{false}}"><span class="ab-mono" aria-hidden="true">{{x.mono}}</span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{false}}"><span class="ab-file" aria-hidden="true" style="-webkit-mask-image: url({{x.file}}); mask-image: url({{x.file}})"></span></sc-if>{{x.name}}</li></sc-for></ul>
+</dd>
+</div>
+</sc-for>
+</dl>
+</section>
+
+<section aria-labelledby="photo-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="photo-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Outside work</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Photography</span>
+</div>
+<div data-rv="" style="padding-top: 24px; display: grid; grid-template-columns: {{photoCols}}; gap: 24px 16px; align-items: end">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0"><span style="display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; background: {{t.raised}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Photo]</span><figcaption style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Series]</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0"><span style="display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: {{t.raised}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Photo]</span><figcaption style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Series]</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0"><span style="display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; background: {{t.raised}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Photo]</span><figcaption style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Series]</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0"><span style="display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: {{t.raised}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Photo]</span><figcaption style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Series]</figcaption></figure>
+</div>
+<div data-rv="" style="margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px 48px">
+<p style="margin: 0; max-width: 18em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">I photograph documentary, street and experimental series.</p>
+<a class="ab-go" href="{{photoHref}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; font-size: 17px; line-height: 1; font-weight: 500; white-space: nowrap">See the photographs<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></a>
+</div>
+</section>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":3044}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'ab' + Math.random().toString(36).slice(2, 8);
+// The roles, in Dimitar's words from the case studies. Years only where he gave them.
+this.ROLES = [
+{ title: 'Intern', place: 'Yettel', where: 'Yettel · 2018', text: 'I started at Yettel as an intern and slowly developed skills, knowledge, passion and perspective. I didn’t learn advertising at university. I learned it there, one asset at a time.', links: [['The Yettel case study', 'Yettel']] },
+{ title: 'Creative production, in-house', place: 'Yettel', where: 'Yettel · 2018–2024', text: 'Visuals, digital ads and a smoother design process: everyday digital trading, digital campaigns and always-on campaigns. I set up the team’s design systems in Figma, guided the workflow and made sure the team had efficient tools.', links: [['The Yettel case study', 'Yettel']] },
+{ title: 'Design support', place: 'Storytel', where: 'Storytel', text: 'Hired to help the creative team: print, digital, video and more.', links: [['The Storytel case study', 'Storytel']] },
+{ title: 'Video production and automation', place: 'Storytel, now', where: 'Storytel · now', text: 'Campaign videos for at least 10 markets, sometimes 20+. At first, a lot of manual work. Now templates in automation platforms, After Effects scripts and plugins, TVCs and DOOH. The job is mostly technical. I still help with the creative, often.', links: [['The Storytel case study', 'Storytel'], ['How it turned into Polyglot', 'Polyglot']] },
+{ title: 'Alongside', place: 'Independent', where: 'Independent · since 2021', text: 'Sites for photographers. Work for Athlon Technology, Three Hills Club, Curly Ideas Studio and StreetPhoto Lab.', links: [['The photography sites', 'Photography']] }
+];
+// The tools he named, grouped by what they are for.
+// Marks. Figma and Webflow are the marks from the site's own repo (src/components/ToolIcon.tsx), in the same 24 by 24 space and set in currentColor,
+// each cropped to its own bounds and sized so the two weigh the same: `vb` is the crop, `w` and `h` the size in px inside the 16 px slot.
+this.MARKS = {
+'Figma': { vb: '3.658 0 16.684 24', w: 10.4, h: 15, d: "M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z" },
+'Webflow': { vb: '0 4.515 24 14.97', w: 16, h: 10, d: "m24 4.515-7.658 14.97H9.149l3.205-6.204h-.144C9.566 16.713 5.621 18.973 0 19.485v-6.118s3.596-.213 5.71-2.435H0V4.515h6.417v5.278l.144-.001 2.622-5.277h4.854v5.244h.144l2.72-5.244H24Z" }
+};
+// The Adobe apps have no open-licensed mark, so, as in the repo, they get a plain monogram badge instead of a reproduced logo.
+this.MONO = { 'Photoshop': 'Ps', 'After Effects': 'Ae', 'Premiere': 'Pr', 'Audition': 'Au' };
+// A mark supplied as a file replaces anything above: 'Claude': '/_blob/<id>' (a single-colour SVG; it is set in the text colour, light and dark).
+// Waiting for a file: Storyteq, Bannerflow, ExtendScript, Claude, Copilot, Lovable, Astro, Netlify, Vercel, Cloudinary, Stripe, Jira, Slack. Until then they show the name alone.
+this.LOGO_FILES = {};
+this.GROUPS = [
+{ name: 'Design', tools: ['Figma', 'Photoshop'] },
+{ name: 'Motion and video', tools: ['After Effects', 'Premiere', 'Audition'] },
+{ name: 'Automation', tools: ['Storyteq', 'Bannerflow', 'ExtendScript'] },
+{ name: 'AI', tools: ['Claude', 'Copilot', 'Lovable'] },
+{ name: 'Web', tools: ['Webflow', 'Astro', 'Netlify', 'Vercel', 'Cloudinary', 'Stripe'] },
+{ name: 'Teamwork', tools: ['Jira', 'Slack'] }
+];
+this.state = { role: 3, p: '' };
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+
+// Arrow keys move between the roles, the way tabs do.
+roleKey(e) {
+const n = this.ROLES.length;
+let i = this.state.role;
+if (e.key === 'ArrowDown' || e.key === 'ArrowRight') i = (i + 1) % n;
+else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') i = (i - 1 + n) % n;
+else if (e.key === 'Home') i = 0;
+else if (e.key === 'End') i = n - 1;
+else return;
+e.preventDefault();
+this.setState({ role: i });
+const el = document.getElementById(this._uid + '-tab-' + i);
+if (el) el.focus();
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const t = T[theme];
+const st = this.state;
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const v = {
+theme: theme,
+t: t,
+roleGrid: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 7fr) minmax(0, 5fr)',
+rowCols: narrow ? '32px minmax(0, 1fr)' : '48px minmax(0, 1fr) auto',
+placeCol: narrow ? '2' : '3',
+toolCols: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))',
+photoCols: narrow ? 'repeat(2, minmax(0, 1fr))' : '1.5fr 0.8fr 1.5fr 0.8fr',
+panelId: this._uid + '-panel',
+photoHref: '#',
+roleKey: (e) => this.roleKey(e)
+};
+// Roles: one is always open, its text on the right.
+v.roles = this.ROLES.map((r, i) => {
+const on = i === st.role;
+return {
+id: this._uid + '-tab-' + i,
+idx: (i < 9 ? '0' : '') + (i + 1),
+title: r.title,
+place: r.place,
+on: on,
+tab: on ? '0' : '-1',
+color: on ? t.fg : t.muted,
+mark: on ? 'block' : 'none',
+num: on ? 'none' : 'inline',
+pick: () => this.setState({ role: i, p: st.role === i ? st.p : st.p === 'a' ? 'b' : 'a' })
+};
+});
+const r = this.ROLES[st.role];
+v.rp = {
+tabId: this._uid + '-tab-' + st.role,
+where: r.where,
+title: r.title,
+text: r.text,
+links: r.links.map((l) => ({ label: l[0], href: link(l[1]) }))
+};
+v.panelP = st.p || '';
+v.groups = this.GROUPS.map((g) => ({
+name: g.name,
+tools: g.tools.map((x) => {
+const file = this.LOGO_FILES[x] || '';
+const mk = !file && this.MARKS[x] ? this.MARKS[x] : null;
+const mono = !file && !mk && this.MONO[x] ? this.MONO[x] : '';
+return {
+name: x,
+has: file || mk || mono ? '1' : '0',
+isFile: !!file,
+file,
+isMark: !!mk,
+vb: mk ? mk.vb : '',
+mw: mk ? mk.w : 0,
+mh: mk ? mk.h : 0,
+d: mk ? mk.d : '',
+isMono: !!mono,
+mono
+};
+})
+}));
+return v;
+}
+}
+</script>
+</body>
+</html>

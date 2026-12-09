@@ -1,0 +1,29 @@
+---
+/**
+ * A plain list of lines, for the parts of /system that are prose rather than a
+ * specimen — what is still missing, and why.
+ */
+interface Props {
+  items: readonly string[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="list" role="list">
+  {items.map((item) => (
+    <li>{item}</li>
+  ))}
+</ul>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-tight);
+    max-width: var(--type-measure-text);
+    font-size: var(--type-size-small);
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+</style>

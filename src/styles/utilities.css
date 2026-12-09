@@ -1,0 +1,12 @@
+/*
+ * One utility. Adding another needs Dimitar's agreement (CLAUDE.md §6.4).
+ */
+
+.visually-hidden:not(:focus, :active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

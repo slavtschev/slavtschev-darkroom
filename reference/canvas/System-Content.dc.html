@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System, 02 Content</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sy{width:1440px;box-sizing:border-box;padding:56px 48px 64px;background:#FFFFFF;color:#161616;font-family:Satoshi,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:96px}
+.sy p,.sy h1,.sy h2,.sy ul,.sy ol{margin:0}
+.lb{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.mu{color:#6B6B6B}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-bottom:12px;border-bottom:1px solid #DADADA}
+.shead{padding-bottom:12px;border-bottom:1px solid #161616}
+.row{padding:12px 0;border-bottom:1px solid #DADADA;align-items:baseline}
+.t15{font-size:15px;line-height:1.45}
+.t18{font-size:18px;line-height:1.35;font-weight:500}
+.say{font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-0.015em;max-width:46em}
+.li{padding:8px 0;border-bottom:1px solid #DADADA}
+</style>
+</helmet>
+<div class="sy">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div class="head"><p class="lb">v2 System · 02 Content</p><p class="lb mu">What a CMS would hold, and where it shows</p></div>
+<h1 style="max-width: 22em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance">Each fact is written once and shown wherever it is needed.</h1>
+</div>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div class="shead"><p class="lb">Where things are set</p></div>
+<div class="g12">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="3">
+<div style="grid-column: span 4; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">{{lv.name}}</p><p class="t15 mu">{{lv.note}}</p></div>
+<ul style="padding: 0; list-style: none; border-top: 1px solid #161616">
+<sc-for list="{{lv.items}}" as="it" hint-placeholder-count="6"><li class="li t15">{{it}}</li></sc-for>
+</ul>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 3">Collection</p>
+<p class="lb mu" style="grid-column: 3 / 9">Fields</p>
+<p class="lb mu" style="grid-column: 9 / 12">Shown on</p>
+<p class="lb mu" style="grid-column: 12 / 13; text-align: right">Today</p>
+</div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="6">
+<div class="g12 row">
+<span class="t18" style="grid-column: 1 / 3">{{c.name}}</span>
+<span class="t15" style="grid-column: 3 / 9">{{c.fields}}</span>
+<span class="t15 mu" style="grid-column: 9 / 12">{{c.on}}</span>
+<span class="t15" style="grid-column: 12 / 13; text-align: right; font-variant-numeric: tabular-nums">{{c.n}}</span>
+</div>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column">
+<div class="shead"><p class="lb">Rules</p></div>
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="6">
+<div class="g12 row"><span class="lb mu" style="grid-column: 1 / 2">{{r.idx}}</span><span class="t18" style="grid-column: 2 / 7">{{r.rule}}</span><span class="t15 mu" style="grid-column: 7 / 13">{{r.why}}</span></div>
+</sc-for>
+<p class="say" style="padding-top: 24px">The CMS holds words, files and order. The interactive parts stay code: the hero, Found, Three squares and each case study’s devices take their words from it, and nothing else.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1821}}'>
+// The content model: 3 levels (settings, pages, collections), 6 collections and their fields, and the rules that keep them honest.
+// It maps one to one onto CMS document types: Settings and each page are single documents, each collection is a document type.
+class Component extends DCLogic {
+renderVals() {
+const levels = [
+{ name: 'Once', note: 'Settings. Every page reads them.', items: ['Name and logo, Latin and Cyrillic', 'Navigation: Work, Pieces, Info', 'Email, profiles, the CV file', 'Place and time zone: Sofia', 'Colour, type and space tokens', 'Side margin and frame', 'Motion timings'] },
+{ name: 'Per page', note: 'One document for each page.', items: ['Work: the line in 2 tones, its note, 2 section heads', 'Info: the Found paragraph with its marked words, name and role', 'Info: the 4 phrases, the statement and its lines in Three squares, 4 section heads', 'Pieces: the filter names', '404: the message'] },
+{ name: 'Per entry', note: 'Collections. Listed, ordered, shown in many places.', items: ['Case studies', 'Notes', 'Pieces', 'Roles', 'Tools', 'Photographs'] }
+];
+const cols = [
+['Case study', 'Title · address · order · draft or live · years · kind of work · role · line, under 12 words · lesson, the last line · cover: image, loop, alt text, backdrop · colours: fill, text on light, text on dark · body', 'Work card, case top, case end and Next, header square, Info roles, 404', '4, 1 draft'],
+['Note', 'Title · address · draft or live · year · line · tags · body: headings, text, figures, code, quotes · related case study or note', 'Work row, note page, 404', '2 drafts'],
+['Piece', 'Type · client · year · title · line · formats and tools · slides: image or video, alt text, size · case study link', 'Pieces board, viewer', '9'],
+['Role', 'Title · place · years · text · links', 'Info roles', '5'],
+['Tool', 'Name · group · mark, an optional SVG file', 'Info tools', '19'],
+['Photograph', 'Image · series · link', 'Info, outside work', '4 slots']
+].map(([name, fields, on, n]) => ({ name, fields, on, n }));
+const rules = [
+['Numbers are positions.', '01, 02 come from the order. Reorder the list and every number, and every Next, follows.'],
+['Next is the following case study.', 'The last one wraps to the first. Nobody types it.'],
+['Reading time and contents come from the note’s body.', 'Headings make the contents; length makes the time.'],
+['A draft shows on the canvas, not on the site.', 'So the layout can take it now. Athlon Technology and both notes are drafts (copy rule 06).'],
+['Brackets mark what is missing.', '[Year], [One line about it.], [Cover image and loop]. A bracket on the live site is a bug.'],
+['One line per entry, under 12 words.', 'The same line on the card, the row, the 404 and Next.']
+].map(([rule, why], i) => ({ idx: '0' + (i + 1), rule, why }));
+return { levels, cols, rules };
+}
+}
+</script>
+</body>
+</html>

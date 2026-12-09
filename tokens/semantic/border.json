@@ -1,0 +1,38 @@
+{
+  "border": {
+    "hairline": {
+      "$type": "raw",
+      "$value": "1px solid var(--color-line)",
+      "$description": "The quiet rule: between rows, under a section head, around a chip."
+    },
+    "strong": {
+      "$type": "raw",
+      "$value": "1px solid var(--color-ink)",
+      "$description": "A rule that is meant to be read as an edge."
+    },
+    "signal": {
+      "$type": "raw",
+      "$value": "1px solid var(--color-signal)",
+      "$description": "The edge of the one selected thing."
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": "{size.1}"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$value": "{size.0}",
+    "$description": "Zero. There is no second value, and adding one is a change of direction, not a component decision."
+  },
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": "{size.4}"
+    }
+  }
+}

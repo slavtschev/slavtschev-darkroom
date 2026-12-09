@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photography sites, case study, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+/* The case study sits on the site's own ground: --k-bg, --k-fg, --k-mu, --k-ln and --k-rs follow the theme. Its brand takes the one place the site gives its blue: --k-ac fills marks, --k-ae edges them, --k-ai is the brand for text and thin lines (tuned per theme so it stays readable), --k-ao is text on a fill. The work itself (ads, posters, drawings of real tools) keeps its own colours. */
+::selection{background:#E2321F;color:#FFFFFF}
+.ph *,.ph *::before,.ph *::after{box-sizing:border-box}
+.ph :focus-visible{outline:2px solid var(--k-ae);outline-offset:3px}
+.ph-label{margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.ph-holes{height:10px;background:repeating-linear-gradient(90deg,var(--k-ln) 0 12px,transparent 12px 28px);background-position:0 2px;background-size:100% 6px;background-repeat:repeat-x}
+.ph-art{stroke:var(--k-mu)}.ph-art [fill="#3A3936"]{fill:var(--k-ln)}.ph-art [fill="#8A877F"]{fill:var(--k-mu)}
+.ph-frame{transition:color .2s linear}
+@media (hover:hover){.ph-frame:hover{color:var(--k-fg)!important}}
+.ph-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:ph-draw .9s cubic-bezier(.25,.46,.45,.94) .15s forwards}
+@keyframes ph-draw{to{stroke-dashoffset:0}}
+.ph-u{text-decoration-line:underline;text-decoration-color:#E2321F;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-skip-ink:none}
+.ph-in{animation:ph-in 420ms cubic-bezier(.2,1,.4,1) both}
+.ph-bub{animation:ph-in 420ms cubic-bezier(.2,1,.4,1) both}
+.ph-caret{animation:ph-blink 1s steps(1) infinite}
+@keyframes ph-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ph-blink{50%{opacity:0}}
+.ph-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--k-ln);font-size:14px;font-weight:500;line-height:1;white-space:nowrap;color:var(--k-fg)}
+.ph-chip-n{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--k-mu)}
+.ph-kit.is-new .ph-chip{background:var(--k-fg);border-color:var(--k-fg);color:var(--k-bg);animation:ph-in 420ms cubic-bezier(.2,1,.4,1) both}
+.ph-kit.is-new .ph-chip-n{color:color-mix(in srgb,var(--k-bg) 68%,transparent)}
+.ph-iconbtn{width:44px;height:44px;border:1px solid var(--k-ln);background:transparent;color:var(--k-fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s linear,color .2s linear}
+@media (hover:hover){.ph-iconbtn:hover:not(:disabled){border-color:var(--k-ai);color:var(--k-ai)}}
+.ph-iconbtn:disabled{opacity:.3;cursor:default}
+.ph-seg{height:40px;padding:0 16px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--k-mu);cursor:pointer;transition:background-color .2s linear,color .2s linear}
+.ph-seg.is-on{background:var(--k-fg);color:var(--k-bg)}
+.ph-visual{transition:background-color .4s linear}
+.ph-visual.is-xray{background:var(--k-fg)!important}
+.ph-visual.is-xray .ph-segs{background:color-mix(in srgb,var(--k-bg) 12%,transparent)!important}
+.ph-visual.is-xray .ph-seg{color:color-mix(in srgb,var(--k-bg) 78%,transparent)}
+.ph-visual.is-xray .ph-seg.is-on{background:var(--k-bg);color:var(--k-fg)}
+.ph-go svg{transition:transform .2s cubic-bezier(.2,1,.4,1)}
+@media (hover:hover){.ph-go:hover svg{transform:translate(3px,-3px)}}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important;transition:none!important}.ph-draw{stroke-dashoffset:0}}
+</style>
+</helmet>
+<div class="ph" style="--k-bg: {{t.bg}}; --k-fg: {{t.fg}}; --k-mu: {{t.muted}}; --k-ln: {{t.line}}; --k-rs: {{t.raised}}; --k-ac: {{k.ac}}; --k-ae: {{k.ae}}; --k-ai: {{k.ai}}; --k-ao: {{k.ao}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" deep="true" brand="photo" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<dc-import name="CaseTop" theme="{{theme}}" which="photo" hint-size="100%,320px"></dc-import>
+
+<section aria-labelledby="ph-hero" style="padding: clamp(16px, 2.8vw, 40px) clamp(20px, 3.4vw, 48px) 0">
+<h2 data-rv="" id="ph-hero" style="margin: 0; max-width: 13em; font-size: clamp(36px, 6.1vw, 88px); line-height: 1.02; font-weight: 500; letter-spacing: -0.045em">From hundreds of prompts to <span style="position: relative; display: inline-block; white-space: nowrap">a couple of hours<svg aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none" style="position: absolute; left: -0.22em; top: -0.1em; width: calc(100% + 0.47em); height: calc(100% + 0.22em); overflow: visible; pointer-events: none"><path class="ph-draw" d="M517 12 C397 2 166 2 65 12 C18 18 4 40 13 62 C24 86 129 96 305 96 C462 96 580 88 593 58 C602 32 563 14 480 10 C434 8 378 7 332 9" pathLength="1" fill="none" style="stroke: #E2321F; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; animation-delay: 0.6s"></path></svg></span>.</h2>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">4 small sites for photographers. My first steps in web design and low-code development.</p>
+<div data-rv="" style="margin-top: clamp(56px, 6.7vw, 96px)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h3 class="ph-label">Contact sheet</h3>
+<span class="ph-label" style="color: var(--k-mu)">Every site taught me the next one · pick a frame</span>
+</div>
+<div style="margin-top: 32px; background: var(--k-rs); padding: 0 clamp(12px, 1.4vw, 20px)">
+<div class="ph-holes" aria-hidden="true" style="margin-bottom: 12px"></div>
+<div role="group" aria-label="Pick a site" style="display: grid; grid-template-columns: {{frameCols}}; gap: 20px 16px">
+<button type="button" class="ph-frame" onClick="{{f1.pick}}" aria-pressed="{{f1.pressed}}" aria-label="Frame 01, Penko Skumov, 2021" style="display: flex; flex-direction: column; gap: 10px; padding: 0 0 4px; border: 0; background: none; color: {{f1.color}}; font-family: inherit; text-align: left; cursor: pointer">
+<span class="ph-label" style="color: {{f1.rebate}}">01 ▸ 2021</span>
+<span style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2">
+<span style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: var(--k-bg)"><svg class="ph-art" aria-hidden="true" viewBox="0 0 120 80" preserveAspectRatio="none" fill="none" stroke="#8A877F" stroke-width="1" style="display: block; width: 100%; height: 100%"><path vector-effect="non-scaling-stroke" d="M10 10h28M86 10h24"></path><rect x="10" y="20" width="30" height="22" fill="#3A3936"></rect><rect x="45" y="20" width="30" height="22" fill="#3A3936"></rect><rect x="80" y="20" width="30" height="22" fill="#3A3936"></rect><rect x="10" y="48" width="30" height="22" fill="#3A3936"></rect><rect x="45" y="48" width="30" height="22" fill="#3A3936"></rect><rect x="80" y="48" width="30" height="22" fill="#3A3936"></rect></svg></span>
+<sc-if value="{{f1.on}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" viewBox="0 0 300 214" preserveAspectRatio="none" style="position: absolute; left: -7%; top: -11%; width: 114%; height: 122%; overflow: visible; pointer-events: none"><path class="ph-draw" d="M48 14 C120 4 236 6 284 18 C298 60 297 156 283 196 C206 210 92 211 18 197 C4 152 6 64 20 22 C64 10 128 8 180 11" pathLength="1" fill="none" style="stroke: #E2321F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if>
+</span>
+<span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500">Penko Skumov</span>
+</button>
+<button type="button" class="ph-frame" onClick="{{f2.pick}}" aria-pressed="{{f2.pressed}}" aria-label="Frame 02, Tsvetomir Dimov, 2024" style="display: flex; flex-direction: column; gap: 10px; padding: 0 0 4px; border: 0; background: none; color: {{f2.color}}; font-family: inherit; text-align: left; cursor: pointer">
+<span class="ph-label" style="color: {{f2.rebate}}">02 ▸ 2024</span>
+<span style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2">
+<span style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: var(--k-bg)"><svg class="ph-art" aria-hidden="true" viewBox="0 0 120 80" preserveAspectRatio="none" fill="none" stroke="#8A877F" stroke-width="1" style="display: block; width: 100%; height: 100%"><path vector-effect="non-scaling-stroke" d="M10 10h20M70 10h40"></path><rect x="10" y="18" width="100" height="36" fill="#3A3936"></rect><rect x="10" y="60" width="31" height="12" fill="#3A3936"></rect><rect x="44.5" y="60" width="31" height="12" fill="#3A3936"></rect><rect x="79" y="60" width="31" height="12" fill="#3A3936"></rect></svg></span>
+<sc-if value="{{f2.on}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 300 214" preserveAspectRatio="none" style="position: absolute; left: -7%; top: -11%; width: 114%; height: 122%; overflow: visible; pointer-events: none"><path class="ph-draw" d="M48 14 C120 4 236 6 284 18 C298 60 297 156 283 196 C206 210 92 211 18 197 C4 152 6 64 20 22 C64 10 128 8 180 11" pathLength="1" fill="none" style="stroke: #E2321F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if>
+</span>
+<span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500">Tsvetomir Dimov</span>
+</button>
+<button type="button" class="ph-frame" onClick="{{f3.pick}}" aria-pressed="{{f3.pressed}}" aria-label="Frame 03, Svilen Nachev" style="display: flex; flex-direction: column; gap: 10px; padding: 0 0 4px; border: 0; background: none; color: {{f3.color}}; font-family: inherit; text-align: left; cursor: pointer">
+<span class="ph-label" style="color: {{f3.rebate}}">03 ▸ [Year]</span>
+<span style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2">
+<span style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: var(--k-bg)"><svg class="ph-art" aria-hidden="true" viewBox="0 0 120 80" preserveAspectRatio="none" fill="none" stroke="#8A877F" stroke-width="1" style="display: block; width: 100%; height: 100%"><path vector-effect="non-scaling-stroke" d="M10 10h24M84 10h26"></path><rect x="10" y="18" width="62" height="54" fill="#3A3936"></rect><rect x="80" y="18" width="30" height="40" fill="#3A3936"></rect><rect vector-effect="non-scaling-stroke" x="80" y="63" width="30" height="9"></rect></svg></span>
+<sc-if value="{{f3.on}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 300 214" preserveAspectRatio="none" style="position: absolute; left: -7%; top: -11%; width: 114%; height: 122%; overflow: visible; pointer-events: none"><path class="ph-draw" d="M48 14 C120 4 236 6 284 18 C298 60 297 156 283 196 C206 210 92 211 18 197 C4 152 6 64 20 22 C64 10 128 8 180 11" pathLength="1" fill="none" style="stroke: #E2321F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if>
+</span>
+<span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500">Svilen Nachev</span>
+</button>
+<button type="button" class="ph-frame" onClick="{{f4.pick}}" aria-pressed="{{f4.pressed}}" aria-label="Frame 04, the Astro site" style="display: flex; flex-direction: column; gap: 10px; padding: 0 0 4px; border: 0; background: none; color: {{f4.color}}; font-family: inherit; text-align: left; cursor: pointer">
+<span class="ph-label" style="color: {{f4.rebate}}">04 ▸ [Year]</span>
+<span style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2">
+<span style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: var(--k-bg)"><svg class="ph-art" aria-hidden="true" viewBox="0 0 120 80" preserveAspectRatio="none" fill="none" stroke="#8A877F" stroke-width="1" style="display: block; width: 100%; height: 100%"><path vector-effect="non-scaling-stroke" d="M10 10h18M90 10h20"></path><rect x="10" y="18" width="88" height="13" fill="#8A877F" stroke="none"></rect><rect x="10" y="35" width="56" height="13" fill="#8A877F" stroke="none"></rect><rect x="10" y="54" width="100" height="18" fill="#3A3936"></rect></svg></span>
+<sc-if value="{{f4.on}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 300 214" preserveAspectRatio="none" style="position: absolute; left: -7%; top: -11%; width: 114%; height: 122%; overflow: visible; pointer-events: none"><path class="ph-draw" d="M48 14 C120 4 236 6 284 18 C298 60 297 156 283 196 C206 210 92 211 18 197 C4 152 6 64 20 22 C64 10 128 8 180 11" pathLength="1" fill="none" style="stroke: #E2321F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if>
+</span>
+<span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500">[Name]</span>
+</button>
+</div>
+<div class="ph-holes" aria-hidden="true" style="margin-top: 12px"></div>
+</div>
+<p class="ph-label" style="margin-top: 12px; color: var(--k-mu)">Drawings of each site’s layout</p>
+</div>
+</section>
+
+<section aria-labelledby="ph-print" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="ph-print" class="ph-label" aria-live="polite">{{cur.meta}}</h2>
+<div style="display: flex; gap: 8px">
+<button class="ph-iconbtn" type="button" aria-label="Previous frame" disabled="{{prevOff}}" onClick="{{prev}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<button class="ph-iconbtn" type="button" aria-label="Next frame" disabled="{{nextOff}}" onClick="{{next}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+</div>
+<div data-rv="" style="padding-top: 24px; display: grid; grid-template-columns: {{printCols}}; gap: 40px 48px; align-items: start">
+<div style="min-width: 0">
+<sc-if value="{{s1}}" hint-placeholder-val="{{true}}">
+<div class="ph-in" style="display: flex; flex-direction: column">
+<p style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">Penko Skumov</p>
+<a class="ph-go" href="https://penkoskumov.com" target="_blank" rel="noopener noreferrer" style="margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--k-mu); text-decoration: none; font-size: 17px; font-weight: 500">penkoskumov.com<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></a>
+<div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--k-ln)"><p class="ph-label" style="color: var(--k-mu)">What it cost me</p><p style="margin: 10px 0 0; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; color: var(--k-ai)">A lot of time</p></div>
+<p style="margin: 24px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">My first site, made in Webflow. Before designing it, I studied the sites of the biggest documentary photographers. Few had impressive design. The truth is, they didn’t need it, so I made mine very simple and well organized.</p>
+<p style="margin: 16px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">In the end I <span class="ph-u">exported it</span>. Paying so much to host some photos and a few texts wasn’t worth it.</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><p class="ph-label" style="color: var(--k-mu)">Built with</p><span class="ph-chip">Webflow</span></div>
+</div>
+</sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="display: flex; flex-direction: column">
+<p style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">Tsvetomir Dimov</p>
+<a class="ph-go" href="https://tsvetomirdimov.com" target="_blank" rel="noopener noreferrer" style="margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--k-mu); text-decoration: none; font-size: 17px; font-weight: 500">tsvetomirdimov.com<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></a>
+<div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--k-ln)"><p class="ph-label" style="color: var(--k-mu)">What it cost me</p><p style="margin: 10px 0 0; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; color: var(--k-ai)">Hundreds of prompts</p></div>
+<p style="margin: 24px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Three years later, my first AI-built site, made in Lovable. Again very simple, but the AI kept making weird decisions.</p>
+<p style="margin: 16px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45"><span class="ph-u">Every pixel had to be directed.</span> It ended up slightly more complex and functional than the first.</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><p class="ph-label" style="color: var(--k-mu)">Built with</p><span class="ph-chip">Lovable</span></div>
+</div>
+</sc-if>
+<sc-if value="{{s3}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="display: flex; flex-direction: column">
+<p style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">Svilen Nachev</p>
+<a class="ph-go" href="https://svilennachev.com" target="_blank" rel="noopener noreferrer" style="margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--k-mu); text-decoration: none; font-size: 17px; font-weight: 500">svilennachev.com<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></a>
+<div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--k-ln)"><p class="ph-label" style="color: var(--k-mu)">What it cost me</p><p style="margin: 10px 0 0; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; color: var(--k-ai)">€0</p></div>
+<p style="margin: 24px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I already had some experience and knowledge. Svilen wanted a portfolio and a way to sell his book. I built it completely with AI and totally cost-free: Cloudinary for images, a Stripe order page, Netlify and a lot of Copilot.</p>
+<p style="margin: 16px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">It looks very simple. Inside, it’s a <span class="ph-u">well-thought system</span>: an ordinary person changes and updates it with a few chat messages, and the AI does the rest.</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><p class="ph-label" style="color: var(--k-mu)">Built with</p><span class="ph-chip">Copilot</span><span class="ph-chip">Netlify</span><span class="ph-chip">Cloudinary</span><span class="ph-chip">Stripe</span></div>
+</div>
+</sc-if>
+<sc-if value="{{s4}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="display: flex; flex-direction: column">
+<p style="margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">[Name]</p>
+<span style="margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--k-mu); font-size: 17px; font-weight: 500">[Live URL]</span>
+<div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--k-ln)"><p class="ph-label" style="color: var(--k-mu)">What it cost me</p><p style="margin: 10px 0 0; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; color: var(--k-ai)">A couple of hours</p></div>
+<p style="margin: 24px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Built with Astro, because now I know what it is, without being a developer. A bolder design, serious optimizations, and every detail of SEO and bandwidth limits.</p>
+<p style="margin: 16px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">The design took time. The development in Claude was extremely easy and fast, without max usage or the most powerful models, because I knew in extreme detail what I wanted: <span class="ph-u">every pixel, every interaction</span>.</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><p class="ph-label" style="color: var(--k-mu)">Built with</p><span class="ph-chip">Astro</span><span class="ph-chip">Claude</span><span class="ph-chip">Vercel</span></div>
+</div>
+</sc-if>
+</div>
+
+<div style="min-width: 0; display: flex">
+<sc-if value="{{s1}}" hint-placeholder-val="{{true}}">
+<div class="ph-in" style="flex: 1; min-height: 340px; background: var(--k-rs); padding: 28px; display: flex; flex-direction: column">
+<p class="ph-label" style="color: var(--k-mu)">Exported from Webflow</p>
+<ul style="list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column">
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; animation-delay: 0.05s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M2 5h7l2 2h11v13H2z"></path></svg>penkoskumov.com</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.13s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>index.html</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.21s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>projects.html</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.29s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>archive.html</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.37s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>about.html</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.45s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>contact.html</li>
+<li class="ph-in" style="display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--k-ln); font-size: 16px; font-weight: 500; color: var(--k-fg); animation-delay: 0.53s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M5 2h10l5 5v15H5z"></path><path d="M14 2v6h6"></path></svg>js/webflow.js</li>
+<li class="ph-in" style="padding: 12px 0 0 30px; font-size: 16px; font-weight: 500; color: var(--k-mu); animation-delay: 0.61s">…</li>
+</ul>
+</div>
+</sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="position: relative; flex: 1; min-height: 340px; background: var(--k-rs); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+<p class="ph-label" style="position: absolute; left: 24px; top: 22px; z-index: 1; color: var(--k-mu)">Lovable</p>
+<div aria-hidden="true" style="position: absolute; left: 24px; right: 24px; top: 48px; bottom: 86px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000000 40%); mask-image: linear-gradient(to bottom, transparent 0%, #000000 40%)">
+<div class="ph-bub" style="align-self: flex-end; width: 54%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0s"><span style="display: block; height: 6px; width: 88%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span><span style="display: block; height: 6px; width: 48%; background: color-mix(in srgb, var(--k-bg) 35%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 66%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.07s"><span style="display: block; height: 6px; width: 94%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span><span style="display: block; height: 6px; width: 72%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-end; width: 40%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.14s"><span style="display: block; height: 6px; width: 80%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 58%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.21s"><span style="display: block; height: 6px; width: 90%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span><span style="display: block; height: 6px; width: 60%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span><span style="display: block; height: 6px; width: 34%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-end; width: 62%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.28s"><span style="display: block; height: 6px; width: 92%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span><span style="display: block; height: 6px; width: 66%; background: color-mix(in srgb, var(--k-bg) 35%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 46%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.35s"><span style="display: block; height: 6px; width: 84%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-end; width: 36%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.42s"><span style="display: block; height: 6px; width: 76%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 64%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.49s"><span style="display: block; height: 6px; width: 96%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span><span style="display: block; height: 6px; width: 70%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-end; width: 56%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.56s"><span style="display: block; height: 6px; width: 86%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span><span style="display: block; height: 6px; width: 42%; background: color-mix(in srgb, var(--k-bg) 35%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 52%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.63s"><span style="display: block; height: 6px; width: 88%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span><span style="display: block; height: 6px; width: 54%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-end; width: 44%; padding: 12px 14px; background: var(--k-fg); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.7s"><span style="display: block; height: 6px; width: 82%; background: color-mix(in srgb, var(--k-bg) 55%, transparent)"></span></div>
+<div class="ph-bub" style="align-self: flex-start; width: 60%; padding: 12px 14px; background: var(--k-ln); display: flex; flex-direction: column; gap: 6px; animation-delay: 0.77s"><span style="display: block; height: 6px; width: 92%; background: color-mix(in srgb, var(--k-fg) 26%, transparent)"></span><span style="display: block; height: 6px; width: 62%; background: color-mix(in srgb, var(--k-fg) 20%, transparent)"></span></div>
+</div>
+<div aria-hidden="true" style="margin-top: 14px; height: 48px; background: var(--k-bg); box-shadow: inset 0 0 0 1px var(--k-ln); display: flex; align-items: center; padding: 0 20px"><span class="ph-caret" style="display: block; width: 2px; height: 20px; background: var(--k-fg)"></span></div>
+</div>
+</sc-if>
+<sc-if value="{{s3}}" hint-placeholder-val="{{false}}">
+<div class="ph-in ph-visual {{xray}}" style="flex: 1; min-height: 340px; background: var(--k-rs); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div class="ph-segs" role="group" aria-label="Look at the site" style="align-self: flex-start; display: flex; gap: 4px; padding: 4px; background: var(--k-bg)">
+<button class="ph-seg {{outCls}}" type="button" aria-pressed="{{outside}}" onClick="{{showOutside}}">Outside</button>
+<button class="ph-seg {{inCls}}" type="button" aria-pressed="{{inside}}" onClick="{{showInside}}">Inside</button>
+</div>
+<sc-if value="{{outside}}" hint-placeholder-val="{{true}}">
+<div class="ph-in" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+<span aria-hidden="true" style="position: relative; display: block; aspect-ratio: 3 / 2; background: #FFFFFF; box-shadow: 0 0 0 1px var(--k-ln)">
+<span style="position: absolute; left: 6%; top: 7%; width: 13%; height: 2.6%; background: #111111"></span>
+<span style="position: absolute; left: 58%; top: 7.4%; width: 4.6%; height: 1.8%; background: #555555"></span>
+<span style="position: absolute; left: 64.6%; top: 7.4%; width: 4%; height: 1.8%; background: #555555"></span>
+<span style="position: absolute; left: 70.6%; top: 7.4%; width: 5%; height: 1.8%; background: #555555"></span>
+<span style="position: absolute; left: 78%; top: 5%; width: 10%; height: 6.4%; box-sizing: border-box; border: 1px solid #111111"></span>
+<span style="position: absolute; left: 90.6%; top: 6%; width: 2.6%; aspect-ratio: 1 / 1; box-sizing: border-box; border: 1px solid #111111"></span>
+<span style="position: absolute; left: 0; right: 0; top: 15.5%; height: 0.6%; background: #EEEEEE"></span>
+<span style="position: absolute; left: 25%; top: 29%; width: 50%; height: 52%; background: linear-gradient(160deg, #6A6A6A 0%, #2A2A2A 55%, #161616 100%)"></span>
+</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--k-mu)">A portfolio and a book order page.</p>
+</div>
+</sc-if>
+<sc-if value="{{inside}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+<div style="display: flex; flex-direction: column; align-items: center; width: 100%">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 16px; background: var(--k-bg); color: var(--k-fg); text-align: center"><span style="font-size: 15px; line-height: 1.2; font-weight: 500">An ordinary person</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--k-mu)">A few chat messages</span></div>
+<span aria-hidden="true" style="display: block; width: 1.5px; height: 22px; background: color-mix(in srgb, var(--k-bg) 45%, transparent)"></span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 16px; background: var(--k-bg); color: var(--k-fg); text-align: center"><span style="font-size: 15px; line-height: 1.2; font-weight: 500">Copilot</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--k-mu)">Does the rest</span></div>
+<span aria-hidden="true" style="display: block; width: 1.5px; height: 22px; background: color-mix(in srgb, var(--k-bg) 45%, transparent)"></span>
+<div style="display: flex; align-items: center; justify-content: center; width: 100%">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 12px; background: var(--k-bg); color: var(--k-fg); text-align: center; max-width: 124px"><span style="font-size: 15px; line-height: 1.2; font-weight: 500">Cloudinary</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--k-mu)">Free image hosting</span></div>
+<span aria-hidden="true" style="display: block; flex: 1 1 10px; max-width: 32px; height: 1.5px; background: color-mix(in srgb, var(--k-bg) 45%, transparent)"></span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 16px; box-shadow: inset 0 0 0 1.5px var(--k-bg); color: var(--k-bg); text-align: center"><span style="font-size: 16px; line-height: 1.2; font-weight: 500">The site</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: color-mix(in srgb, var(--k-bg) 68%, transparent)">Netlify</span></div>
+<span aria-hidden="true" style="display: block; flex: 1 1 10px; max-width: 32px; height: 1.5px; background: color-mix(in srgb, var(--k-bg) 45%, transparent)"></span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 12px; background: var(--k-bg); color: var(--k-fg); text-align: center; max-width: 124px"><span style="font-size: 15px; line-height: 1.2; font-weight: 500">Stripe</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--k-mu)">Free order page</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, var(--k-bg) 68%, transparent)">Who would have thought.</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{s4}}" hint-placeholder-val="{{false}}">
+<div class="ph-in" style="flex: 1; min-height: 340px; background: var(--k-rs); padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<p class="ph-label" style="color: var(--k-mu)">Decided before the build</p>
+<div aria-hidden="true" style="position: relative; flex: 1; min-height: 200px; background: var(--k-bg); box-shadow: 0 0 0 1px var(--k-ln)">
+<span style="position: absolute; left: 6%; top: 8%; width: 11%; height: 3.5%; background: var(--k-fg)"></span>
+<span style="position: absolute; left: 62%; top: 9%; width: 6%; height: 2.4%; background: #8F8F8F"></span>
+<span style="position: absolute; left: 70%; top: 9%; width: 6%; height: 2.4%; background: #8F8F8F"></span>
+<span style="position: absolute; left: 78%; top: 9%; width: 5%; height: 2.4%; background: #8F8F8F"></span>
+<span style="position: absolute; left: 86%; top: 6.5%; width: 8%; height: 7%; background: var(--k-fg)"></span>
+<span style="position: absolute; left: 6%; top: 22%; width: 54%; height: 44%; background: #9A9A9A"></span>
+<span style="position: absolute; left: 66%; top: 24%; width: 26%; height: 5%; background: var(--k-fg)"></span>
+<span style="position: absolute; left: 66%; top: 33%; width: 24%; height: 2.4%; background: var(--k-ln)"></span>
+<span style="position: absolute; left: 66%; top: 38%; width: 20%; height: 2.4%; background: var(--k-ln)"></span>
+<span style="position: absolute; left: 66%; top: 43%; width: 22%; height: 2.4%; background: var(--k-ln)"></span>
+<span style="position: absolute; left: 6%; top: 72%; width: 17%; height: 20%; background: #7D7D7D"></span>
+<span style="position: absolute; left: 24.5%; top: 72%; width: 17%; height: 20%; background: #B5B5B5"></span>
+<span style="position: absolute; left: 43%; top: 72%; width: 17%; height: 20%; background: #5F5F5F"></span>
+<span style="position: absolute; left: 6%; top: 17%; width: 54%; height: 0; border-top: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: 6%; top: 15.4%; width: 0; height: 3.2%; border-left: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: calc(60% - 1.5px); top: 15.4%; width: 0; height: 3.2%; border-left: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: 3.2%; top: 22%; width: 0; height: 44%; border-left: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: 2.4%; top: 22%; width: 1.7%; height: 0; border-top: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: 2.4%; top: calc(66% - 1.5px); width: 1.7%; height: 0; border-top: 1.5px solid #E2321F"></span>
+<span style="position: absolute; left: 23%; top: 72%; width: 1.5%; height: 20%; background: rgba(226, 50, 31, 0.22)"></span>
+<span style="position: absolute; left: 41.5%; top: 72%; width: 1.5%; height: 20%; background: rgba(226, 50, 31, 0.22)"></span>
+<span style="position: absolute; left: 24.5%; top: 72%; width: 17%; height: 20%; outline: 1.5px dashed #E2321F; outline-offset: 3px"></span>
+<svg viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 36%; top: 83%; width: 22px; height: 22px"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" stroke-width="1.5" stroke-linejoin="miter" style="fill: var(--k-bg); stroke: var(--k-fg)"></path></svg>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="ph-chip">Every pixel</span><span class="ph-chip">Every interaction</span><span class="ph-chip">SEO</span><span class="ph-chip">Bandwidth limits</span></div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div data-rv="" style="margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--k-ln); display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; row-gap: 12px">
+<p class="ph-label" style="color: var(--k-mu)">Kit so far</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{k1}}" hint-placeholder-val="{{true}}"><span class="ph-kit {{kc1}}" style="display: contents"><span class="ph-chip"><span class="ph-chip-n">01</span>Webflow</span><span class="ph-chip"><span class="ph-chip-n">01</span>Visual research</span><span class="ph-chip"><span class="ph-chip-n">01</span>Export</span></span></sc-if>
+<sc-if value="{{k2}}" hint-placeholder-val="{{false}}"><span class="ph-kit {{kc2}}" style="display: contents"><span class="ph-chip"><span class="ph-chip-n">02</span>Lovable</span><span class="ph-chip"><span class="ph-chip-n">02</span>Prompting</span></span></sc-if>
+<sc-if value="{{k3}}" hint-placeholder-val="{{false}}"><span class="ph-kit {{kc3}}" style="display: contents"><span class="ph-chip"><span class="ph-chip-n">03</span>Copilot</span><span class="ph-chip"><span class="ph-chip-n">03</span>Netlify</span><span class="ph-chip"><span class="ph-chip-n">03</span>Cloudinary</span><span class="ph-chip"><span class="ph-chip-n">03</span>Stripe</span><span class="ph-chip"><span class="ph-chip-n">03</span>Updates by chat</span></span></sc-if>
+<sc-if value="{{k4}}" hint-placeholder-val="{{false}}"><span class="ph-kit {{kc4}}" style="display: contents"><span class="ph-chip"><span class="ph-chip-n">04</span>Astro</span><span class="ph-chip"><span class="ph-chip-n">04</span>Claude</span><span class="ph-chip"><span class="ph-chip-n">04</span>Vercel</span><span class="ph-chip"><span class="ph-chip-n">04</span>SEO</span><span class="ph-chip"><span class="ph-chip-n">04</span>Bandwidth limits</span></span></sc-if>
+</div>
+</div>
+<p data-rv="" style="margin: clamp(56px, 6.7vw, 96px) 0 0; padding-top: 12px; border-top: 1px solid var(--k-ln); max-width: 40em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Sites for Penko Skumov, Tsvetomir Dimov, Svilen Nachev and [Name].</p>
+</section>
+
+<dc-import name="CaseEnd" theme="{{theme}}" which="photo" hint-size="100%,800px"></dc-import>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":3350}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+// [Year], [Name] and [Live URL] wait for Dimitar.
+this.SITES = [
+{ no: '01', year: '2021', name: 'Penko Skumov' },
+{ no: '02', year: '2024', name: 'Tsvetomir Dimov' },
+{ no: '03', year: '[Year]', name: 'Svilen Nachev' },
+{ no: '04', year: '[Year]', name: '[Name]' }
+];
+this.state = { sel: 1, inside: false };
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+
+go(n) {
+if (n >= 1 && n <= 4) this.setState({ sel: n, inside: false });
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+// The brand, in the place the site gives its blue. ac: the fill for marks. ae: the edge, where a fill needs one on the ground.
+// ai: the brand for text and thin lines, tuned per theme so it stays readable. ao: text on a fill.
+const K = {
+light: { ac: '#E2321F', ae: '#E2321F', ai: '#C42A19', ao: '#FFFFFF' },
+dark: { ac: '#E2321F', ae: '#E2321F', ai: '#F0533F', ao: '#FFFFFF' }
+};
+const t = T[theme];
+const k = K[theme];
+const st = this.state;
+const sel = st.sel;
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+const c = this.SITES[sel - 1];
+const v = {
+theme: theme,
+t: t,
+k: k,
+frameCols: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+printCols: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)',
+cur: { meta: 'Frame ' + c.no + ' · ' + c.year },
+prev: () => this.go(this.state.sel - 1),
+next: () => this.go(this.state.sel + 1),
+prevOff: sel === 1,
+nextOff: sel === 4,
+outside: !st.inside,
+inside: st.inside,
+outCls: st.inside ? '' : 'is-on',
+inCls: st.inside ? 'is-on' : '',
+xray: st.inside ? 'is-xray' : '',
+showOutside: () => this.setState({ inside: false }),
+showInside: () => this.setState({ inside: true })
+};
+for (let i = 1; i <= 4; i++) {
+const on = sel === i;
+v['f' + i] = {
+on: on,
+pressed: on,
+color: on ? t.fg : t.muted,
+rebate: on ? k.ai : t.muted,
+pick: () => this.go(i)
+};
+v['s' + i] = on;
+v['k' + i] = sel >= i;
+v['kc' + i] = on ? 'is-new' : 'is-old';
+}
+return v;
+}
+}
+</script>
+</body>
+</html>

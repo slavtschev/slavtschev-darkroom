@@ -1,0 +1,127 @@
+---
+/**
+ * /system — the living style guide.
+ *
+ * It is noindex and out of the sitemap: it is a tool for building the site, not
+ * a page of it. Everything on it is rendered from the tokens themselves, so it
+ * cannot describe a system the site does not have.
+ *
+ * Phase 1 shows the tokens. Components join as they are built (phase 3), each
+ * with every variant and every empty state (CLAUDE.md §7.2).
+ *
+ * This file composes and does not style — there is no <style> here by design
+ * (CLAUDE.md §3.3). Anything that needs CSS is a component under
+ * src/components/system/.
+ */
+import PageLayout from '~/layouts/PageLayout.astro';
+import SystemIntro from '~/components/system/SystemIntro/SystemIntro.astro';
+import SystemSection from '~/components/system/SystemSection/SystemSection.astro';
+import SystemSwatches from '~/components/system/SystemSwatches/SystemSwatches.astro';
+import SystemType from '~/components/system/SystemType/SystemType.astro';
+import SystemSpace from '~/components/system/SystemSpace/SystemSpace.astro';
+import SystemGrid from '~/components/system/SystemGrid/SystemGrid.astro';
+import SystemBorder from '~/components/system/SystemBorder/SystemBorder.astro';
+import SystemMotion from '~/components/system/SystemMotion/SystemMotion.astro';
+import SystemList from '~/components/system/SystemList/SystemList.astro';
+import TokenTable from '~/components/system/TokenTable/TokenTable.astro';
+
+const pending = [
+  'Chrome — Header, Menu, Footer, Lockup, SkipLink: phase 2.',
+  'Primitives, patterns and sections, every variant and every empty state: phase 3.',
+  'Islands with their static fallbacks and keyboard paths: phase 6.',
+] as const;
+---
+
+<PageLayout
+  title="System — Д Slavtschev"
+  description="The tokens, type scale and components this site is built from."
+  noindex
+>
+  <SystemIntro />
+
+  <SystemSection id="system-colour" label="Colour" note="Light and dark, side by side.">
+    <div class="stack" data-gap="block">
+      <SystemSwatches tier="semantic" />
+      <TokenTable group="color" caption="Colour" />
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-type"
+    label="Type"
+    note="One family, two weights. Sizes are fluid between 390px and 1440px."
+  >
+    <div class="stack" data-gap="block">
+      <SystemType />
+      <TokenTable group="type" caption="Type" />
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-space"
+    label="Space"
+    note="Drawn at real width. The fluid roles move with the window."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSpace group="space" />
+      <TokenTable group="space" caption="Space" />
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-grid"
+    label="Grid"
+    note="12 columns, a 24px gutter, content stopping at 1600px."
+  >
+    <div class="stack" data-gap="block">
+      <SystemGrid />
+      <TokenTable group="grid" caption="Grid" />
+      <TokenTable group="span" caption="Column spans" />
+    </div>
+  </SystemSection>
+
+  <SystemSection id="system-border" label="Border and focus" note="Hairlines carry the layout.">
+    <div class="stack" data-gap="block">
+      <SystemBorder />
+      <TokenTable group="border" caption="Border" />
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-motion"
+    label="Motion"
+    note="Hover or focus a row to play it. Under reduced motion each one jumps to its end state."
+  >
+    <div class="stack" data-gap="block">
+      <SystemMotion />
+      <TokenTable group="motion" caption="Motion" />
+    </div>
+  </SystemSection>
+
+  <SystemSection id="system-layers" label="Layers" note="Every stacking decision, in one list.">
+    <TokenTable group="z" caption="Layers" />
+  </SystemSection>
+
+  <SystemSection
+    id="system-primitives"
+    label="Primitives"
+    note="The raw material. Nothing under src/ may read these — check:tokens fails the build if it does."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSwatches tier="primitive" />
+      <TokenTable tier="primitive" caption="Primitives" />
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-components"
+    label="Component dials"
+    note="One value a single component needs. Only that component may read it."
+  >
+    <TokenTable tier="component" caption="Component tier" />
+  </SystemSection>
+
+  <SystemSection id="system-pending" label="Not here yet" note="What this page is still missing.">
+    <SystemList items={pending} />
+  </SystemSection>
+</PageLayout>

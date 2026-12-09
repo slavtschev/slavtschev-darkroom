@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>At 1920, the frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sy{width:1440px;box-sizing:border-box;padding:56px 48px 64px;background:#FFFFFF;color:#161616;font-family:Satoshi,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:96px}
+.sy p,.sy h1,.sy h2{margin:0}
+.lb{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.mu{color:#6B6B6B}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-bottom:12px;border-bottom:1px solid #DADADA}
+.shead{padding-bottom:12px;border-bottom:1px solid #161616}
+.row{padding:14px 0;border-bottom:1px solid #DADADA;align-items:center}
+.t15{font-size:15px;line-height:1.45}
+.t18{font-size:18px;line-height:1.45}
+.num{font-size:18px;line-height:1.35;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.say{font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-0.015em}
+</style>
+</helmet>
+<div class="sy">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div class="head"><p class="lb">v2 · At 1920</p><p class="lb mu">Why big screens feel big, and one fix</p></div>
+<h1 style="max-width: 20em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance">Past 1440 px the type stops growing. The layout doesn’t.</h1>
+<div class="g12" style="row-gap: 24px">
+<p class="t18" style="grid-column: 1 / 7; max-width: 30em">At 1920 the cards and the headline are 36% bigger than in the design, and every word beside them is the same size as at 1440. Pictures grow, words don’t, so the page tips towards the images. The impression is right.</p>
+<p class="t18" style="grid-column: 7 / 13; max-width: 30em">The fix is a frame: the layout grows with the window up to a width, then stops, and past it only the side margins grow. Type, grid, spacing and the measured hero stay exactly as they are, and nothing changes below the frame, so every 1440 board is untouched.</p>
+</div>
+</div>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 5">Measured on the homepage</p>
+<p class="lb mu" style="grid-column: 5 / 7; text-align: right">Side margin</p>
+<p class="lb mu" style="grid-column: 7 / 9; text-align: right">Content</p>
+<p class="lb mu" style="grid-column: 9 / 11; text-align: right">Card</p>
+<p class="lb mu" style="grid-column: 11 / 13; text-align: right">Headline</p>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div class="g12 row">
+<span style="grid-column: 1 / 5; display: flex; flex-direction: column; gap: 2px"><span class="t18" style="font-weight: 500">{{r.name}}</span><span class="t15 mu">{{r.note}}</span></span>
+<span class="num" style="grid-column: 5 / 7">{{r.m}}</span>
+<span class="num" style="grid-column: 7 / 9">{{r.c}}</span>
+<span class="num" style="grid-column: 9 / 11">{{r.k}}</span>
+<span class="num" style="grid-column: 11 / 13; color: {{r.hc}}">{{r.h}}</span>
+</div>
+</sc-for>
+<p class="t15 mu" style="padding-top: 12px">Pixels at a 1920 window unless the row says otherwise. Statement stays 40 px and Text 18 px in every row.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div class="shead" style="display: flex; justify-content: space-between"><p class="lb">A 1920 window, to scale</p><p class="lb mu">Filled: the layout · the rest is margin</p></div>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 240px 640px minmax(0, 1fr); column-gap: 24px; align-items: center">
+<span class="t15" style="font-weight: 500">{{b.name}}</span>
+<span style="position: relative; display: block; height: 40px; outline: 1px solid #DADADA; outline-offset: -1px"><span style="position: absolute; top: 0; bottom: 0; left: {{b.l}}; right: {{b.l}}; background: {{b.c}}"></span></span>
+<span class="t15 mu">{{b.note}}</span>
+</div>
+</sc-for>
+</section>
+<section class="g12" style="row-gap: 24px; align-items: start">
+<div style="grid-column: 1 / 7; display: flex; flex-direction: column; gap: 16px">
+<div class="shead"><p class="lb">Recommendation</p></div>
+<p class="say">Stop the layout at 1600.</p>
+<p class="t18" style="max-width: 30em">Big screens still get a little more, cards at 740 instead of 660, and the page keeps its wide stance, close to the edges. Stopping at 1440 puts the page in a column with 288 px of nothing on each side, which starts to read as a centred box.</p>
+</div>
+<div style="grid-column: 7 / 13; display: flex; flex-direction: column; gap: 16px">
+<div class="shead"><p class="lb">How it is built</p></div>
+<p class="say">One value, set once.</p>
+<p class="t18" style="max-width: 30em"><span style="white-space: nowrap">--dm-frame</span> on :root sets the widest the layout grows; <span style="white-space: nowrap">--dm-side</span>, the side margin every part now uses, widens past it. It is built and off. To switch it on for the whole site, Pieces and the case studies first take <span style="white-space: nowrap">--dm-side</span> (Upkeep, step 1), so their pages move with the header.</p>
+</div>
+</section>
+<p class="t15 mu">To the right: the homepage at 1920, as it is, stopped at 1600, and stopped at 1440.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+// The proportions question, answered with the measurements from the homepage at 1440 and 1920, and the frame that fixes it.
+class Component extends DCLogic {
+renderVals() {
+const rows = [
+['1440, as designed', 'The reference', '48', '1 344', '660', '135', '#161616'],
+['1920, as it is', 'Everything that is not type grows by a third', '48', '1 824', '900', '183', '#161616'],
+['1920, stopped at 1600', 'Recommended', '208', '1 504', '740', '151', '#3B4BFF'],
+['1920, stopped at 1440', 'The 1440 page, centred', '288', '1 344', '660', '135', '#161616']
+].map(([name, note, m, c, k, h, hc]) => ({ name, note, m, c, k, h, hc }));
+const S = 640 / 1920;
+const bar = (name, layout, c, note) => ({ name, l: ((1920 - layout) / 2) * S + 'px', c, note });
+const bars = [
+bar('As it is', 1920, '#161616', 'The layout is the window; margins stay 48 px'),
+bar('Stopped at 1600', 1600, '#3B4BFF', '160 px more margin on each side'),
+bar('Stopped at 1440', 1440, '#161616', '240 px more margin on each side')
+];
+return { rows, bars };
+}
+}
+</script>
+</body>
+</html>

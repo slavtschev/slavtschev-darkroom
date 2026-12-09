@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pieces, viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&family=Martian+Mono:wght@500&display=swap">
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+html,body{margin:0;background:#FFFFFF}.sc-placeholder{background:transparent!important;border-color:transparent!important}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #161616; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<dc-import name="Work" theme="light" start="k1" hint-size="100%,900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

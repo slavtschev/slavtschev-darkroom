@@ -1,0 +1,101 @@
+---
+/**
+ * The spacing roles, drawn at their real width.
+ *
+ * Two of them are fluid, so the bars change as the window changes — which is
+ * the only honest way to show a clamp(). Resize the window and `space.section`
+ * is visibly 96px on a phone and 160px past 1440px.
+ */
+import manifest from '~/lib/token-manifest.json';
+
+interface Props {
+  group: 'space' | 'grid';
+}
+
+const { group } = Astro.props;
+
+const bars = manifest.tokens.filter(
+  (token) =>
+    token.group === group &&
+    token.tier === 'semantic' &&
+    (token.type === 'dimension' || token.type === 'fluidSpace' || token.type === 'raw'),
+);
+---
+
+<ul class="list" role="list">
+  {bars.map((token) => (
+    <li class="row">
+      <div class="meta">
+        <p class="name">
+          <code>--{token.name}</code>
+        </p>
+        <p class="value">{token.value}</p>
+      </div>
+      <div class="bar-track">
+        <div class="bar" style={`--width: var(--${token.name})`} aria-hidden="true" />
+      </div>
+      {token.description && <p class="note">{token.description}</p>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-stack-tight);
+    padding-block: var(--space-row);
+    border-block-start: var(--rule-row);
+  }
+
+  .row:last-child {
+    border-block-end: var(--rule-row);
+  }
+
+  @container (width > 56rem) {
+    .row {
+      grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+      gap: var(--space-gutter);
+      align-items: start;
+    }
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-inline);
+  }
+
+  .name code {
+    font-size: var(--type-size-chip);
+    color: var(--color-ink);
+  }
+
+  .value {
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* The bar is the measurement: a filled width, against a hairline baseline. */
+  .bar-track {
+    border-block-end: var(--border-hairline);
+  }
+
+  .bar {
+    width: var(--width);
+    max-width: 100%;
+    height: var(--system-bar-height);
+    background-color: var(--color-signal);
+  }
+
+  .note {
+    font-size: var(--type-size-chip);
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+</style>

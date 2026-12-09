@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero, Snap B: Hand and system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+.sn-pad{position:absolute;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
+.sn-fade{transition:opacity 200ms cubic-bezier(0.2,1,0.4,1)}
+.sn-move{transition:transform 200ms cubic-bezier(0.2,1,0.4,1)}
+.sn-btn{-webkit-tap-highlight-color:transparent}
+.sn-btn:focus{outline:none}
+.sn-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes sn-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sn-show{from{opacity:0}to{opacity:1}}
+.sn-in{animation:sn-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+.sn-on{animation:sn-show 640ms cubic-bezier(0.22,0.61,0.36,1) 360ms backwards}
+/* When the example line is finished, the pen (a Signal square) rests at its end. On a touch screen two words sit beside it. */
+.sn-inv{position:absolute;display:flex;align-items:center;gap:10px;margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity 420ms cubic-bezier(0.22,0.61,0.36,1)}
+.sn-inv[data-side="l"]{flex-direction:row-reverse}
+/* With a mouse, the pen becomes the cursor over the drawing frame: the Signal square is the nib and a small label says what to do.
+   Pressing hides the label; the square stays where the line is being drawn. */
+.sn-pad[data-cur="1"]{cursor:none}
+.sn-cur{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity 160ms cubic-bezier(0.2,1,0.4,1)}
+.sn-cur[data-on="1"]{opacity:1}
+.sn-cur-pen{position:absolute;left:-4px;top:-4px;width:8px;height:8px}
+.sn-cur-tag{position:absolute;left:14px;top:-13px;display:block;padding:5px 7px 5px 8px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;transition:opacity 160ms cubic-bezier(0.2,1,0.4,1)}
+.sn-cur[data-side="l"] .sn-cur-tag{left:auto;right:14px}
+.sn-cur[data-press="1"] .sn-cur-tag{opacity:0}
+@media (prefers-reduced-motion: reduce){.sn-fade,.sn-move,.sn-inv,.sn-cur,.sn-cur-tag{transition:none}.sn-in,.sn-on{animation:none}}
+</style>
+</helmet>
+<section id="{{secId}}" aria-labelledby="{{titleId}}" style="position: relative; box-sizing: border-box; height: {{H}}px; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden">
+<h1 id="{{titleId}}" style="position: absolute; left: 0; top: 0; margin: 0; font-size: {{em}}px; line-height: 1; font-weight: 500; letter-spacing: -0.058em; white-space: nowrap; pointer-events: none">
+<span class="sn-in" style="--i: 0; position: absolute; left: {{l1.x}}px; top: {{l1.y}}px">I design workflows,</span>
+<span class="sn-in" style="--i: 1; position: absolute; left: {{l2.x}}px; top: {{l2.y}}px; color: {{t.muted}}">not just visuals.</span>
+</h1>
+<p class="sn-in" style="--i: 2; position: absolute; left: {{note.x}}px; top: {{note.y}}px; width: {{note.w}}px; margin: 0; font-size: {{note.size}}px; line-height: 1.45; pointer-events: none">Designer working across creative production, motion, digital design, and automation.</p>
+<svg class="sn-on" aria-hidden="true" width="{{W}}" height="{{H}}" style="position: absolute; left: 0; top: 0; pointer-events: none">
+<path d="{{crop}}" fill="none" stroke="{{t.muted}}" stroke-width="1" shape-rendering="crispEdges"></path>
+<path d="{{grid}}" fill="none" stroke="{{t.line}}" stroke-width="1" shape-rendering="crispEdges"></path>
+<path d="{{handD}}" fill="none" stroke="{{handColor}}" stroke-opacity="{{handOp}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{sysD}}" fill="none" stroke="{{t.fg}}" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" shape-rendering="crispEdges"></path>
+<rect x="{{tip.x}}" y="{{tip.y}}" width="8" height="8" fill="{{t.signal}}" style="opacity: {{tip.op}}"></rect>
+</svg>
+<p class="sn-inv" aria-hidden="true" data-side="{{inv.side}}" style="left: {{inv.x}}px; top: {{inv.y}}px; width: {{inv.w}}px; opacity: {{inv.op}}; color: {{t.fg}}"><span style="display: block; flex: none; width: 8px; height: 8px; background: {{t.signal}}"></span>{{inv.text}}</p>
+<div class="sn-pad" aria-hidden="true" data-cur="{{curPad}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}" onPointerEnter="{{over}}" onPointerLeave="{{out}}" style="left: {{pad.x}}px; top: {{pad.y}}px; width: {{pad.w}}px; height: {{pad.h}}px; touch-action: {{pad.touch}}"></div>
+<div id="{{curId}}" class="sn-cur" aria-hidden="true" data-on="{{cur.on}}" data-press="{{cur.press}}"><span class="sn-cur-pen" style="background: {{t.signal}}"></span><span class="sn-cur-tag" style="background: {{t.fg}}; color: {{t.bg}}">Click and drag</span></div>
+<p class="sn-in" style="--i: 4; position: absolute; left: {{capL.x}}px; top: {{capL.y}}px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; pointer-events: none">Your hand<span style="color: {{t.line}}"> · </span>{{capL.text}}</p>
+<p class="sn-in" style="--i: 5; position: absolute; left: {{capR.x}}px; top: {{capR.y}}px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; pointer-events: none">The system<span style="color: {{t.line}}"> · </span>{{capR.text}}</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":828}}'>
+// Snap B, Hand / System. A spread of two frames: the left is blank paper with crop marks, where you draw;
+// the right is the same frame as graph paper, where the system redraws your line as you go, on the grid.
+// The captions count what goes in and what comes out. Side by side on a wide screen, one above the other on a narrow one.
+// On arrival the headline, the note and the captions rise in 90 ms apart and the frames fade in. The example line is drawn the first time
+// the hero is actually in view (not when the page loads somewhere out of sight), and then the pen rests at its end.
+// With a mouse, the pen becomes the cursor over the left frame, labelled "Click and drag"; on a touch screen the resting pen says "Touch and drag".
+// The resting pen goes while a pointer is over the left frame and for good once someone draws.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'sb' + Math.random().toString(36).slice(2, 8);
+this._raf = 0;
+this._pts = null;
+this._prev = null;
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+// The page can scroll under a still pointer: keep the cursor where the pointer is.
+this._onScroll = () => {
+if ((this.state || {}).cur) this.placeCursor();
+};
+window.addEventListener('scroll', this._onScroll, { passive: true });
+this.whenSeen();
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+window.removeEventListener('scroll', this._onScroll);
+cancelAnimationFrame(this._raf);
+clearTimeout(this._tm);
+if (this._io) this._io.disconnect();
+if (this._vis) document.removeEventListener('visibilitychange', this._vis);
+}
+
+// Play the example the first time the hero is on screen and the page is visible. With reduced motion the line is simply there.
+whenSeen() {
+if (this.reduced()) {
+this.setState({ invite: true });
+return;
+}
+this.setState({ intro: 0 });
+let started = false;
+const go = () => {
+if (started) return;
+if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+if (!this._vis) {
+this._vis = () => {
+if (document.visibilityState !== 'hidden') go();
+};
+document.addEventListener('visibilitychange', this._vis);
+}
+return;
+}
+started = true;
+if (this._io) this._io.disconnect();
+this.startIntro(2200, 420);
+};
+const el = document.getElementById(this._uid + '-s');
+if (!el || typeof IntersectionObserver === 'undefined') {
+go();
+return;
+}
+this._io = new IntersectionObserver((es) => {
+if (es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.3)) go();
+}, { threshold: [0, 0.3, 0.6] });
+this._io.observe(el);
+}
+
+tokens() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+return T[this.props.theme === 'dark' ? 'dark' : 'light'];
+}
+
+env() {
+const live = typeof window !== 'undefined';
+const iw = live ? window.innerWidth : 1440;
+const vw = live ? ((document.documentElement && document.documentElement.clientWidth) || iw) : 1440;
+const ih = live ? window.innerHeight : 900;
+// A board taller than a screen holds a whole page in one frame, so the hero is sized for a screen, not for the board:
+// a 16:9 screen of the board's width, at least 900 and at most 1080 high.
+const vh = ih > 1300 ? Math.max(900, Math.min(1080, Math.round(vw * 0.5625))) : ih;
+// The side margin is the site's --dm-side: 20 to 48 px, and wider past the frame (--dm-frame), when one is set.
+let frame = NaN;
+try {
+frame = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dm-frame'));
+} catch (e) {}
+const pad0 = Math.min(48, Math.max(20, iw * 0.034));
+const pad = frame > 0 && vw > frame ? Math.max(pad0, (vw - frame) / 2 + 48) : pad0;
+const cw = vw - 2 * pad;
+const col = (cw - 11 * 24) / 12;
+return { vw, vh, pad, cw, col, colX: (k) => pad + (k - 1) * (col + 24) };
+}
+
+reduced() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+hoverable() {
+try {
+return window.matchMedia('(hover: hover)').matches;
+} catch (e) {
+return true;
+}
+}
+
+noteLines(w, sz) {
+return Math.ceil((37.05 * sz) / Math.max(120, Math.min(w, 30 * sz)) + 0.35);
+}
+
+// A hand-drawn line through anchor points: a Catmull-Rom curve with a slight, steady tremor.
+handLine(P, seed) {
+const out = [];
+const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+for (let i = 0; i < P.length - 1; i++) {
+const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+const n = Math.max(3, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 5));
+for (let s = 0; s < n; s++) {
+const t = s / n;
+out.push([cr(p0[0], p1[0], p2[0], p3[0], t), cr(p0[1], p1[1], p2[1], p3[1], t)]);
+}
+}
+out.push(P[P.length - 1].slice());
+let acc = 0;
+return out.map((p, i) => {
+const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)];
+const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+if (i > 0) acc += Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]);
+const w = 1.5 * Math.sin(acc / 41 + seed) + 0.7 * Math.sin(acc / 14 + seed * 2.1) + 0.3 * Math.sin(acc / 5 + seed * 0.6);
+return [p[0] - (dy / L) * w, p[1] + (dx / L) * w];
+});
+}
+
+// The first share s of a line, measured along its length.
+prefix(P, s) {
+if (s >= 1 || P.length < 2) return P;
+const L = [0];
+for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+const goal = L[L.length - 1] * Math.max(0, s);
+const out = [P[0]];
+for (let i = 1; i < P.length; i++) {
+if (L[i] <= goal) {
+out.push(P[i]);
+continue;
+}
+const f = (goal - L[i - 1]) / (L[i] - L[i - 1] || 1);
+out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f]);
+break;
+}
+return out;
+}
+
+ease(t) {
+return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+}
+
+// Your line, smoothed a little, as a path.
+handPath(P) {
+if (!P || P.length < 2) return '';
+const r = (n) => Math.round(n * 10) / 10;
+const S = P.map((p, i) => {
+if (i === 0 || i === P.length - 1) return p;
+const a = P[i - 1], c = P[i + 1];
+return [(a[0] + 2 * p[0] + c[0]) / 4, (a[1] + 2 * p[1] + c[1]) / 4];
+});
+let d = 'M' + r(S[0][0]) + ' ' + r(S[0][1]);
+for (let i = 1; i < S.length - 1; i++) {
+d += 'Q' + r(S[i][0]) + ' ' + r(S[i][1]) + ' ' + r((S[i][0] + S[i + 1][0]) / 2) + ' ' + r((S[i][1] + S[i + 1][1]) / 2);
+}
+const z = S[S.length - 1];
+return d + 'L' + r(z[0]) + ' ' + r(z[1]);
+}
+
+// The system's line. Every point of your line goes to the nearest crossing of the grid lines xs × ys,
+// one grid step at a time, so a curve becomes a staircase. A point only moves on once your hand is clearly
+// nearer the next crossing, so nothing flickers, and a step walked straight back is dropped.
+snapLine(P, xs, ys) {
+if (!P || P.length < 2 || xs.length < 2 || ys.length < 1) return [];
+const near = (a, v) => {
+let lo = 0, hi = a.length - 1;
+if (v <= a[lo]) return lo;
+if (v >= a[hi]) return hi;
+while (hi - lo > 1) {
+const m = (lo + hi) >> 1;
+if (a[m] <= v) lo = m;
+else hi = m;
+}
+return v - a[lo] <= a[hi] - v ? lo : hi;
+};
+const stick = (a, i, v) => {
+while (i < a.length - 1 && v > a[i] + (a[i + 1] - a[i]) * 0.62) i++;
+while (i > 0 && v < a[i] - (a[i] - a[i - 1]) * 0.62) i--;
+return i;
+};
+let gap = Infinity;
+for (let k = 1; k < xs.length; k++) gap = Math.min(gap, xs[k] - xs[k - 1]);
+for (let k = 1; k < ys.length; k++) gap = Math.min(gap, ys[k] - ys[k - 1]);
+const step = Math.max(2, gap / 4);
+let ci = near(xs, P[0][0]), cj = near(ys, P[0][1]);
+const cells = [[ci, cj]];
+const visit = (x, y) => {
+const ni = stick(xs, ci, x), nj = stick(ys, cj, y);
+while (ci !== ni || cj !== nj) {
+const rx = Math.abs(xs[ni] - xs[ci]), ry = Math.abs(ys[nj] - ys[cj]);
+if (ci !== ni && (cj === nj || rx >= ry)) ci += ni > ci ? 1 : -1;
+else cj += nj > cj ? 1 : -1;
+cells.push([ci, cj]);
+}
+};
+for (let k = 1; k < P.length; k++) {
+const a = P[k - 1], b = P[k];
+const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+for (let s = 1; s <= n; s++) visit(a[0] + ((b[0] - a[0]) * s) / n, a[1] + ((b[1] - a[1]) * s) / n);
+}
+const st = [];
+for (const c of cells) {
+const n = st.length;
+if (n >= 2 && st[n - 2][0] === c[0] && st[n - 2][1] === c[1]) {
+st.pop();
+continue;
+}
+if (n >= 1 && st[n - 1][0] === c[0] && st[n - 1][1] === c[1]) continue;
+st.push(c);
+}
+if (st.length < 2) return [];
+const out = [st[0]];
+for (let k = 1; k < st.length - 1; k++) {
+const a = out[out.length - 1], b = st[k], c = st[k + 1];
+if (Math.sign(b[0] - a[0]) !== Math.sign(c[0] - b[0]) || Math.sign(b[1] - a[1]) !== Math.sign(c[1] - b[1])) out.push(b);
+}
+out.push(st[st.length - 1]);
+// A one-step rise or drop at either end is where the first or last point sat between two rules: drop it,
+// so the line starts and ends travelling across, as your hand did.
+const stub = (a, b) => a[0] === b[0] && Math.abs(a[1] - b[1]) === 1;
+if (out.length > 2 && stub(out[0], out[1])) out.shift();
+if (out.length > 2 && stub(out[out.length - 1], out[out.length - 2])) out.pop();
+return out.map(([i, j]) => [xs[i], ys[j]]);
+}
+
+sysPath(Q) {
+if (!Q || Q.length < 2) return '';
+return Q.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join('');
+}
+
+// Pointer handling. Points are kept relative to the drawing pad (0 to 1), so a line survives a resize.
+padPoint(ev, r) {
+const c = (v) => Math.max(0, Math.min(1, v));
+return [c((ev.clientX - r.left) / r.width), c((ev.clientY - r.top) / r.height)];
+}
+
+// The cursor is moved directly, not through rendering, so it never trails the pointer.
+cursorAt(e) {
+if (!e || e.pointerType === 'touch') return;
+this._cx = e.clientX;
+this._cy = e.clientY;
+const t = e.currentTarget;
+this._padR = t && t.getBoundingClientRect ? t.getBoundingClientRect().right : this._padR;
+this.placeCursor();
+}
+
+placeCursor() {
+const el = document.getElementById(this._uid + '-c');
+const sec = document.getElementById(this._uid + '-s');
+if (!el || !sec || this._cx == null) return;
+const r = sec.getBoundingClientRect();
+el.style.transform = 'translate(' + Math.round(this._cx - r.left) + 'px, ' + Math.round(this._cy - r.top) + 'px)';
+// The label sits right of the nib, or left of it near the frame's right edge.
+const tag = el.lastElementChild;
+const w = tag ? tag.offsetWidth : 0;
+el.setAttribute('data-side', this._padR && this._cx + 14 + w > this._padR - 4 ? 'l' : 'r');
+}
+
+canStart(e) {
+return !(e.pointerType === 'mouse' && e.button !== 0);
+}
+
+startStroke(e) {
+if (!this.canStart(e)) return;
+const st = this.state || {};
+const el = e.currentTarget;
+const r = el.getBoundingClientRect();
+try {
+el.setPointerCapture(e.pointerId);
+} catch (err) {}
+cancelAnimationFrame(this._raf);
+this._prev = st.stroke || null;
+this._pts = [this.padPoint(e, r)];
+this.setState({ stroke: this._pts, drawing: true, intro: null, tried: true });
+}
+
+extendStroke(e) {
+if (!(this.state || {}).drawing || !this._pts) return;
+const r = e.currentTarget.getBoundingClientRect();
+const ne = e.nativeEvent;
+const list = ne && ne.getCoalescedEvents ? ne.getCoalescedEvents() : [];
+const evs = list && list.length ? list : [e];
+const next = this._pts.slice();
+for (const ev of evs) {
+const p = this.padPoint(ev, r), q = next[next.length - 1];
+const dx = (p[0] - q[0]) * r.width, dy = (p[1] - q[1]) * r.height;
+if (dx * dx + dy * dy >= 6 && next.length < 1600) next.push(p);
+}
+if (next.length === this._pts.length) return;
+this._pts = next;
+this.setState({ stroke: next });
+}
+
+// A click, or a line too short to read, leaves the last line as it was.
+strokeOk(e) {
+const pts = this._pts || [];
+const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { width: 1, height: 1 };
+let len = 0;
+for (let k = 1; k < pts.length; k++) len += Math.hypot((pts[k][0] - pts[k - 1][0]) * r.width, (pts[k][1] - pts[k - 1][1]) * r.height);
+return pts.length >= 3 && len >= 24;
+}
+
+endStroke(e) {
+if (!(this.state || {}).drawing) return;
+if (this.strokeOk(e)) this.setState({ drawing: false });
+else this.setState({ drawing: false, stroke: this._prev });
+this._pts = null;
+}
+
+// The browser took the gesture to scroll the page: put back the line that was there.
+cancelStroke() {
+if (!(this.state || {}).drawing) return;
+this.setState({ drawing: false, armed: false, stroke: this._prev });
+this._pts = null;
+}
+
+// Once, when first seen: the example line is drawn by hand while the system follows it, then the pen is handed over.
+startIntro(dur, wait) {
+if (this.reduced()) return;
+const t0 = performance.now() + (wait || 0);
+this.setState({ intro: 0 });
+const tick = (now) => {
+const st = this.state || {};
+if (st.stroke || st.drawing) return;
+const t = Math.max(0, Math.min(1, (now - t0) / dur));
+if (t < 1) {
+this.setState({ intro: t });
+this._raf = requestAnimationFrame(tick);
+} else {
+this.setState({ intro: null });
+this._tm = setTimeout(() => this.setState({ invite: true }), 360);
+}
+};
+this._raf = requestAnimationFrame(tick);
+}
+
+// Two lines of Display: line one as wide as `w` allows.
+headline(top, w, maxEm) {
+const em = Math.floor(Math.min(maxEm, w / (7.4884 - 0.08)));
+const b1 = top + 0.73 * em, b2 = b1 + 0.94 * em;
+return { em, b1, b2, bottom: b2 + 0.24 * em };
+}
+
+crosses(xs, ys, arm) {
+let d = '';
+for (const x of xs) for (const y of ys) d += 'M' + (x - arm) + ' ' + (y + 0.5) + 'h' + 2 * arm + 'M' + (x + 0.5) + ' ' + (y - arm) + 'v' + 2 * arm;
+return d;
+}
+renderVals() {
+const t = this.tokens();
+const ink = this.props.theme === 'dark' ? 'white' : 'black';
+const { vw, vh, pad, cw, colX } = this.env();
+const st = this.state || {};
+const r = (n) => Math.round(n * 10) / 10;
+const wide = vw >= 960, phone = vw < 600;
+const top = phone ? 28 : 40;
+const hd = this.headline(top, wide ? colX(10) - 24 - pad : cw, wide ? 220 : 160);
+const em = hd.em;
+const nsz = phone ? 17 : 18;
+const nw = wide ? pad + cw - colX(10) : Math.min(cw, 30 * nsz);
+const nx = wide ? colX(10) : pad;
+const ny = wide ? top - 0.38 * nsz : hd.bottom + (phone ? 14 : 22);
+const nBottom = ny + this.noteLines(nw, nsz) * nsz * 1.45;
+let H, L, R, m, cols, rows, capL, capR;
+if (wide) {
+H = Math.round(Math.max(640, Math.min(1000, vh - 72)));
+const pw = colX(7) - 24 - pad;
+cols = 12;
+m = pw / cols;
+const labBase = H - 34;
+const pBot = labBase - 12.62 - 22;
+rows = Math.max(3, Math.floor((pBot - hd.bottom - 56) / m));
+const y = Math.round(pBot - rows * m);
+L = { x: pad, y, w: pw, h: rows * m };
+R = { x: colX(7), y, w: pw, h: rows * m };
+capL = { x: L.x, y: labBase - 12.62 };
+capR = { x: R.x, y: labBase - 12.62 };
+} else {
+cols = phone ? 12 : 16;
+m = cw / cols;
+rows = phone ? 7 : 6;
+L = { x: pad, y: Math.round(nBottom + (phone ? 32 : 48)), w: cw, h: rows * m };
+capL = { x: pad, y: L.y + L.h + 14 };
+R = { x: pad, y: Math.round(capL.y + 16 + (phone ? 28 : 40)), w: cw, h: rows * m };
+capR = { x: pad, y: R.y + R.h + 14 };
+H = Math.round(capR.y + 16 + (phone ? 28 : 40));
+}
+const xs = [], ys = [];
+for (let k = 0; k <= cols; k++) xs.push(Math.round(R.x + k * m));
+for (let j = 0; j <= rows; j++) ys.push(Math.round(R.y + j * m));
+// The example line, drawn in the left frame, until you draw your own.
+const A = [[0.04, 0.66], [0.13, 0.52], [0.21, 0.6], [0.33, 0.26], [0.44, 0.12], [0.55, 0.3], [0.64, 0.74], [0.73, 0.88], [0.8, 0.78], [0.88, 0.5], [0.96, 0.3]];
+const exL = this.handLine(A.map(([u, v]) => [L.x + u * L.w, L.y + v * L.h]), 2.1);
+const intro = typeof st.intro === 'number' && !st.stroke;
+let hand = st.stroke ? st.stroke.map(([u, v]) => [L.x + u * L.w, L.y + v * L.h]) : exL;
+if (intro) hand = this.prefix(exL, this.ease(st.intro));
+const inR = hand.map(([x, y]) => [R.x + ((x - L.x) / L.w) * R.w, R.y + ((y - L.y) / L.h) * R.h]);
+const sys = this.snapLine(inR, xs, ys);
+const active = !!st.drawing || intro;
+const tip = active && sys.length ? sys[sys.length - 1] : null;
+let grid = '';
+for (const x of xs) grid += 'M' + (x + 0.5) + ' ' + ys[0] + 'V' + ys[ys.length - 1];
+for (const y of ys) grid += 'M' + xs[0] + ' ' + (y + 0.5) + 'H' + (xs[xs.length - 1] + 1);
+const a = 14, x0 = Math.round(L.x) + 0.5, y0 = Math.round(L.y) + 0.5, x1 = Math.round(L.x + L.w) + 0.5, y1 = Math.round(L.y + L.h) + 0.5;
+const crop = 'M' + x0 + ' ' + (y0 + a) + 'V' + y0 + 'H' + (x0 + a) + 'M' + (x1 - a) + ' ' + y0 + 'H' + x1 + 'V' + (y0 + a) + 'M' + x1 + ' ' + (y1 - a) + 'V' + y1 + 'H' + (x1 - a) + 'M' + (x0 + a) + ' ' + y1 + 'H' + x0 + 'V' + (y1 - a);
+// The pen: where the example line ends. The words sit beside it, on whichever side has room in the frame.
+const end = exL[exL.length - 1];
+const mouse = this.hoverable();
+const invW = mouse ? 8 : 146;
+const side = end[0] - 4 + invW <= L.x + L.w - 8 ? 'r' : 'l';
+const showInv = !!st.invite && !st.tried && !st.over && !st.stroke && !intro;
+const inv = { side, x: r(side === 'r' ? end[0] - 4 : end[0] + 4 - invW), y: r(end[1] - 8), w: invW, text: mouse ? '' : 'Touch and drag', op: showInv ? 1 : 0 };
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+return {
+t,
+ink,
+H,
+W: vw,
+em,
+titleId: this._uid + '-t',
+secId: this._uid + '-s',
+curId: this._uid + '-c',
+curPad: mouse ? '1' : '0',
+cur: { on: st.cur ? '1' : '0', press: st.drawing ? '1' : '0' },
+inv,
+l1: { x: r(pad - 0.08 * em), y: r(hd.b1 - 0.885 * em) },
+l2: { x: r(pad - 0.06 * em), y: r(hd.b2 - 0.885 * em) },
+note: { x: r(nx), y: r(ny), w: r(nw), size: nsz },
+pad: { x: L.x, y: L.y, w: L.w, h: L.h, touch: 'pan-y' },
+crop,
+grid,
+handD: this.handPath(hand),
+handColor: st.drawing ? t.fg : t.muted,
+handOp: 1,
+sysD: this.sysPath(sys),
+tip: { x: tip ? tip[0] - 4 : 0, y: tip ? tip[1] - 4 : 0, op: tip ? 1 : 0 },
+capL: { x: r(capL.x), y: r(capL.y), text: st.stroke ? fmt(st.stroke.length) + ' points' : 'draw here' },
+capR: { x: r(capR.x), y: r(capR.y), text: fmt(Math.max(0, sys.length - 1)) + ' segments' },
+down: (e) => {
+this.cursorAt(e);
+this.startStroke(e);
+},
+move: (e) => {
+this.cursorAt(e);
+this.extendStroke(e);
+},
+up: (e) => this.endStroke(e),
+cancel: () => this.cancelStroke(),
+over: (e) => {
+const cur = !!e && e.pointerType !== 'touch' && mouse;
+this.cursorAt(e);
+if (!this.state.over || this.state.cur !== cur) this.setState({ over: true, cur });
+},
+out: () => {
+if (this.state.over || this.state.cur) this.setState({ over: false, cur: false });
+}
+};
+}
+}
+</script>
+</body>
+</html>

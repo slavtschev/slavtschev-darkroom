@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System, 04 Upkeep</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sy{width:1440px;box-sizing:border-box;padding:56px 48px 64px;background:#FFFFFF;color:#161616;font-family:Satoshi,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:96px}
+.sy p,.sy h1,.sy h2{margin:0}
+.lb{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.mu{color:#6B6B6B}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-bottom:12px;border-bottom:1px solid #DADADA}
+.shead{padding-bottom:12px;border-bottom:1px solid #161616}
+.row{padding:12px 0;border-bottom:1px solid #DADADA;align-items:baseline}
+.t15{font-size:15px;line-height:1.45}
+.t18{font-size:18px;line-height:1.35;font-weight:500}
+.say{font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-0.015em;max-width:46em}
+</style>
+</helmet>
+<div class="sy">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div class="head"><p class="lb">v2 System · 04 Upkeep</p><p class="lb mu">What is copied where, and the order to fix it</p></div>
+<h1 style="max-width: 22em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance">Some facts live in 6 places. In this order, each moves to one.</h1>
+</div>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 4">Copied today</p>
+<p class="lb mu" style="grid-column: 4 / 5; text-align: right">Copies</p>
+<p class="lb mu" style="grid-column: 5 / 9">Where</p>
+<p class="lb mu" style="grid-column: 9 / 13">One place</p>
+</div>
+<sc-for list="{{copies}}" as="c" hint-placeholder-count="7">
+<div class="g12 row">
+<span class="t18" style="grid-column: 1 / 4">{{c.what}}</span>
+<span class="t18" style="grid-column: 4 / 5; text-align: right; font-variant-numeric: tabular-nums">{{c.n}}</span>
+<span class="t15 mu" style="grid-column: 5 / 9">{{c.where}}</span>
+<span class="t15" style="grid-column: 9 / 13">{{c.one}}</span>
+</div>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 2">Step</p>
+<p class="lb mu" style="grid-column: 2 / 7">Do</p>
+<p class="lb mu" style="grid-column: 7 / 11">What it changes</p>
+<p class="lb mu" style="grid-column: 11 / 13">When</p>
+</div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<div class="g12 row">
+<span class="lb mu" style="grid-column: 1 / 2">{{s.idx}}</span>
+<span class="t18" style="grid-column: 2 / 7">{{s.do}}</span>
+<span class="t15 mu" style="grid-column: 7 / 11">{{s.changes}}</span>
+<span class="t15" style="grid-column: 11 / 13">{{s.when}}</span>
+</div>
+</sc-for>
+<p class="say" style="padding-top: 24px">Steps 1 and 2 touch the case studies, so they wait for that round. Steps 3 and 4 change nothing you can see. Done this round: the homepage lists come from data, the side margin is one token on 7 files, and Card and Row know what to do when an entry has no page or no cover yet.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+// Where the same fact is written more than once today, counted in the files, and the order to bring each to one place.
+class Component extends DCLogic {
+renderVals() {
+const copies = [
+['Colour tokens', '18', 'Every page and every part carries its own table of the 6 colours, light and dark', 'One stylesheet on :root, the way --dm-side already works'],
+['Case study facts: title, years, line, number', '5', 'Work, case top, case end (lines and Next), 404, the Rules boards', 'The Case studies collection'],
+['Case study colours', '6', 'Work, header, case top, case end, the Storytel page, the Rules boards', 'The Case studies collection'],
+['Side margin', '22', 'Pieces, the 4 case studies, case top and case end still write clamp(20px, 3.4vw, 48px)', '--dm-side, as Work, Info, Note, 404, header and footer now do'],
+['Section head', '14', 'Work, Info, Three squares, Note, 404, case top, case end, footer', 'One part: a label, a note, a hairline'],
+['Email', '2', 'Header menu, footer', 'Settings'],
+['Page views', '4 a page', 'Each page is 4 files on the canvas: light, dark, phone, phone dark', 'Canvas previews only. On the site, theme and width are states of one template']
+].map(([what, n, where, one]) => ({ what, n, where, one }));
+const steps = [
+['Pieces and the case studies take --dm-side.', 'One line each; nothing visible changes. Then the frame can be switched on for the whole site in one line (see At 1920).', 'Case-study round'],
+['One Case studies collection, read by Work, case top, case end, header and 404.', 'Also settles the order: Work runs Storytel, Polyglot, Yettel, Athlon Technology; the case pages still number Yettel 01 to Photography sites 04.', 'Case-study round'],
+['Tokens on :root.', 'Parts stop carrying their own colour table. Nothing visible.', 'Any time'],
+['A Section head part.', '14 copies of the same markup become one. Nothing visible.', 'Any time'],
+['Name Title, Heading, Lead and Small; fold the near-copies in.', 'Small size changes inside case studies: look at them there.', 'Case-study round'],
+['Move the content to a CMS.', 'Settings, 4 page documents and 6 collections, as on the Content board.', 'When the site is built']
+].map(([d, changes, when], i) => ({ idx: '0' + (i + 1), do: d, changes, when }));
+return { copies, steps };
+}
+}
+</script>
+</body>
+</html>

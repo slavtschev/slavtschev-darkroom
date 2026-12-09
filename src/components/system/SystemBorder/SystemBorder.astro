@@ -1,0 +1,128 @@
+---
+/**
+ * Hairlines, the strong rule, the Signal edge, the corner radius and the focus
+ * ring — each one shown rather than described.
+ *
+ * The focus sample is a real link, so tabbing to it shows the actual ring the
+ * site uses. There is no simulated state here: a ring drawn with a border would
+ * be a lie the moment base.css changed.
+ */
+---
+
+<ul class="list" role="list">
+  <li class="row">
+    <p class="name">
+      <code>--border-hairline</code>
+    </p>
+    <div class="sample">
+      <div class="rule" data-kind="hairline"></div>
+    </div>
+    <p class="note">Between rows, under a section head. The layout is carried by these.</p>
+  </li>
+  <li class="row">
+    <p class="name">
+      <code>--border-strong</code>
+    </p>
+    <div class="sample">
+      <div class="rule" data-kind="strong"></div>
+    </div>
+    <p class="note">A rule meant to be read as an edge.</p>
+  </li>
+  <li class="row">
+    <p class="name">
+      <code>--border-signal</code>
+    </p>
+    <div class="sample">
+      <div class="rule" data-kind="signal"></div>
+    </div>
+    <p class="note">The edge of the one selected thing.</p>
+  </li>
+  <li class="row">
+    <p class="name">
+      <code>--radius</code>
+    </p>
+    <div class="sample">
+      <div class="box">0</div>
+    </div>
+    <p class="note">Zero, everywhere, images and focus rings included.</p>
+  </li>
+  <li class="row">
+    <p class="name">
+      <code>--focus-width</code>, <code>--focus-offset</code>
+    </p>
+    <div class="sample">
+      <a class="focus-sample" href="#system-border">
+        Tab to me
+      </a>
+    </div>
+    <p class="note">2px Signal, offset 4px, square corners. Always visible, never removed.</p>
+  </li>
+</ul>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-stack-tight);
+    padding-block: var(--space-row);
+    border-block-start: var(--rule-row);
+  }
+
+  .row:last-child {
+    border-block-end: var(--rule-row);
+  }
+
+  @container (width > 56rem) {
+    .row {
+      grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+      gap: var(--space-gutter);
+      align-items: center;
+    }
+  }
+
+  .name code {
+    font-size: var(--type-size-chip);
+    color: var(--color-ink);
+  }
+
+  .rule[data-kind='hairline'] {
+    border-block-start: var(--border-hairline);
+  }
+
+  .rule[data-kind='strong'] {
+    border-block-start: var(--border-strong);
+  }
+
+  .rule[data-kind='signal'] {
+    border-block-start: var(--border-signal);
+  }
+
+  .box {
+    display: grid;
+    place-items: center;
+    width: var(--system-box-size);
+    height: var(--system-box-size);
+    font-size: var(--type-size-label);
+    color: var(--color-muted);
+    border: var(--border-hairline);
+    border-radius: var(--radius);
+  }
+
+  .focus-sample {
+    display: inline-block;
+    font-size: var(--type-size-small);
+    font-weight: var(--type-weight-medium);
+    color: var(--color-ink);
+    border-block-end: var(--border-hairline);
+  }
+
+  .note {
+    font-size: var(--type-size-chip);
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+</style>

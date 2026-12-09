@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case study end</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+/* The same short rule as at the top, on the two section hairlines. It draws when its section arrives. */
+.ce-rule{position:relative}
+.ce-rule::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--ce-rule);transform-origin:left center}
+.ce-rule:not([data-rv="pre"])::after{transition:transform 640ms cubic-bezier(0.22,0.61,0.36,1) 320ms}
+.ce-rule[data-rv="pre"]::after{transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){.ce-rule::after{transition:none!important;transform:none!important}}
+</style>
+</helmet>
+<div style="--ce-rule: {{b.rule}}; box-sizing: border-box; padding: 0 clamp(20px, 3.4vw, 48px); background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<section aria-labelledby="learned-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div class="ce-rule" data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="learned-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">What it taught me</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">4 case studies, in order</span>
+</div>
+<ol data-rv="" style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="4">
+<li style="display: grid; grid-template-columns: {{lcols}}; column-gap: 16px; align-items: baseline; padding: 20px 0 22px; border-bottom: 1px solid {{t.line}}; color: {{l.color}}">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><span aria-hidden="true" style="display: {{l.mark}}; width: 10px; height: 10px; box-sizing: border-box; border: 1px solid {{b.edge}}; background: {{b.fill}}"></span><span style="display: {{l.num}}">{{l.idx}}</span></span>
+<span style="max-width: 24em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">{{l.text}}<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{l.sr}}</span></span>
+</li>
+</sc-for>
+</ol>
+</section>
+<section aria-labelledby="next-label" style="padding-top: clamp(64px, 6.7vw, 96px)">
+<div class="ce-rule" data-rv="" style="--ce-rule: {{nb.rule}}; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="next-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Next</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">{{n.idx}} / 04</span>
+</div>
+<div data-rv=""><dc-import name="Row" theme="{{theme}}" idx="{{n.idx}}" title="{{n.title}}" line="{{n.line}}" years="{{n.years}}" href="{{n.href}}" dot="{{nb.fill}}" edge="{{nb.edge}}" hint-size="100%,130px"></dc-import></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"which":{"editor":"enum","options":["yettel","storytel","polyglot","photo"],"default":"yettel"},"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const BRANDS = {
+yettel: { light: { fill: '#B4FF00', edge: '#002340', rule: '#002340' }, dark: { fill: '#B4FF00', edge: '#B4FF00', rule: '#B4FF00' } },
+storytel: { light: { fill: '#FF5C28', edge: '#FF5C28', rule: '#FF5C28' }, dark: { fill: '#FF5C28', edge: '#FF5C28', rule: '#FF5C28' } },
+polyglot: { light: { fill: '#D2F25F', edge: '#0E1A14', rule: '#0E1A14' }, dark: { fill: '#D2F25F', edge: '#D2F25F', rule: '#D2F25F' } },
+photo: { light: { fill: '#E2321F', edge: '#E2321F', rule: '#E2321F' }, dark: { fill: '#E2321F', edge: '#E2321F', rule: '#E2321F' } }
+};
+const LINES = [
+{ key: 'yettel', idx: '01', text: 'From making visuals to thinking in systems.' },
+{ key: 'storytel', idx: '02', text: 'I found what I enjoy where I wasn’t looking for it.' },
+{ key: 'polyglot', idx: '03', text: 'The videos were the output. The system was the design work.' },
+{ key: 'photo', idx: '04', text: 'The more exactly I know what I want, the less the tool matters.' }
+];
+const NEXT = {
+yettel: { idx: '02', title: 'Storytel', line: 'Campaign videos for many markets, and the automation behind them.', years: '2024–now', page: 'Storytel' },
+storytel: { idx: '03', title: 'Polyglot', line: 'My After Effects localization panel, imagined as a web platform.', years: '2026', page: 'Polyglot' },
+polyglot: { idx: '04', title: 'Photography sites', line: '4 sites for photographers, each built a different way.', years: 'Since 2021', page: 'Photography' },
+photo: { idx: '01', title: 'Yettel', line: 'Ads and campaigns, and the design process behind them.', years: '2018–2024', page: 'Yettel' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const t = T[theme];
+const which = NEXT[this.props.which] ? this.props.which : 'yettel';
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const lines = LINES.map((l) => {
+const on = l.key === which;
+return {
+idx: l.idx,
+text: l.text,
+color: on ? t.fg : t.muted,
+mark: on ? 'inline-block' : 'none',
+num: on ? 'none' : 'inline',
+sr: on ? ' (this case study)' : ''
+};
+});
+const n = NEXT[which];
+const nkey = n.page === 'Photography' ? 'photo' : n.page.toLowerCase();
+return {
+theme,
+t,
+// This case study's colours, and the next one's for the row that leads to it.
+b: BRANDS[which][theme],
+nb: BRANDS[nkey][theme],
+lines,
+lcols: narrow ? '32px minmax(0, 1fr)' : '48px minmax(0, 1fr)',
+n: { ...n, href: link(n.page) }
+};
+}
+}
+</script>
+</body>
+</html>

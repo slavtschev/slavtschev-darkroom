@@ -1,0 +1,104 @@
+---
+/**
+ * Every colour token, in both themes at once.
+ *
+ * The dark values are scoped to `[data-theme="dark"]`, so nesting that attribute
+ * on a `<div>` re-declares them for that subtree alone. That is why this page can
+ * show light and dark side by side with no script and no second page — and it is
+ * also the check that the dark block was written to compose rather than to sit
+ * only on :root.
+ */
+import manifest from '~/lib/token-manifest.json';
+
+interface Props {
+  tier: 'semantic' | 'primitive' | 'component';
+}
+
+const { tier } = Astro.props;
+
+const swatches = manifest.tokens.filter((token) => token.type === 'color' && token.tier === tier);
+---
+
+<ul class="list" role="list">
+  {swatches.map((token) => (
+    <li class="row">
+      <div class="pair" aria-hidden="true">
+        <div class="chip" data-theme="light" style={`--swatch: var(--${token.name})`} />
+        <div class="chip" data-theme="dark" style={`--swatch: var(--${token.name})`} />
+      </div>
+      <div class="text">
+        <p class="name">
+          <code>--{token.name}</code>
+        </p>
+        <p class="values">
+          <span>{token.value}</span>
+          {token.dark && <span class="dark-value">dark {token.dark}</span>}
+        </p>
+        {token.description && <p class="note">{token.description}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--space-block) var(--space-gutter);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--space-stack);
+    align-items: flex-start;
+  }
+
+  /* Two halves of one square: the same token, each theme. */
+  .pair {
+    display: flex;
+    flex: none;
+    border: var(--border-hairline);
+    border-radius: var(--radius);
+  }
+
+  .chip {
+    width: var(--system-swatch-width);
+    height: var(--system-swatch-height);
+    background-color: var(--swatch);
+  }
+
+  .chip + .chip {
+    border-inline-start: var(--border-hairline);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-tight);
+    min-width: 0;
+  }
+
+  .name code {
+    font-size: var(--type-size-chip);
+    color: var(--color-ink);
+  }
+
+  .values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-inline);
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+  }
+
+  .dark-value::before {
+    content: '·';
+    padding-inline-end: var(--space-inline);
+  }
+
+  .note {
+    font-size: var(--type-size-chip);
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+</style>

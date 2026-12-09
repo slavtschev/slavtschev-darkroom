@@ -1,0 +1,39 @@
+{
+  "color": {
+    "surface": {
+      "$type": "color",
+      "$value": "{color.grey.0}",
+      "$description": "The page ground."
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{color.grey.50}",
+      "$description": "Slots, pair overlaps, code blocks. A fill that sits on the ground, never a card."
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{color.grey.200}",
+      "$description": "Hairlines: between rows, under a section head. The layout is carried by these."
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.grey.600}",
+      "$description": "Secondary text: years, notes beside a label, a paragraph not yet found."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.grey.950}",
+      "$description": "Text, strong rules, outlines."
+    },
+    "signal": {
+      "$type": "color",
+      "$value": "{color.blue.500}",
+      "$description": "The one selected or active thing in view: current page, pen, active tab, focus ring, the three-way overlap. Never decoration."
+    },
+    "on-signal": {
+      "$type": "color",
+      "$value": "{color.grey.0}",
+      "$description": "Text and marks sitting on a Signal fill."
+    }
+  }
+}

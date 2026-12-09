@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Polyglot, case study, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&family=Martian+Mono:wght@500&display=swap">
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+/* The case study sits on the site's own ground: --k-bg, --k-fg, --k-mu, --k-ln and --k-rs follow the theme. Its brand takes the one place the site gives its blue: --k-ac fills marks, --k-ae edges them, --k-ai is the brand for text and thin lines (tuned per theme so it stays readable), --k-ao is text on a fill. The work itself (ads, posters, drawings of real tools) keeps its own colours. */
+::selection{background:#D2F25F;color:#0E1A14}
+.pg *,.pg *::before,.pg *::after{box-sizing:border-box}
+.pg :focus-visible{outline:2px solid var(--k-ae);outline-offset:3px}
+.pg-label{margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.pg-k{margin:0;font-family:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;font-weight:500;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mu)}
+
+.pg-fit{position:relative;display:inline-block;white-space:nowrap;padding:0 .09em;box-shadow:inset 0 0 0 2px var(--k-ai)}
+.pg-fit .hd{position:absolute;display:block;width:10px;height:10px;background:var(--k-ac);box-shadow:inset 0 0 0 1px var(--k-ai)}
+.pg-fit .tl{left:-4px;top:-4px}
+.pg-fit .tr{right:-4px;top:-4px}
+.pg-fit .bl{left:-4px;bottom:-4px}
+.pg-fit .br{right:-4px;bottom:-4px}
+.pg-caret{display:inline-block;width:.075em;height:.8em;margin-left:.08em;background:var(--k-hu);vertical-align:-.06em;animation:pg-blink 1.06s steps(1,end) infinite}
+@keyframes pg-blink{0%,52%{opacity:1}53%,100%{opacity:0}}
+.pg-wall{display:flex;flex-direction:column;gap:14px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,#000 75%);mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,#000 75%)}
+.pg-wall-row{display:flex;gap:14px;width:max-content}
+.mc{position:relative;display:block;flex:none;width:150px;height:84px;overflow:hidden;background:var(--bg,#1b2b3c);cursor:pointer;transition:box-shadow .2s linear}
+.mc::before{content:"";position:absolute;left:11px;top:13px;width:30px;height:46px;background:var(--cv,#e8b86b)}
+.mc::after{content:"";position:absolute;left:52px;top:20px;width:var(--t,62px);height:8px;background:rgba(245,243,235,.92);box-shadow:0 15px 0 -2px rgba(245,243,235,.5),0 40px 0 -1px rgba(245,243,235,.85)}
+.pg-wall-row .mc:nth-child(6n+1){--bg:#1b2b3c;--cv:#e8b86b}
+.pg-wall-row .mc:nth-child(6n+2){--bg:#2d1c3d;--cv:#f1a595}
+.pg-wall-row .mc:nth-child(6n+3){--bg:#1b3c34;--cv:#e9d9a0}
+.pg-wall-row .mc:nth-child(6n+4){--bg:#3c2b1b;--cv:#8fb8c9}
+.pg-wall-row .mc:nth-child(6n+5){--bg:#22223c;--cv:#c9b3f0}
+.pg-wall-row .mc:nth-child(6n+6){--bg:#3a1b24;--cv:#f2e6c4}
+.pg-wall-row .mc:nth-child(7n+2){--t:44px}
+.pg-wall-row .mc:nth-child(7n+3){--t:70px}
+.pg-wall-row .mc:nth-child(7n+4){--t:78px}
+.pg-wall-row .mc:nth-child(7n+6){--t:54px}
+.mc:hover,.mc.is-hot{box-shadow:0 0 0 2px var(--k-ai)}
+.mc.ck{box-shadow:0 0 0 2px var(--k-hi)}
+
+.pg-beats{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:32px 24px}
+@media (min-width:640px){.pg-beats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.pg-beats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pg-beats li{padding-top:16px;border-top:1px solid var(--k-ln);display:flex;flex-direction:column;gap:12px}
+
+.pg-machine{margin-top:40px;color:var(--k-fg);padding-top:24px;border-top:1px solid var(--k-ln)}
+.pg-mhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;padding-bottom:24px;border-bottom:1px solid var(--k-ln)}
+.pg-count{display:flex;gap:clamp(28px,4vw,56px)}
+.pg-num{margin:10px 0 0;font-size:clamp(44px,5vw,64px);font-weight:500;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pg-numnote{margin:8px 0 0;font-size:14px;font-weight:400;line-height:1.3;color:var(--k-mu)}
+.pg-numnote.is-ck{color:var(--k-hi)}
+.pg-mx{margin-top:8px}
+.pg-mx-head{display:none}
+.pg-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"no name tag" "cells cells cells";column-gap:12px;row-gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--k-ln)}
+.pg-no{grid-area:no;font-family:"Martian Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;color:var(--k-mu);transition:color .3s linear}
+.pg-name{grid-area:name;font-size:16px;font-weight:500;line-height:1.25;color:var(--k-mu);transition:color .3s linear}
+.pg-tag{grid-area:tag;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.pg-cells{grid-area:cells;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.pg-cells i{display:block;height:clamp(12px,1.4vw,20px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k-fg) 26%,transparent);transition:background-color .35s cubic-bezier(.2,1,.4,1),box-shadow .35s cubic-bezier(.2,1,.4,1);transition-delay:calc(var(--c,0) * 22ms + var(--r,0) * var(--rs,0ms))}
+.pg-cells i:nth-child(2){--c:1}.pg-cells i:nth-child(3){--c:2}.pg-cells i:nth-child(4){--c:3}.pg-cells i:nth-child(5){--c:4}
+.pg-cells i:nth-child(6){--c:5}.pg-cells i:nth-child(7){--c:6}.pg-cells i:nth-child(8){--c:7}.pg-cells i:nth-child(9){--c:8}
+.pg-cells i:nth-child(10){--c:9}.pg-cells i:nth-child(11){--c:10}.pg-cells i:nth-child(12){--c:11}.pg-cells i:nth-child(13){--c:12}
+.pg-cells i:nth-child(14){--c:13}.pg-cells i:nth-child(15){--c:14}.pg-cells i:nth-child(16){--c:15}.pg-cells i:nth-child(17){--c:16}
+.pg-cells i:nth-child(18){--c:17}.pg-cells i:nth-child(19){--c:18}.pg-cells i:nth-child(20){--c:19}
+.r1{--r:1}.r2{--r:2}.r3{--r:3}.r4{--r:4}.r5{--r:5}.r6{--r:6}.r7{--r:7}.r8{--r:8}.r9{--r:9}
+.pg-mx.is-all{--rs:110ms}
+.pg-row.is-auto .pg-cells i{background:var(--k-ac);box-shadow:inset 0 0 0 1.5px var(--k-ai)}
+.pg-row.is-human .pg-cells i{background:var(--k-hu);box-shadow:inset 0 0 0 1.5px var(--k-hu)}
+.pg-row.is-next .pg-no{color:var(--k-ai)}
+.pg-row.is-next .pg-name{color:var(--k-fg)}
+.pg-row.is-new .pg-name{color:var(--k-ai)}
+@media (min-width:1024px){
+.pg-mx-head{display:grid;grid-template-columns:32px 200px minmax(0,1fr) 190px;column-gap:20px;padding:14px 0 6px}
+.pg-row{grid-template-columns:32px 200px minmax(0,1fr) 190px;grid-template-areas:"no name cells tag";column-gap:20px;padding:9px 0}
+}
+@media (min-width:1280px){.pg-mx-head,.pg-row{grid-template-columns:36px 250px minmax(0,1fr) 220px}}
+.pg-chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
+.pg-chip-line{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 30%,transparent);color:var(--k-mu)}
+.pg-chip-lime{background:var(--k-ac);color:var(--k-ao);font-family:"Martian Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.pg-chip-coral{background:var(--k-hu);color:var(--k-ao)}
+.pg-foot{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px}
+.pg-msg{margin:0;flex:1 1 320px;max-width:40rem;min-height:2.9em;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-fg)}
+.pg-actions{display:flex;flex-wrap:wrap;gap:12px}
+.pg-btn{height:44px;padding:0 18px;border:0;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:16px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+.pg-btn-lime{background:var(--k-ac);color:var(--k-ao)}
+@media (hover:hover){.pg-btn-lime:hover{background:#DCF683}}
+.pg-btn-ghost{background:transparent;color:var(--k-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 32%,transparent)}
+@media (hover:hover){.pg-btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--k-ai);color:var(--k-ai)}}
+.pg-joined{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:center}
+@media (min-width:1024px){.pg-joined{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px}}
+.pg-ae{background:#1E1E1E;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;font-size:13px;line-height:1;color:#D6D6D6}
+.pg-ae-top{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#262626;border-bottom:1px solid #333333;font-size:14px;color:#FFFFFF}
+.pg-ae-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px solid #333333}
+.pg-ae-tabs span{height:30px;display:inline-flex;align-items:center;padding:0 12px;color:#A3A3A3;white-space:nowrap}
+.pg-ae-tabs span.on{background:#333333;color:#FFFFFF;box-shadow:inset 0 -2px 0 #D2F25F}
+.pg-ae-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.pg-ae-r{display:flex;align-items:center;gap:12px}
+.pg-ae-r .bx{display:block;width:14px;height:14px;box-shadow:inset 0 0 0 1px #555555;background:#2E2E2E;flex:none}
+.pg-ae-r .ln{display:block;height:8px;background:#3E3E3E}
+.pg-ae-r .dt{display:block;margin-left:auto;width:8px;height:8px;background:#D2F25F;flex:none}
+.pg-ae-foot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #333333}
+.pg-stats{margin:32px 0 0;padding:24px 0 0;border-top:1px solid var(--k-ln);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px}
+.pg-stats p{margin:0}
+
+.pg-wm{margin:20px 0 0;font-family:Manrope,Satoshi,system-ui,sans-serif;font-weight:700;font-size:min(13vw,190px);line-height:1;letter-spacing:-.035em;white-space:nowrap;color:var(--k-fg);display:flex;align-items:baseline;min-height:1.12em}
+.pg-wcaret{display:inline-block;flex:none;width:.12em;height:.99em;margin-left:.1em;background:var(--k-hu);transform:translateY(.255em)}
+.pg-wcaret.bl{animation:pg-blink 1.06s steps(1,end) infinite}
+.pg-mt{display:inline-flex;align-items:center;height:24px;padding:0 9px;background:var(--k-ac);color:var(--k-ao);font-family:"Martian Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.pg-two{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px}
+@media (min-width:900px){.pg-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg-rules{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:900px){.pg-rules{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pg-rules li{display:flex;flex-direction:column;gap:16px}
+
+.pg-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pg-tab{height:44px;padding:0 16px 0 12px;border:0;display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--k-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 28%,transparent);font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+.pg-tab .n{font-family:"Martian Mono",ui-monospace,Menlo,monospace;font-size:12px;color:var(--k-mu)}
+@media (hover:hover){.pg-tab:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.pg-tab.is-on{background:var(--k-ac);color:var(--k-ao);box-shadow:none}
+.pg-tab.is-on .n{color:var(--k-ao)}
+.pg-tour{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:1024px){.pg-tour{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:48px;align-items:start}}
+.pg-shot{position:relative;aspect-ratio:4 / 3;overflow:hidden;background:var(--k-rs);box-shadow:0 0 0 1px var(--k-ln)}
+.pg-shot img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s cubic-bezier(.25,.46,.45,.94)}
+.pg-shot img.is-on{opacity:1}
+.pg-who{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:14px;row-gap:6px;padding:16px 0;border-top:1px solid var(--k-ln)}
+.pg-who .dot{display:block;width:10px;height:10px;margin-top:3px}
+.pg-iconbtn{width:44px;height:44px;border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 28%,transparent);background:transparent;color:var(--k-fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .2s linear,color .2s linear}
+@media (hover:hover){.pg-iconbtn:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--k-ai);color:var(--k-ai)}}
+.pg-iconbtn:disabled{opacity:.3;cursor:default}
+.pg-in{animation:pg-in 420ms cubic-bezier(.2,1,.4,1) both}
+@keyframes pg-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pg *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="pg" style="--k-bg: {{t.bg}}; --k-fg: {{t.fg}}; --k-mu: {{t.muted}}; --k-ln: {{t.line}}; --k-rs: {{t.raised}}; --k-ac: {{k.ac}}; --k-ae: {{k.ae}}; --k-ai: {{k.ai}}; --k-ao: {{k.ao}}; --k-hu: {{k.hu}}; --k-hi: {{k.hi}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" deep="true" brand="polyglot" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<dc-import name="CaseTop" theme="{{theme}}" which="polyglot" hint-size="100%,320px"></dc-import>
+
+<section aria-labelledby="p-hero" style="padding: clamp(16px, 2.8vw, 40px) 0 0">
+<div data-rv="" style="padding: 0 clamp(20px, 3.4vw, 48px)">
+<h2 id="p-hero" style="margin: 0; max-width: 13em; font-size: clamp(36px, 6.1vw, 88px); line-height: 1.04; font-weight: 500; letter-spacing: -0.045em">Piece by piece, my job became <span class="pg-fit">a system<i class="hd tl" aria-hidden="true"></i><i class="hd tr" aria-hidden="true"></i><i class="hd bl" aria-hidden="true"></i><i class="hd br" aria-hidden="true"></i></span>.<i class="pg-caret" aria-hidden="true"></i></h2>
+<p style="margin: 0; padding-top: 24px; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I localized videos for 20+ markets by hand. One script at a time, I turned the work into an After Effects extension. Polyglot is what it could become as a product.</p>
+<div style="margin-top: clamp(48px, 5.6vw, 80px); padding-bottom: 12px; border-bottom: 1px solid var(--k-ln); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px">
+<span class="pg-k">One campaign · 32 versions</span>
+<span class="pg-k" style="color: {{wallColor}}">{{wallRead}}</span>
+</div>
+</div>
+<div data-rv="" class="pg-wall" aria-hidden="true" onPointerMove="{{wallMove}}" onPointerLeave="{{wallOut}}" onClick="{{wallClick}}" style="padding: 24px 0 0">
+<div class="pg-wall-row" style="margin-left: -40px">
+<sc-for list="{{row1}}" as="m" hint-placeholder-count="16"><i class="mc {{m.cls}}" data-m="{{m.i}}"></i></sc-for>
+</div>
+<div class="pg-wall-row" style="margin-left: -122px">
+<sc-for list="{{row2}}" as="m" hint-placeholder-count="16"><i class="mc {{m.cls}}" data-m="{{m.i}}"></i></sc-for>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="p-job" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="p-job" class="pg-label">The job</h2>
+<span class="pg-label" style="color: var(--k-mu)">20+ markets, by hand</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 16em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">20+ markets. Every video localized by hand.</p>
+<ol data-rv="" class="pg-beats">
+<li><span style="display: flex; align-items: baseline; gap: 12px; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.3; font-weight: 500"><span class="pg-k" style="color: var(--k-mu)">01</span>The work</span><span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Video localization was my main responsibility: a lot of campaigns and a lot of videos. At first it was overwhelming.</span></li>
+<li><span style="display: flex; align-items: baseline; gap: 12px; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.3; font-weight: 500"><span class="pg-k" style="color: var(--k-mu)">02</span>The spark</span><span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">A colleague showed me how he automated a very big campaign with his own scripts. It sounds funny now, but I was blown away.</span></li>
+<li><span style="display: flex; align-items: baseline; gap: 12px; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.3; font-weight: 500"><span class="pg-k" style="color: var(--k-mu)">03</span>My rule</span><span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I saw how he worked and how he thought. I wanted to build my own, so I left his workflow and scripts alone.</span></li>
+<li><span style="display: flex; align-items: baseline; gap: 12px; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.3; font-weight: 500"><span class="pg-k" style="color: var(--k-mu)">04</span>By hand first</span><span style="font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I did the whole process by hand a couple of times. That’s where I found the patterns, the repetition, the pains and the details.</span></li>
+</ol>
+
+<div data-rv="" style="margin-top: clamp(64px, 6.7vw, 96px); display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h3 class="pg-label">Piece by piece</h3>
+<span class="pg-label" style="color: var(--k-mu)">10 steps · 20 markets</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 16em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">A script for every step.</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">These are the 10 steps I repeated for every market. Write a script for each, one at a time.</p>
+<div data-rv="" class="pg-machine">
+<sc-if value="{{notJoined}}" hint-placeholder-val="{{true}}">
+<div class="pg-mhead">
+<div>
+<p class="pg-k">One campaign · 20 markets</p>
+<p style="margin: 10px 0 0; font-size: clamp(22px, 2vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--k-fg)">{{progress}}</p>
+</div>
+<div class="pg-count">
+<div>
+<p class="pg-k">By hand</p>
+<p class="pg-num" style="color: var(--k-fg)">{{hand}}</p>
+<p class="pg-numnote {{handNoteCls}}">{{handNote}}</p>
+</div>
+<div>
+<p class="pg-k">By script</p>
+<p class="pg-num" style="color: var(--k-ai)">{{script}}</p>
+<p class="pg-numnote">Steps</p>
+</div>
+</div>
+</div>
+<div class="pg-mx {{allCls}}">
+<div class="pg-mx-head" aria-hidden="true">
+<span></span>
+<span class="pg-k">Step</span>
+<span class="pg-k" style="display: flex; justify-content: space-between"><span>Market 1</span><span>Market 20</span></span>
+<span></span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<div class="pg-row r{{r.i}} {{r.cls}}">
+<span class="pg-no">{{r.no}}</span>
+<span class="pg-name">{{r.name}}</span>
+<span class="pg-cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<span class="pg-tag">
+<sc-if value="{{r.hand}}" hint-placeholder-val="{{true}}"><span class="pg-chip pg-chip-line">By hand</span></sc-if>
+<sc-if value="{{r.auto}}" hint-placeholder-val="{{false}}"><span class="pg-chip pg-chip-lime">{{r.script}}</span></sc-if>
+<sc-if value="{{r.human}}" hint-placeholder-val="{{false}}"><span class="pg-chip pg-chip-lime">{{r.script}}</span><span class="pg-chip pg-chip-coral">I check</span></sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<div class="pg-foot">
+<p class="pg-msg" aria-live="polite">{{msg}}</p>
+<div class="pg-actions">
+<sc-if value="{{canWrite}}" hint-placeholder-val="{{true}}">
+<button class="pg-btn pg-btn-lime" type="button" onClick="{{write}}">{{writeLabel}}</button>
+<button class="pg-btn pg-btn-ghost" type="button" onClick="{{writeAll}}">Write all</button>
+</sc-if>
+<sc-if value="{{canJoin}}" hint-placeholder-val="{{false}}">
+<button class="pg-btn pg-btn-lime" type="button" onClick="{{join}}">Join them into one extension</button>
+</sc-if>
+<sc-if value="{{canReset}}" hint-placeholder-val="{{false}}">
+<button class="pg-btn pg-btn-ghost" type="button" onClick="{{reset}}">Start over</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{joined}}" hint-placeholder-val="{{false}}">
+<div class="pg-joined pg-in">
+<div>
+<div class="pg-ae" aria-hidden="true">
+<div class="pg-ae-top"><span>Polyglot</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="butt"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></div>
+<div class="pg-ae-tabs"><span class="on">Setup</span><span>Book Covers</span><span>Text</span><span>Export</span></div>
+<div class="pg-ae-body">
+<div class="pg-ae-r"><i class="bx"></i><i class="ln" style="width: 46%"></i><i class="dt"></i></div>
+<div class="pg-ae-r"><i class="bx"></i><i class="ln" style="width: 62%"></i><i class="dt"></i></div>
+<div class="pg-ae-r"><i class="bx"></i><i class="ln" style="width: 38%"></i><i class="dt"></i></div>
+<div class="pg-ae-r"><i class="bx"></i><i class="ln" style="width: 54%"></i><i class="dt"></i></div>
+<div class="pg-ae-r"><i class="bx"></i><i class="ln" style="width: 30%"></i><i class="dt"></i></div>
+</div>
+<div class="pg-ae-foot"><span class="pg-k" style="color: #A3A3A3">Data</span><span style="display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; box-shadow: inset 0 0 0 1px #555555; color: #FFFFFF"><i style="display: block; width: 6px; height: 6px; background: #D2F25F"></i>Google Sheets</span></div>
+</div>
+<p style="margin: 16px 0 0; font-size: 14px; line-height: 1.45; color: var(--k-mu)">Drawing of the panel. Its 4 tabs follow the order of production: Setup, Book Covers, Text, Export.</p>
+</div>
+<div>
+<p class="pg-k">One extension</p>
+<h4 style="margin: 16px 0 0; max-width: 20em; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; color: var(--k-fg)">With thousands of prompts, I joined the scripts into one After Effects extension.</h4>
+<p style="margin: 16px 0 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">It automated almost the whole process and saved a dramatic amount of time.</p>
+<div class="pg-stats">
+<div><p style="font-size: clamp(40px, 4.4vw, 54px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--k-ai); font-variant-numeric: tabular-nums">10+</p><p style="margin-top: 10px; font-size: 15px; line-height: 1.35; color: var(--k-mu)">Scripts, one job each</p></div>
+<div><p style="font-size: clamp(40px, 4.4vw, 54px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--k-ai); font-variant-numeric: tabular-nums">1,200+</p><p style="margin-top: 10px; font-size: 15px; line-height: 1.35; color: var(--k-mu)">Lines of code and UI</p></div>
+<div><p style="font-size: clamp(40px, 4.4vw, 54px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--k-ai); font-variant-numeric: tabular-nums">100+</p><p style="margin-top: 10px; font-size: 15px; line-height: 1.35; color: var(--k-mu)">Videos in one production workflow</p></div>
+</div>
+<div style="margin-top: 32px; display: flex">
+<button class="pg-btn pg-btn-ghost" type="button" onClick="{{reset}}">Start over</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section aria-labelledby="p-then" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="p-then" class="pg-label">Then</h2>
+<span class="pg-label" style="color: var(--k-mu)">A platform arrived</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 22em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; color: var(--k-fg)">A while later, the team adopted a platform built for automation. My extension became useless.</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I kept what it taught me: a way of thinking.<i class="pg-caret" aria-hidden="true"></i></p>
+</section>
+
+<section aria-labelledby="p-whatif" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="p-whatif" class="pg-label">What if</h2>
+<span class="pg-label" style="color: var(--k-mu)">Self-initiated concept</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 16em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; color: var(--k-fg)">What if it were a real product?</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I kept thinking about it as a full-scale tool, open on the web. It was worth designing, at least as a self-initiated concept.</p>
+
+<div data-rv="" style="margin-top: clamp(48px, 5.6vw, 80px); padding-top: 16px; border-top: 1px solid var(--k-ln)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; align-items: center; gap: 12px" aria-hidden="true"><span class="pg-mt">{{wm.code}}</span><span class="pg-k">{{wm.lang}}</span></div>
+<p class="pg-k">The logo</p>
+</div>
+<p class="pg-wm" id="{{wmId}}" role="img" aria-label="polyglot"><span aria-hidden="true" lang="{{wm.lc}}">{{wm.txt}}</span><i class="pg-wcaret {{wm.blink}}" aria-hidden="true"></i></p>
+<div class="pg-two">
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">The caret is the only coral in the logo. It waits where a person decides, then types the name in the next language.</p>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">The extension ran on one distinction: creative decisions stay human. The brand carries it. <span style="color: var(--k-ai)">Lime marks what the system does</span>, <span style="color: var(--k-hi)">coral marks where a person decides</span>.</p>
+</div>
+</div>
+
+<div data-rv="" style="margin-top: clamp(64px, 6.7vw, 96px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px 48px; align-items: end">
+<p style="margin: 0; max-width: 12em; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; font-weight: 500; letter-spacing: -0.04em; color: var(--k-fg)">Made in After Effects. Run on the web.</p>
+<p style="margin: 0; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">A designer marks the fields in After Effects once. Marketers add the text for each market on the web. Polyglot renders, checks and publishes every video.</p>
+</div>
+
+<div data-rv="" style="margin-top: clamp(64px, 6.7vw, 96px)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h3 class="pg-label">The rules</h3>
+<span class="pg-label" style="color: var(--k-mu)">3</span>
+</div>
+<ol class="pg-rules">
+<li><span class="pg-k" style="color: var(--k-ai)">01</span><h4 style="margin: 0; font-size: clamp(20px, 1.7vw, 24px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--k-fg)">Keep the creative in After Effects.</h4><p style="margin: auto 0 0; font-size: 16px; line-height: 1.45; color: var(--k-mu)">Many brands build their Motion ID in After Effects. Polyglot works from that project, so nothing is rebuilt in another editor.</p></li>
+<li><span class="pg-k" style="color: var(--k-ai)">02</span><h4 style="margin: 0; font-size: clamp(20px, 1.7vw, 24px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--k-fg)">Look and work differently from the platform I use at work.</h4><p style="margin: auto 0 0; font-size: 16px; line-height: 1.45; color: var(--k-mu)">Fields are marked in the comp itself. Select a layer, press Make Field, and the layer is the field.</p></li>
+<li><span class="pg-k" style="color: var(--k-ai)">03</span><h4 style="margin: 0; font-size: clamp(20px, 1.7vw, 24px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--k-fg)">Show the concept as a concept.</h4><p style="margin: auto 0 0; font-size: 16px; line-height: 1.45; color: var(--k-mu)">Every screen carries a Concept tag, so the line between built and imagined stays visible.</p></li>
+</ol>
+</div>
+
+<div data-rv="" style="margin-top: clamp(64px, 6.7vw, 96px)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h3 class="pg-label">Follow one campaign</h3>
+<span class="pg-k">{{tourMeta}}</span>
+</div>
+<div class="pg-tabs" role="group" aria-label="Steps of one campaign">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+<button class="pg-tab {{tb.cls}}" type="button" aria-pressed="{{tb.on}}" onClick="{{tb.pick}}"><span class="n">{{tb.n}}</span>{{tb.name}}</button>
+</sc-for>
+</div>
+<div class="pg-tour">
+<div class="pg-shot">
+<img class="{{im0}}" src="/_blob/681e4a25b1b3d91448e740eb1e09f577" alt="The Polyglot panel in After Effects: the tagline layer is selected and Make Field is ready. Title, cover and logo are already fields, marked in the comp and in the timeline." aria-hidden="{{ih0}}">
+<img class="{{im1}}" src="/_blob/2b14ba35ea615f8af263a85aa4fa1c0f" alt="Polyglot Studio, Set up: the assistant has read Evenfall_Q4.aep and proposes 6 fields with their limits, 5 formats found in the comps, and a live preview of the template." aria-hidden="{{ih1}}">
+<img class="{{im2}}" src="/_blob/f7a2a0cf614a31193c8cae328fb8d9e0" alt="Polyglot Create videos: the text for each market in a table with a live fit status, and a bar to create 100 videos." aria-hidden="{{ih2}}">
+<img class="{{im3}}" src="/_blob/821c548347ee1ec2f55586c4e1b8f96d" alt="Polyglot Review: 18 videos to check, with the French title before and after the fit rule, the numbers behind it, and Approve and Request Change." aria-hidden="{{ih3}}">
+<img class="{{im4}}" src="/_blob/22deb13d75a04e13caa686160dcc058e" alt="Polyglot Publish: export 82 videos to organized folders, or publish each format to Meta and Google accounts." aria-hidden="{{ih4}}">
+</div>
+<div>
+<div aria-live="polite">
+<sc-if value="{{t0}}" hint-placeholder-val="{{true}}">
+<div class="pg-in">
+<p class="pg-k">After Effects · Designer</p>
+<h4 style="margin: 14px 0 24px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--k-fg)">Mark the fields in the comp.</h4>
+<div class="pg-who"><i class="dot" style="background: var(--k-hu)"></i><div><p class="pg-k" style="color: var(--k-hi)">A person</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">A designer selects each layer that changes per market and presses Make Field.</p></div></div>
+<div class="pg-who"><i class="dot" style="background: var(--k-ac); box-shadow: inset 0 0 0 1px var(--k-ae)"></i><div><p class="pg-k" style="color: var(--k-ai)">The system</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">Layers with the same name are marked in every other comp.</p></div></div>
+</div>
+</sc-if>
+<sc-if value="{{t1}}" hint-placeholder-val="{{false}}">
+<div class="pg-in">
+<p class="pg-k">Studio, on the web · Designer</p>
+<h4 style="margin: 14px 0 24px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--k-fg)">Set up the template.</h4>
+<div class="pg-who"><i class="dot" style="background: var(--k-ac); box-shadow: inset 0 0 0 1px var(--k-ae)"></i><div><p class="pg-k" style="color: var(--k-ai)">The system</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">An assistant reads the file and proposes fields, limits and rules.</p></div></div>
+<div class="pg-who"><i class="dot" style="background: var(--k-hu)"></i><div><p class="pg-k" style="color: var(--k-hi)">A person</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">The designer accepts or changes each one, without reopening After Effects.</p></div></div>
+</div>
+</sc-if>
+<sc-if value="{{t2}}" hint-placeholder-val="{{false}}">
+<div class="pg-in">
+<p class="pg-k">Web platform · Marketer</p>
+<h4 style="margin: 14px 0 24px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--k-fg)">Add the text for each market.</h4>
+<div class="pg-who"><i class="dot" style="background: var(--k-hu)"></i><div><p class="pg-k" style="color: var(--k-hi)">A person</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">A marketer writes the title, tagline and button for every market.</p></div></div>
+<div class="pg-who"><i class="dot" style="background: var(--k-ac); box-shadow: inset 0 0 0 1px var(--k-ae)"></i><div><p class="pg-k" style="color: var(--k-ai)">The system</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">The fit is checked while they type, and every format follows.</p></div></div>
+</div>
+</sc-if>
+<sc-if value="{{t3}}" hint-placeholder-val="{{false}}">
+<div class="pg-in">
+<p class="pg-k">Web platform · Campaign team</p>
+<h4 style="margin: 14px 0 24px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--k-fg)">Check what the rule changed.</h4>
+<div class="pg-who"><i class="dot" style="background: var(--k-ac); box-shadow: inset 0 0 0 1px var(--k-ae)"></i><div><p class="pg-k" style="color: var(--k-ai)">The system</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">Every title the fit rule had to scale or wrap is flagged.</p></div></div>
+<div class="pg-who"><i class="dot" style="background: var(--k-hu)"></i><div><p class="pg-k" style="color: var(--k-hi)">A person</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">Someone compares it before and after, then approves it or requests a change.</p></div></div>
+</div>
+</sc-if>
+<sc-if value="{{t4}}" hint-placeholder-val="{{false}}">
+<div class="pg-in">
+<p class="pg-k">Web platform · Campaign team</p>
+<h4 style="margin: 14px 0 24px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--k-fg)">Publish every version.</h4>
+<div class="pg-who"><i class="dot" style="background: var(--k-hu)"></i><div><p class="pg-k" style="color: var(--k-hi)">A person</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">The team picks where the videos go and how the files are organized.</p></div></div>
+<div class="pg-who"><i class="dot" style="background: var(--k-ac); box-shadow: inset 0 0 0 1px var(--k-ae)"></i><div><p class="pg-k" style="color: var(--k-ai)">The system</p><p style="margin: 8px 0 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-fg)">Cloud rendering, then organized folders or a direct publish to Meta and Google.</p></div></div>
+</div>
+</sc-if>
+</div>
+<div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--k-ln); display: flex; gap: 8px">
+<button class="pg-iconbtn" type="button" aria-label="Previous step" disabled="{{prevOff}}" onClick="{{prevTour}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<button class="pg-iconbtn" type="button" aria-label="Next step" disabled="{{nextOff}}" onClick="{{nextTour}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+
+<div data-rv="" style="margin-top: clamp(56px, 6vw, 80px); padding-top: 16px; border-top: 1px solid var(--k-ln); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px 32px">
+<p style="margin: 0; flex: 1 1 320px; max-width: 46rem; font-size: 14px; line-height: 1.45; color: var(--k-mu)">Polyglot is a self-initiated concept that grows from my real extension. The extension concept and the web platform shown here are designs and are not built. Evenfall and “The Quiet Hours” are fictional.</p>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--k-fg); text-decoration: none; font-size: 17px; line-height: 1; font-weight: 500; white-space: nowrap">See the landing page<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></a>
+</div>
+</section>
+
+<dc-import name="CaseEnd" theme="{{theme}}" which="polyglot" hint-size="100%,800px"></dc-import>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":6400}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'pg' + Math.random().toString(36).slice(2, 8);
+// The 10 steps I repeated for every market, the name of the script that took each one over,
+// and what that script does. Step 8 keeps a person in it: the script sets up the review, a person checks.
+this.STEPS = [
+['Duplicate the project', 'duplicate', 'Script 1 duplicates the project for every market.'],
+['Create a version for each market', 'markets', 'Script 2 creates a version for each market.'],
+['Rename comps and folders', 'naming', 'Script 3 renames the comps and folders.'],
+['Replace the text', 'text', 'Script 4 replaces the text for every market.'],
+['Replace the book covers', 'covers', 'Script 5 replaces the book covers.'],
+['Replace the logos', 'logos', 'Script 6 replaces the logos.'],
+['Relink the assets', 'relink', 'Script 7 relinks every asset to the right version.'],
+['Check the text fits', 'review', 'Script 8 sets up the review. Whether the text fits stays my call.'],
+['Organize the output', 'folders', 'Script 9 organizes the output into folders.'],
+['Render every version', 'render', 'Script 10 renders every version. What’s left is judgement: 20 checks.']
+];
+this.MK = 20;
+this.TOUR = ['Mark', 'Set up', 'Create', 'Review', 'Publish'];
+// The word for "polyglot" in each language. Placeholders: a native speaker checks every one.
+this.WM = [['polyglot', 'EN', 'English', 'en'], ['polyglotte', 'FR', 'French', 'fr'], ['polyglott', 'DE', 'German', 'de'], ['políglota', 'ES', 'Spanish', 'es'],
+['poliglotta', 'IT', 'Italian', 'it'], ['полиглот', 'BG', 'Bulgarian', 'bg'], ['πολύγλωσσος', 'GR', 'Greek', 'el'], ['poliglota', 'PL', 'Polish', 'pl']];
+this.state = { n: 0, all: false, joined: false, tour: 0, wm: 0, wmTxt: 'polyglot', wmHold: true, hot: -1, ck: { 8: true, 19: true, 28: true } };
+this._w = { i: 0, ph: 'hold', n: 8, on: false };
+this._timers = [];
+this._ios = [];
+this._wmT = 0;
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+this.watchWm(0);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+this._timers.forEach((t) => clearTimeout(t));
+this._ios.forEach((o) => o.disconnect());
+clearTimeout(this._wmT);
+}
+
+// The wordmark deletes itself and types the word again in the next language.
+// It runs only while it is on screen, and not at all when the visitor asks for reduced motion.
+watchWm(k) {
+const el = document.getElementById(this._uid + '-wm') || null;
+const target = el || (document.querySelectorAll ? document.querySelectorAll('.pg-wm')[0] : null);
+if (!target) {
+if (k < 40) this._timers.push(setTimeout(() => this.watchWm(k + 1), 150));
+return;
+}
+if (!('IntersectionObserver' in window)) return;
+try {
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+} catch (e) {
+// Keep going without the check.
+}
+const io = new IntersectionObserver((es) => {
+const on = es.some((x) => x.isIntersecting);
+if (on === this._w.on) return;
+this._w.on = on;
+clearTimeout(this._wmT);
+if (on) this._wmT = setTimeout(() => this.wmStep(), 900);
+}, { threshold: 0.2 });
+io.observe(target);
+this._ios.push(io);
+}
+
+wmStep() {
+const w = this._w;
+if (!w.on) return;
+const cur = this.WM[w.i][0];
+let wait = 40;
+if (w.ph === 'hold') {
+w.ph = 'del';
+w.n = cur.length - 1;
+this.setState({ wmTxt: cur.slice(0, w.n), wmHold: false });
+} else if (w.ph === 'del') {
+if (w.n > 0) {
+w.n -= 1;
+this.setState({ wmTxt: cur.slice(0, w.n) });
+} else {
+w.ph = 'gap';
+wait = 300;
+}
+} else if (w.ph === 'gap') {
+w.i = (w.i + 1) % this.WM.length;
+w.ph = 'type';
+w.n = 1;
+wait = 70;
+this.setState({ wm: w.i, wmTxt: this.WM[w.i][0].slice(0, 1) });
+} else {
+const nx = this.WM[w.i][0];
+w.n += 1;
+wait = 70;
+if (w.n >= nx.length) {
+w.ph = 'hold';
+wait = 1400;
+this.setState({ wmTxt: nx, wmHold: true });
+} else {
+this.setState({ wmTxt: nx.slice(0, w.n) });
+}
+}
+this._wmT = setTimeout(() => this.wmStep(), wait);
+}
+
+hitWall(e) {
+const t = e && e.target;
+const d = t && t.getAttribute ? t.getAttribute('data-m') : null;
+return d === null ? -1 : Number(d);
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+// The brand, in the place the site gives its blue. ac: the fill for marks. ae: the edge, where a fill needs one on the ground.
+// ai: the brand for text and thin lines, tuned per theme so it stays readable. ao: text on a fill.
+// Polyglot has two: lime marks what the system does (ac, ai), coral marks where a person decides (hu, hi).
+const K = {
+light: { ac: '#D2F25F', ae: '#0E1A14', ai: '#60770A', ao: '#0E1A14', hu: '#FF6B4A', hi: '#D72700' },
+dark: { ac: '#D2F25F', ae: '#D2F25F', ai: '#D2F25F', ao: '#0E1A14', hu: '#FF6B4A', hi: '#FF6B4A' }
+};
+const t = T[theme];
+const k = K[theme];
+const st = this.state;
+// The hero wall: one campaign, 32 versions. The script makes them; a person checks some.
+const ckN = Object.keys(st.ck).filter((k) => st.ck[k]).length;
+const cell = (i) => ({ i: String(i), cls: (st.ck[i] ? 'ck' : '') + (st.hot === i ? ' is-hot' : '') });
+const row1 = [];
+const row2 = [];
+for (let i = 0; i < 16; i++) {
+row1.push(cell(i));
+row2.push(cell(i + 16));
+}
+const hot = st.hot;
+let wallRead = ckN + ' checked by a person · click one to check it';
+if (hot >= 0) wallRead = 'Version ' + (hot < 9 ? '0' : '') + (hot + 1) + (st.ck[hot] ? ' · checked by a person' : ' · made by the scripts');
+// The machine
+const n = st.n;
+let hand = 0;
+let auto = 0;
+const rows = this.STEPS.map((s, i) => {
+const done = i < n;
+const human = done && i === 7;
+const isAuto = done && i !== 7;
+if (isAuto) auto += this.MK;
+else hand += this.MK;
+let cls = done ? (human ? 'is-human' : 'is-auto') : 'is-hand';
+if (!done && i === n) cls += ' is-next';
+if (done && i === n - 1 && !st.all) cls += ' is-new';
+return { i: String(i), no: (i < 9 ? '0' : '') + (i + 1), name: s[0], script: s[1], cls: cls, hand: !done, auto: isAuto, human: human };
+});
+const tabs = this.TOUR.map((name, i) => ({
+n: '0' + (i + 1),
+name: name,
+on: st.tour === i,
+cls: st.tour === i ? 'is-on' : '',
+pick: () => this.setState({ tour: i })
+}));
+const v = {
+theme: theme,
+t: t,
+k: k,
+wmId: this._uid + '-wm',
+row1: row1,
+row2: row2,
+wallRead: wallRead,
+wallColor: hot >= 0 ? (st.ck[hot] ? k.hi : k.ai) : t.muted,
+wallMove: (e) => {
+const i = this.hitWall(e);
+if (i !== this.state.hot) this.setState({ hot: i });
+},
+wallOut: () => {
+if (this.state.hot !== -1) this.setState({ hot: -1 });
+},
+wallClick: (e) => {
+const i = this.hitWall(e);
+if (i < 0) return;
+const ck = Object.assign({}, this.state.ck);
+ck[i] = !ck[i];
+this.setState({ ck: ck, hot: i });
+},
+rows: rows,
+hand: String(hand),
+script: String(auto),
+handNote: n === 10 ? 'All of them checks' : (n >= 8 ? 'Steps, 20 of them checks' : 'Steps'),
+handNoteCls: n >= 8 ? 'is-ck' : '',
+progress: n + ' of 10 scripts written',
+msg: n === 0 ? 'Each square is one step for one market, done by hand.' : this.STEPS[n - 1][2],
+allCls: st.all ? 'is-all' : '',
+writeLabel: 'Write script ' + (n + 1),
+notJoined: !st.joined,
+joined: st.joined,
+canWrite: n < 10,
+canJoin: n === 10,
+canReset: n > 0,
+write: () => this.setState({ n: Math.min(10, this.state.n + 1), all: false }),
+writeAll: () => this.setState({ n: 10, all: true }),
+join: () => this.setState({ joined: true }),
+reset: () => this.setState({ n: 0, all: false, joined: false }),
+tabs: tabs,
+tourMeta: 'Step ' + (st.tour + 1) + ' of 5',
+prevTour: () => this.setState({ tour: Math.max(0, this.state.tour - 1) }),
+nextTour: () => this.setState({ tour: Math.min(4, this.state.tour + 1) }),
+prevOff: st.tour === 0,
+nextOff: st.tour === 4,
+wm: { txt: st.wmTxt, code: this.WM[st.wm][1], lang: this.WM[st.wm][2], lc: this.WM[st.wm][3], blink: st.wmHold ? 'bl' : '' }
+};
+for (let i = 0; i < 5; i++) {
+v['t' + i] = st.tour === i;
+v['im' + i] = st.tour === i ? 'is-on' : '';
+v['ih' + i] = st.tour !== i;
+}
+return v;
+}
+}
+</script>
+</body>
+</html>

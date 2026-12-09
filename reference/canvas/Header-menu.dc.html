@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Header, phone menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+html,body{margin:0;background:#FFFFFF}.sc-placeholder{background:transparent!important;border-color:transparent!important}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #161616; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<dc-import name="Header" theme="light" current="work" start="menu" hint-size="390px,844px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

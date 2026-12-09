@@ -1,0 +1,38 @@
+{
+  "z": {
+    "base": {
+      "$type": "number",
+      "$value": 0
+    },
+    "raised": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "Something lifted within its own section: a dragged square."
+    },
+    "sticky": {
+      "$type": "number",
+      "$value": 10,
+      "$description": "The header."
+    },
+    "menu": {
+      "$type": "number",
+      "$value": 20,
+      "$description": "The phone menu, over the header."
+    },
+    "overlay": {
+      "$type": "number",
+      "$value": 30,
+      "$description": "The piece viewer."
+    },
+    "cursor": {
+      "$type": "number",
+      "$value": 40,
+      "$description": "The pen and its label, over everything they are drawn on."
+    },
+    "skip": {
+      "$type": "number",
+      "$value": 50,
+      "$description": "The skip link, over all of it."
+    }
+  }
+}

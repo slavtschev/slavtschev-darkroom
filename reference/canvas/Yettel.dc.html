@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yettel, case study, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+/* The case study sits on the site's own ground: --k-bg, --k-fg, --k-mu, --k-ln and --k-rs follow the theme. Its brand takes the one place the site gives its blue: --k-ac fills marks, --k-ae edges them, --k-ai is the brand for text and thin lines (tuned per theme so it stays readable), --k-ao is text on a fill. The work itself (ads, posters, drawings of real tools) keeps its own colours. */
+::selection{background:#B4FF00;color:#002340}
+.ye :focus-visible{outline:2px solid var(--k-ae);outline-offset:3px}
+@keyframes ye-wl{0%,50%,100%{opacity:.32}25%{opacity:1}}
+@keyframes ye-wo{0%,50%,100%{opacity:.32}25%{opacity:.73}}
+.ye-wl{animation:ye-wl 5.2s ease-in-out infinite}
+.ye-wo{animation:ye-wo 5.2s ease-in-out infinite}
+.ye-hl0 i,.ye-hl1 i,.ye-hl2 i,.ye-hl3 i,.ye-hl4 i,.ye-hl5 i,.ye-hl6 i,.ye-hl7 i,.ye-hl8 i{opacity:.12!important;animation:none!important}
+.ye-hl0 .ye-f0,.ye-hl1 .ye-f1,.ye-hl2 .ye-f2,.ye-hl3 .ye-f3,.ye-hl4 .ye-f4,.ye-hl5 .ye-f5,.ye-hl6 .ye-f6,.ye-hl7 .ye-f7,.ye-hl8 .ye-f8{opacity:1!important;background:var(--k-ai)!important}
+.ye-wall{cursor:crosshair}
+.ye-card{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .3s linear,filter .3s linear}
+.ye-card:active{cursor:grabbing}
+.ye-card img{pointer-events:none}
+@media (hover:hover){.ye-opt:hover,.ye-opt-sky:hover{color:var(--k-fg)}.ye-tile:hover:not([aria-pressed="true"]),.ye-fmt:hover:not([aria-pressed="true"]){border-color:var(--k-mu)!important}}
+@media (prefers-reduced-motion:reduce){.ye-wl,.ye-wo{animation:none}.ye-card{transition:none}}
+</style>
+</helmet>
+<div class="ye" style="--k-bg: {{t.bg}}; --k-fg: {{t.fg}}; --k-mu: {{t.muted}}; --k-ln: {{t.line}}; --k-rs: {{t.raised}}; --k-ac: {{k.ac}}; --k-ae: {{k.ae}}; --k-ai: {{k.ai}}; --k-ao: {{k.ao}}; --wc0: {{k.ac}}; --wc1: {{k.ac}}; --wc2: {{k.ac}}; --wc3: #C4DEEA; --wc4: {{k.w4}}; --wc5: #123A5C; --wc6: #2B5C86; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" deep="true" brand="yettel" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<dc-import name="CaseTop" theme="{{theme}}" which="yettel" hint-size="100%,320px"></dc-import>
+
+<section aria-labelledby="y-hero" style="padding: clamp(16px, 2.8vw, 40px) clamp(20px, 3.4vw, 48px) 0">
+<h2 data-rv="" id="y-hero" style="margin: 0; max-width: 12em; font-size: clamp(36px, 6.1vw, 88px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em">My school was a telecom.</h2>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I didn’t learn advertising and design at university. I learned them here, one asset at a time.</p>
+<figure data-rv="" style="margin: clamp(48px, 6.7vw, 96px) 0 0; display: flex; flex-direction: column; gap: 12px">
+<div aria-hidden="true" class="ye-wall {{wallCls}}" onPointerMove="{{wallMove}}" onPointerDown="{{wallMove}}" onPointerLeave="{{wallOut}}" style="box-sizing: border-box; aspect-ratio: {{wallRatio}}; display: grid; grid-template-rows: repeat(18, minmax(0, 1fr)); row-gap: 3px; overflow: hidden; touch-action: pan-y">
+<sc-for list="{{wall}}" as="r" hint-placeholder-count="18">
+<div style="display: flex; gap: 3px; min-height: 0; overflow: hidden">
+<sc-for list="{{r.tiles}}" as="k" hint-placeholder-count="22">
+<i class="{{k.cls}}" data-f="{{k.f}}" style="flex: none; display: block; height: 100%; aspect-ratio: {{k.ar}}; background: {{k.c}}; opacity: {{k.o}}; animation-delay: {{k.d}}"></i>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<figcaption style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 24px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)"><span style="color: {{wallReadColor}}; font-variant-numeric: tabular-nums">{{wallRead}}</span></figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="y-job" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="y-job" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">The job</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">6 years · 4 streams</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 18em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">Visuals, digital ads and a smoother design process.</p>
+<div data-rv="" style="padding-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px 24px">
+<p style="margin: 0; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Yettel is part of PPF Telecom Group: over 3 million customers and 200+ shops across the country, and a company set on adapting to the digital era. I joined in 2018 as an intern.</p>
+<p style="margin: 0; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Over six years I grew into a full-time graphic designer, focused on digital design. I was involved in many things, mostly producing visuals for different teams. Four kinds of work took most of my time. Pick one to see examples.</p>
+</div>
+<div data-rv="" role="group" aria-label="Streams of work" style="margin-top: 40px; display: grid; grid-template-columns: {{streamCols}}; gap: 8px">
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{s0.pick}}" aria-pressed="{{s0.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{s0.edge}}; background: {{s0.bg}}; color: {{s0.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{s0.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{s0.markEdge}}; background: {{s0.mark}}"></span>Meta · GDN</span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Everyday digital trading</span><span style="display: {{descShow}}; font-size: 16px; line-height: 1.4; color: {{s0.sub}}">Ads for devices from Apple, Samsung, Huawei and more, following the brand guidelines.</span></span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{s1.pick}}" aria-pressed="{{s1.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{s1.edge}}; background: {{s1.bg}}; color: {{s1.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{s1.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{s1.markEdge}}; background: {{s1.mark}}"></span>Meta · GDN · Dynamic remarketing · Rich media ads</span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Digital campaigns</span><span style="display: {{descShow}}; font-size: 16px; line-height: 1.4; color: {{s1.sub}}">Campaigns tied to a moment, a launch or an offer.</span></span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{s2.pick}}" aria-pressed="{{s2.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{s2.edge}}; background: {{s2.bg}}; color: {{s2.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{s2.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{s2.markEdge}}; background: {{s2.mark}}"></span>Meta · Google</span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Always-on</span><span style="display: {{descShow}}; font-size: 16px; line-height: 1.4; color: {{s2.sub}}">Campaigns that keep running, like Yettel TV.</span></span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{s3.pick}}" aria-pressed="{{s3.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{s3.edge}}; background: {{s3.bg}}; color: {{s3.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{s3.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{s3.markEdge}}; background: {{s3.mark}}"></span>Figma</span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Design production</span><span style="display: {{descShow}}; font-size: 16px; line-height: 1.4; color: {{s3.sub}}">Adapting the team’s design system and Figma workspaces to my needs.</span></span>
+</button>
+</div>
+<div data-rv="" id="{{deskId}}" style="position: relative; margin-top: 8px; height: {{deskH}}; overflow: hidden; background-color: var(--k-rs); background-image: radial-gradient(circle, color-mix(in srgb, var(--k-fg) 18%, transparent) 1px, transparent 1.5px); background-size: 24px 24px">
+<p style="position: absolute; left: 16px; top: 14px; right: 16px; z-index: 1; margin: 0; pointer-events: none; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">A few examples out of thousands · drag them around</p>
+<figure class="ye-card" data-card="0" onPointerDown="{{d0.down}}" style="position: absolute; margin: 0; left: {{d0.left}}; top: {{d0.top}}; width: clamp(99px, 17.9vw, 204px); transform: rotate({{d0.rot}}); z-index: {{d0.z}}; opacity: {{d0.op}}; filter: {{d0.filter}}"><img src="/_blob/1d0712b0bd6ca9cf48e3a8006e86a5a5" alt="iPhone 13 5G ad: Новата ти суперсила" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Facebook · 1200×1200</figcaption></figure>
+<figure class="ye-card" data-card="1" onPointerDown="{{d1.down}}" style="position: absolute; margin: 0; left: {{d1.left}}; top: {{d1.top}}; width: clamp(53px, 9.7vw, 110px); transform: rotate({{d1.rot}}); z-index: {{d1.z}}; opacity: {{d1.op}}; filter: {{d1.filter}}"><img src="/_blob/864a9dc5db32d13a69e251ba71035367" alt="Realme GT Neo 3 5G ad: -200 лв. отстъпка" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">GDN · 300×600</figcaption></figure>
+<figure class="ye-card" data-card="2" onPointerDown="{{d2.down}}" style="position: absolute; margin: 0; left: {{d2.left}}; top: {{d2.top}}; width: clamp(87px, 15.8vw, 180px); transform: rotate({{d2.rot}}); z-index: {{d2.z}}; opacity: {{d2.op}}; filter: {{d2.filter}}"><img src="/_blob/dab832fa8561e689ff06c36033d01621" alt="Realme GT Neo 3 5G Facebook post" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Facebook · 1200×1200</figcaption></figure>
+<figure class="ye-card" data-card="3" onPointerDown="{{d3.down}}" style="position: absolute; margin: 0; left: {{d3.left}}; top: {{d3.top}}; width: clamp(174px, 31.6vw, 360px); transform: rotate({{d3.rot}}); z-index: {{d3.z}}; opacity: {{d3.op}}; filter: {{d3.filter}}"><img src="/_blob/855557a46e75574efb9b5725bc339df9" alt="iPhone 13 5G leaderboard" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 728 / 90; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">GDN · 728×90</figcaption></figure>
+<figure class="ye-card" data-card="4" onPointerDown="{{d4.down}}" style="position: absolute; margin: 0; left: {{d4.left}}; top: {{d4.top}}; width: clamp(81px, 14.7vw, 168px); transform: rotate({{d4.rot}}); z-index: {{d4.z}}; opacity: {{d4.op}}; filter: {{d4.filter}}"><img src="/_blob/77a6f0ae856e38f2bf223c2688694e55" alt="iPhone 13 5G medium rectangle" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">GDN · 300×250</figcaption></figure>
+<figure class="ye-card" data-card="5" onPointerDown="{{d5.down}}" style="position: absolute; margin: 0; left: {{d5.left}}; top: {{d5.top}}; width: clamp(116px, 21.1vw, 240px); transform: rotate({{d5.rot}}); z-index: {{d5.z}}; opacity: {{d5.op}}; filter: {{d5.filter}}"><img src="/_blob/89b86dcc92e5cccecc5941364002f804" alt="Realme GT Neo 3 5G click-to-website ad" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 628; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Facebook · 1200×628</figcaption></figure>
+<figure class="ye-card" data-card="6" onPointerDown="{{d6.down}}" style="position: absolute; margin: 0; left: {{d6.left}}; top: {{d6.top}}; width: clamp(99px, 17.9vw, 204px); transform: rotate({{d6.rot}}); z-index: {{d6.z}}; opacity: {{d6.op}}; filter: {{d6.filter}}"><img src="/_blob/ead4fea4b45797e8cd1e2aa85094cebe" alt="Key visual: 31 дни Коледа в приложението Yettel" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Key visual</figcaption></figure>
+<figure class="ye-card" data-card="7" onPointerDown="{{d7.down}}" style="position: absolute; margin: 0; left: {{d7.left}}; top: {{d7.top}}; width: clamp(81px, 14.7vw, 168px); transform: rotate({{d7.rot}}); z-index: {{d7.z}}; opacity: {{d7.op}}; filter: {{d7.filter}}"><img src="/_blob/f95e892fdde1551cdb7a37abb9498a08" alt="Retargeting ad: Игра ли за изненади днес?" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Meta · retargeting</figcaption></figure>
+<figure class="ye-card" data-card="8" onPointerDown="{{d8.down}}" style="position: absolute; margin: 0; left: {{d8.left}}; top: {{d8.top}}; width: clamp(58px, 10.5vw, 120px); transform: rotate({{d8.rot}}); z-index: {{d8.z}}; opacity: {{d8.op}}; filter: {{d8.filter}}"><img src="/_blob/3c6e2d025d06c4caa2b4ab2ad525c983" alt="Awareness story ad for the advent calendar" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 566 / 1005; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Meta · story</figcaption></figure>
+<figure class="ye-card" data-card="9" onPointerDown="{{d9.down}}" style="position: absolute; margin: 0; left: {{d9.left}}; top: {{d9.top}}; width: clamp(57px, 10.3vw, 118px); transform: rotate({{d9.rot}}); z-index: {{d9.z}}; opacity: {{d9.op}}; filter: {{d9.filter}}"><img src="/_blob/e07a0da3482326a5120aa7cec18d9ce9" alt="Incentive screen: Игра ли 10 пъти?" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 600 / 1130; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Incentive</figcaption></figure>
+<figure class="ye-card" data-card="10" onPointerDown="{{d10.down}}" style="position: absolute; margin: 0; left: {{d10.left}}; top: {{d10.top}}; width: clamp(93px, 16.8vw, 192px); transform: rotate({{d10.rot}}); z-index: {{d10.z}}; opacity: {{d10.op}}; filter: {{d10.filter}}"><img src="/_blob/d8e2af7ffd2c5bb4b713cb85e21815d7" alt="Yettel TV ad: Един сезон от любимия сериал и си на морето" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Meta · use case</figcaption></figure>
+<figure class="ye-card" data-card="11" onPointerDown="{{d11.down}}" style="position: absolute; margin: 0; left: {{d11.left}}; top: {{d11.top}}; width: clamp(81px, 14.7vw, 168px); transform: rotate({{d11.rot}}); z-index: {{d11.z}}; opacity: {{d11.op}}; filter: {{d11.filter}}"><img src="/_blob/e1001180601a278ad3289b639fcf8d13" alt="Yettel TV ad: Ще гледаш ли мача?" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Meta · use case</figcaption></figure>
+<figure class="ye-card" data-card="12" onPointerDown="{{d12.down}}" style="position: absolute; margin: 0; left: {{d12.left}}; top: {{d12.top}}; width: clamp(58px, 10.5vw, 120px); transform: rotate({{d12.rot}}); z-index: {{d12.z}}; opacity: {{d12.op}}; filter: {{d12.filter}}"><img src="/_blob/249b18d538ef86276a959803291f4c05" alt="Yettel TV ad: Не търси филма, той те намери." draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 707 / 1256; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">YouTube · content</figcaption></figure>
+<figure class="ye-card" data-card="13" onPointerDown="{{d13.down}}" style="position: absolute; margin: 0; left: {{d13.left}}; top: {{d13.top}}; width: clamp(58px, 10.5vw, 120px); transform: rotate({{d13.rot}}); z-index: {{d13.z}}; opacity: {{d13.op}}; filter: {{d13.filter}}"><img src="/_blob/272011171745ef13610019eccd87b803" alt="Yettel TV ad: Телевизия за 1 лв./месец" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 720 / 1280; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">YouTube · price</figcaption></figure>
+<figure class="ye-card" data-card="14" onPointerDown="{{d14.down}}" style="position: absolute; margin: 0; left: {{d14.left}}; top: {{d14.top}}; width: clamp(145px, 26.3vw, 300px); transform: rotate({{d14.rot}}); z-index: {{d14.z}}; opacity: {{d14.op}}; filter: {{d14.filter}}"><img src="/_blob/ee712929714b7bbf5de57774fbcc10cf" alt="Yettel TV re-engagement ad: Видя ли?" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 970 / 250; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Re-engagement · 970×250</figcaption></figure>
+<figure class="ye-card" data-card="15" onPointerDown="{{d15.down}}" style="position: absolute; margin: 0; left: {{d15.left}}; top: {{d15.top}}; width: clamp(133px, 24.2vw, 276px); transform: rotate({{d15.rot}}); z-index: {{d15.z}}; opacity: {{d15.op}}; filter: {{d15.filter}}"><img src="/_blob/a390cf7f91329adc4d40120255f0cf44" alt="Figma: the Yettel design system" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1600 / 822; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Figma · design system</figcaption></figure>
+<figure class="ye-card" data-card="16" onPointerDown="{{d16.down}}" style="position: absolute; margin: 0; left: {{d16.left}}; top: {{d16.top}}; width: clamp(122px, 22.1vw, 252px); transform: rotate({{d16.rot}}); z-index: {{d16.z}}; opacity: {{d16.op}}; filter: {{d16.filter}}"><img src="/_blob/df885bafbc556d2fe11e1cc03eca9103" alt="Figma: Yettel Digital Design file" draggable="false" style="display: block; width: 100%; height: auto; aspect-ratio: 1600 / 822; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.32)"><figcaption style="display: {{capShow}}; margin-top: 8px; white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Figma · workflows</figcaption></figure>
+</div>
+</section>
+
+<section aria-labelledby="y-trade" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="y-trade" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Everyday digital trading</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu); text-align: right">Meta · Google Display Network</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 16em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">New phone. Same template. 9 formats.</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">My approach: adaptable templates that follow the brand guidelines and display ad best practices, so every campaign is easy to adapt.</p>
+<div data-rv="" style="margin-top: 40px; display: grid; grid-template-columns: {{stageCols}}; gap: 40px 24px; align-items: start">
+<div style="min-width: 0">
+<div id="{{stageId}}" style="position: relative; height: {{stageH}}; overflow: hidden; border: 1px solid var(--k-ln); background-color: var(--k-rs); background-image: radial-gradient(circle, color-mix(in srgb, var(--k-fg) 14%, transparent) 1px, transparent 1.5px); background-size: 22px 22px">
+<div style="position: absolute; left: 16px; right: 16px; top: 14px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<p style="margin: 0; min-width: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu); font-variant-numeric: tabular-nums">{{stage.meta}}</p>
+<sc-if value="{{stage.canPlay}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{stage.toggle}}" aria-label="{{stage.label}}" style="flex: none; min-height: 32px; padding: 0 12px; border: 1px solid var(--k-ln); background: var(--k-bg); color: var(--k-fg); display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 13px; line-height: 1; font-weight: 500; cursor: pointer">
+<sc-if value="{{stage.playing}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="currentColor"><rect x="5" y="4" width="5" height="16"></rect><rect x="14" y="4" width="5" height="16"></rect></svg></sc-if>
+<sc-if value="{{stage.paused}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M6 4l14 8-14 8z"></path></svg></sc-if>
+{{stage.text}}</button>
+</sc-if>
+</div>
+<div style="display: {{box.show}}; position: absolute; left: {{box.l}}; top: {{box.t}}; width: {{box.w}}; height: {{box.h}}; background: var(--k-ac); outline: 1px solid var(--k-ai); outline-offset: 4px; transition: {{box.tr}}">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden">
+<img src="/_blob/1d0712b0bd6ca9cf48e3a8006e86a5a5" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti0.o}}; transition: {{ti0.tr}}">
+<img src="/_blob/5c75c904a3636a1e9c7eefd7d7b0eddf" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti1.o}}; transition: {{ti1.tr}}">
+<img src="/_blob/2e540f77e47acd36de4a23b365f57a58" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti2.o}}; transition: {{ti2.tr}}">
+<img src="/_blob/c5573d6d43d5885efa9ae640e02981e4" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti3.o}}; transition: {{ti3.tr}}">
+<img src="/_blob/a84d7ee5df7e496cfeb74f92b183d438" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti4.o}}; transition: {{ti4.tr}}">
+<img src="/_blob/77a6f0ae856e38f2bf223c2688694e55" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti5.o}}; transition: {{ti5.tr}}">
+<img src="/_blob/fe17eff8639605463d1eb0f316e39f52" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti6.o}}; transition: {{ti6.tr}}">
+<img src="/_blob/f54b9b4bcd5046894320542a01ff5744" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti7.o}}; transition: {{ti7.tr}}">
+<img src="/_blob/855557a46e75574efb9b5725bc339df9" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{ti8.o}}; transition: {{ti8.tr}}">
+<img src="/_blob/dab832fa8561e689ff06c36033d01621" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr0.o}}; transition: {{tr0.tr}}">
+<img src="/_blob/89b86dcc92e5cccecc5941364002f804" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr1.o}}; transition: {{tr1.tr}}">
+<img src="/_blob/cace0cbf38727969bb37ee0f7f7f65df" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr2.o}}; transition: {{tr2.tr}}">
+<img src="/_blob/864a9dc5db32d13a69e251ba71035367" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr3.o}}; transition: {{tr3.tr}}">
+<img src="/_blob/4c05420bd6d491ffc275931461caa93a" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr4.o}}; transition: {{tr4.tr}}">
+<img src="/_blob/9dcb81b08480704007d7c89cc82b2b1f" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr5.o}}; transition: {{tr5.tr}}">
+<img src="/_blob/fdadf85b1e8b5a71f45292dd59009037" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr6.o}}; transition: {{tr6.tr}}">
+<img src="/_blob/75eb69adffa6e270916ebc1abe69df64" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr7.o}}; transition: {{tr7.tr}}">
+<img src="/_blob/2cfbc36b8933a6cfe86b1cc4ae2bf074" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{tr8.o}}; transition: {{tr8.tr}}">
+<span role="img" aria-label="{{stage.alt}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0"></span>
+</div>
+<span aria-hidden="true" style="position: absolute; left: -9px; top: -9px; width: 7px; height: 7px; border: 1px solid var(--k-ai); background: var(--k-rs)"></span>
+<span aria-hidden="true" style="position: absolute; right: -9px; top: -9px; width: 7px; height: 7px; border: 1px solid var(--k-ai); background: var(--k-rs)"></span>
+<span aria-hidden="true" style="position: absolute; left: -9px; bottom: -9px; width: 7px; height: 7px; border: 1px solid var(--k-ai); background: var(--k-rs)"></span>
+<span aria-hidden="true" style="position: absolute; right: -9px; bottom: -9px; width: 7px; height: 7px; border: 1px solid var(--k-ai); background: var(--k-rs)"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: calc(100% + 14px); text-align: center; font-size: 11px; line-height: 1; font-weight: 500; color: var(--k-ai); font-variant-numeric: tabular-nums">{{stage.w}}</span>
+<span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: calc(100% + 14px); display: flex; align-items: center; writing-mode: vertical-rl; font-size: 11px; line-height: 1; font-weight: 500; color: var(--k-ai); font-variant-numeric: tabular-nums">{{stage.h}}</span>
+</div>
+</div>
+<p style="margin: 16px 0 0; max-width: 44em; font-size: 14px; line-height: 1.45; color: var(--k-mu)">Two of the many campaigns, shown in full: iPhone 13 5G and Realme GT Neo 3 5G. What each size keeps is read from the final ads.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 32px; min-width: 0">
+<div>
+<p style="margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Phone</p>
+<div role="group" aria-label="Phone">
+<button type="button" class="ye-opt" onClick="{{ph0.pick}}" aria-pressed="{{ph0.on}}" style="display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; width: 100%; padding: 14px 0 16px; border: 0; border-bottom: 1px solid var(--k-ln); background: none; color: {{ph0.color}}; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{ph0.edge}}; background: {{ph0.fill}}"></span>
+<span style="font-size: clamp(22px, 2vw, 28px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">iPhone 13 5G</span>
+<span lang="bg" style="grid-column: 2; font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--k-mu)">60,99 лв./мес. · Тотал Макс 59,99</span>
+</button>
+<button type="button" class="ye-opt" onClick="{{ph1.pick}}" aria-pressed="{{ph1.on}}" style="display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; width: 100%; padding: 14px 0 16px; border: 0; border-bottom: 1px solid var(--k-ln); background: none; color: {{ph1.color}}; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{ph1.edge}}; background: {{ph1.fill}}"></span>
+<span style="font-size: clamp(22px, 2vw, 28px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">Realme GT Neo 3 5G</span>
+<span lang="bg" style="grid-column: 2; font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--k-mu)">-200 лв. отстъпка · Total Unlimited 59,99</span>
+</button>
+<div aria-hidden="true" style="display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; padding: 14px 0 16px; border-bottom: 1px dashed var(--k-ln); color: var(--k-mu)">
+<span style="box-sizing: border-box; width: 10px; height: 10px; border: 1px dashed var(--k-mu)"></span>
+<span style="font-size: clamp(22px, 2vw, 28px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">[Campaign 3]</span>
+<span style="grid-column: 2; font-size: 13px; line-height: 1.4; font-weight: 500">[Phone · offer]</span>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; padding: 14px 0 16px; border-bottom: 1px dashed var(--k-ln); color: var(--k-mu)">
+<span style="box-sizing: border-box; width: 10px; height: 10px; border: 1px dashed var(--k-mu)"></span>
+<span style="font-size: clamp(22px, 2vw, 28px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">[Campaign 4]</span>
+<span style="grid-column: 2; font-size: 13px; line-height: 1.4; font-weight: 500">[Phone · offer]</span>
+</div>
+</div>
+</div>
+<div>
+<p style="margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Format</p>
+<p style="margin: 12px 0 8px; font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--k-mu)">Facebook</p>
+<div role="group" aria-label="Facebook formats" style="display: grid; grid-template-columns: {{fmtCols}}; gap: 8px">
+<button type="button" class="ye-fmt" onClick="{{fm0.pick}}" aria-pressed="{{fm0.on}}" aria-label="Post, 1200 by 1200" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm0.edge}}; background: {{fm0.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 30px; background: {{fm0.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">1200×1200</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm1.pick}}" aria-pressed="{{fm1.on}}" aria-label="Click to website, 1200 by 628" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm1.edge}}; background: {{fm1.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 15.7px; background: {{fm1.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">1200×628</span></button>
+</div>
+<p style="margin: 16px 0 8px; font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--k-mu)">Google Display Network</p>
+<div role="group" aria-label="Google Display Network formats" style="display: grid; grid-template-columns: {{fmtCols}}; gap: 8px">
+<button type="button" class="ye-fmt" onClick="{{fm2.pick}}" aria-pressed="{{fm2.on}}" aria-label="Bumper, 640 by 360" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm2.edge}}; background: {{fm2.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 16.9px; background: {{fm2.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">640×360</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm3.pick}}" aria-pressed="{{fm3.on}}" aria-label="Half page, 300 by 600" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm3.edge}}; background: {{fm3.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 15px; height: 30px; background: {{fm3.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">300×600</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm4.pick}}" aria-pressed="{{fm4.on}}" aria-label="Wide skyscraper, 160 by 600" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm4.edge}}; background: {{fm4.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 8px; height: 30px; background: {{fm4.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">160×600</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm5.pick}}" aria-pressed="{{fm5.on}}" aria-label="Medium rectangle, 300 by 250" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm5.edge}}; background: {{fm5.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 25px; background: {{fm5.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">300×250</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm6.pick}}" aria-pressed="{{fm6.on}}" aria-label="Large mobile banner, 320 by 100" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm6.edge}}; background: {{fm6.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 9.4px; background: {{fm6.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">320×100</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm7.pick}}" aria-pressed="{{fm7.on}}" aria-label="Mobile leaderboard, 320 by 50" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm7.edge}}; background: {{fm7.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 4.7px; background: {{fm7.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">320×50</span></button>
+<button type="button" class="ye-fmt" onClick="{{fm8.pick}}" aria-pressed="{{fm8.on}}" aria-label="Leaderboard, 728 by 90" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 1px solid {{fm8.edge}}; background: {{fm8.bg}}; color: var(--k-fg); font-family: inherit; cursor: pointer"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 34px"><span style="display: block; width: 30px; height: 3.7px; background: {{fm8.glyph}}"></span></span><span style="font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums">728×90</span></button>
+</div>
+</div>
+<div>
+<p style="margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">What this size keeps</p>
+<ul style="margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp0.edge}}; color: {{kp0.color}}; text-decoration-line: {{kp0.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Headline<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp0.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp1.edge}}; color: {{kp1.color}}; text-decoration-line: {{kp1.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Product<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp1.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp2.edge}}; color: {{kp2.color}}; text-decoration-line: {{kp2.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Name<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp2.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp3.edge}}; color: {{kp3.color}}; text-decoration-line: {{kp3.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Price<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp3.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp4.edge}}; color: {{kp4.color}}; text-decoration-line: {{kp4.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Plan<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp4.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp5.edge}}; color: {{kp5.color}}; text-decoration-line: {{kp5.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Button<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp5.sr}}</span></li>
+<li style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid {{kp6.edge}}; color: {{kp6.color}}; text-decoration-line: {{kp6.deco}}; font-size: 13px; line-height: 1; font-weight: 500">Logo<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{kp6.sr}}</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="y-tv" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="y-tv" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Campaign · Yettel TV</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu); text-align: right">Meta · YouTube</span>
+</div>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 16em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">Launching TV in summer.</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">My team and I launched an always-on campaign at the least expected time of year. The approach: turn unexpected moments into the perfect TV rendezvous, across the whole customer journey.</p>
+<div data-rv="" role="group" aria-label="Creative types" style="margin-top: 40px; display: grid; grid-template-columns: {{tvTabCols}}; gap: 8px">
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{tv0.pick}}" aria-pressed="{{tv0.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{tv0.edge}}; background: {{tv0.bg}}; color: {{tv0.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{tv0.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{tv0.markEdge}}; background: {{tv0.mark}}"></span>{{tv0.top}}</span>
+<span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Use cases</span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{tv1.pick}}" aria-pressed="{{tv1.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{tv1.edge}}; background: {{tv1.bg}}; color: {{tv1.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{tv1.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{tv1.markEdge}}; background: {{tv1.mark}}"></span>{{tv1.top}}</span>
+<span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Price</span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{tv2.pick}}" aria-pressed="{{tv2.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{tv2.edge}}; background: {{tv2.bg}}; color: {{tv2.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{tv2.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{tv2.markEdge}}; background: {{tv2.mark}}"></span>{{tv2.top}}</span>
+<span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Content</span>
+</button>
+<button type="button" class="ye-opt-sky ye-tile" onClick="{{tv3.pick}}" aria-pressed="{{tv3.on}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 44px; padding: 16px; border: 1px solid {{tv3.edge}}; background: {{tv3.bg}}; color: {{tv3.fg}}; text-align: left; font-family: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{tv3.sub}}"><span aria-hidden="true" style="flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1px solid {{tv3.markEdge}}; background: {{tv3.mark}}"></span>{{tv3.top}}</span>
+<span style="font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Re-engagement</span>
+</button>
+</div>
+<p data-rv="" aria-live="polite" style="margin: 24px 0 0; max-width: 40em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">{{tvp.body}}</p>
+<div data-rv="" style="margin-top: 32px">
+<sc-if value="{{tvp.use}}" hint-placeholder-val="{{true}}">
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: {{tvGridCols}}; gap: 32px {{tvGridGap}}; align-items: start">
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/ae9bb727416460c3e607ca224d857af5" alt="Yettel TV ad: Когато навън е твърде горещо за игра" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Too hot to play</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">When it’s too hot outside to play.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/d2dc5e26a3f4bd2a54cfeecbba817087" alt="Yettel TV ad: Има неЛЕТНИ моменти, но има и какво да гледаш" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Un-summery</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">There are un-summery moments, but there’s also something to watch.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/d8e2af7ffd2c5bb4b713cb85e21815d7" alt="Yettel TV ad: Един сезон от любимия сериал и си на морето" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Seaside</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">One season of your favourite series and you’re at the seaside.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/85635cb7c1bbe3b7f0b7f0f6c8d05e60" alt="Yettel TV ad: Не помниш рецептите? Върни си шоуто" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Recipes</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">Can’t remember the recipes? Rewind the show.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/e1001180601a278ad3289b639fcf8d13" alt="Yettel TV ad: Ще гледаш ли мача?" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Match</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">Watching the match? You need your friends and Yettel TV.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/95dc4189e96629ad5776baf8d34860bf" alt="Yettel TV ad: Петък вечер от дивана. Може и да не е скучна." style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Friday night</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">Friday night on the couch. It might not be boring after all.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/22ee4822aa5fc939d5628180eff2b1b5" alt="Yettel TV ad: Имаш да наваксваш с предаванията?" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Catching up</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">Shows to catch up on? With Yettel TV you can go back up to a week.</span></span>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<img src="/_blob/9600a46bf1e6d84eaa7901e176f2e53c" alt="Yettel TV ad: Бъди в крак със случващото се, докато пътуваш" style="display: block; width: 100%; height: auto; background: var(--k-rs)">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Travelling</span><span style="font-size: 15px; line-height: 1.45; color: var(--k-mu)">Keep up with what’s happening while you travel.</span></span>
+</li>
+</ul>
+</sc-if>
+<sc-if value="{{tvp.price}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<img src="/_blob/e65d4c4cde304c0894a765dbdb9b3af4" alt="Yettel TV ad: Телевизия и интернет за 1 лв./месец за първите 6 месеца" style="display: block; width: min(240px, 44%); height: auto; aspect-ratio: 720 / 1280">
+<img src="/_blob/272011171745ef13610019eccd87b803" alt="Yettel TV ad: Телевизия за 1 лв./месец за първите 6 месеца" style="display: block; width: min(240px, 44%); height: auto; aspect-ratio: 720 / 1280">
+</div>
+<p style="margin: 16px 0 0; max-width: 44em; font-size: 14px; line-height: 1.45; color: var(--k-mu)">“TV and internet for 1 lev a month for the first 6 months.” · “TV for 1 lev a month for the first 6 months.”</p>
+</sc-if>
+<sc-if value="{{tvp.content}}" hint-placeholder-val="{{false}}">
+<div style="overflow-x: auto; padding-bottom: 8px">
+<div style="display: flex; gap: 16px; width: max-content">
+<img src="/_blob/6453ea5bc09906b14e68bc11585b4452" alt="Yettel TV ad: Не търси филма, той те намери. Гледай HBO Max с Yettel TV" style="display: block; flex: none; width: 180px; height: auto; aspect-ratio: 707 / 1256">
+<img src="/_blob/d33175be67e72645998a71e29dd4f84a" alt="Yettel TV ad: Не търси филма, той те намери. Гледай HBO Max с Yettel TV" style="display: block; flex: none; width: 180px; height: auto; aspect-ratio: 707 / 1256">
+<img src="/_blob/249b18d538ef86276a959803291f4c05" alt="Yettel TV ad: Не търси филма, той те намери. Гледай HBO Max с Yettel TV" style="display: block; flex: none; width: 180px; height: auto; aspect-ratio: 707 / 1256">
+<img src="/_blob/f9106b969055c2e4c1a1620373f52941" alt="Yettel TV ad: Не търси филма, той те намери. Гледай HBO Max с Yettel TV" style="display: block; flex: none; width: 180px; height: auto; aspect-ratio: 707 / 1256">
+<img src="/_blob/dc6ca9485b48b134d72ce8a82566ff21" alt="Yettel TV ad: Запази вторник вечер за „Шампионска лига“. Гледай с Yettel TV" style="display: block; flex: none; width: 180px; height: auto; aspect-ratio: 707 / 1256">
+</div>
+</div>
+<p style="margin: 16px 0 0; max-width: 44em; font-size: 14px; line-height: 1.45; color: var(--k-mu)">“Don’t look for the film, it found you. Watch HBO Max with Yettel TV.” · “Save Tuesday night for the Champions League. Watch with Yettel TV.”</p>
+</sc-if>
+<sc-if value="{{tvp.reengage}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<img src="/_blob/8e0a2da7092318f07cebfd139d694197" alt="Re-engagement ad, 1200×1200: Видя ли? Имаме телевизия." style="display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 1 / 1">
+<img src="/_blob/37b65ae7a62d5f5e4f6da11c13e90742" alt="Re-engagement ad, 300×600" style="display: block; width: 150px; max-width: 100%; height: auto; aspect-ratio: 1 / 2">
+<img src="/_blob/f796c43b9bc6f88ccc2dd4e94c901cb4" alt="Re-engagement ad, 300×250" style="display: block; width: 150px; max-width: 100%; height: auto; aspect-ratio: 6 / 5">
+<img src="/_blob/ee712929714b7bbf5de57774fbcc10cf" alt="Re-engagement ad, 970×250" style="display: block; width: 485px; max-width: 100%; height: auto; aspect-ratio: 970 / 250">
+<img src="/_blob/44b27ac77bd80e36ec153e1a65c061ec" alt="Re-engagement ad, 320×100" style="display: block; width: 160px; max-width: 100%; height: auto; aspect-ratio: 16 / 5">
+</div>
+<p style="margin: 16px 0 0; max-width: 44em; font-size: 14px; line-height: 1.45; color: var(--k-mu)">“Did you see? We have TV. In a package with internet. And without internet. For 1 lev a month for the first 6 months.”</p>
+</sc-if>
+</div>
+</section>
+
+<section aria-labelledby="y-prod" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="y-prod" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Design production</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-mu)">Figma</span>
+</div>
+<div style="margin-top: 24px; display: grid; grid-template-columns: {{closeCols}}; gap: 40px 48px; align-items: start">
+<div style="min-width: 0">
+<p data-rv="" style="margin: 0; max-width: 14em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">It’s not just about making content. It’s about how you make it.</p>
+<p data-rv="" style="margin: 0; padding-top: 24px; max-width: 32em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I learned design, digital marketing and advertising. I worked on many campaigns and with a creative agency, which gave me the perfect start in the field. But at some point the role stopped satisfying me. I was developing a passion for more technical, systematic work, and I needed bigger challenges and more variety.</p>
+<p data-rv="" style="margin: 0; padding-top: 16px; max-width: 32em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 500">That’s why Storytel was the next logical step. It’s also the next case study.</p>
+</div>
+<figure data-rv="" style="margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="aspect-ratio: 1600 / 822; background: var(--k-rs); overflow: hidden">
+<img src="/_blob/a390cf7f91329adc4d40120255f0cf44" alt="Figma: the Yettel design system, with colors, type and buttons" style="display: block; width: 100%; height: 100%; object-fit: cover">
+</div>
+<figcaption style="max-width: 36em; font-size: 14px; line-height: 1.45; color: var(--k-mu)">The Yettel design system in Figma, which I adapted to my needs.</figcaption>
+</figure>
+</div>
+</section>
+
+<dc-import name="CaseEnd" theme="{{theme}}" which="yettel" hint-size="100%,800px"></dc-import>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":6750}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'ye' + Math.random().toString(36).slice(2, 8);
+// Ad formats, in the order the stage plays them.
+this.F = [
+{ w: 1200, h: 1200, p: 'Facebook', name: 'Post' },
+{ w: 1200, h: 628, p: 'Facebook', name: 'Click to website' },
+{ w: 640, h: 360, p: 'Google Display Network', name: 'Bumper' },
+{ w: 300, h: 600, p: 'Google Display Network', name: 'Half page' },
+{ w: 160, h: 600, p: 'Google Display Network', name: 'Wide skyscraper' },
+{ w: 300, h: 250, p: 'Google Display Network', name: 'Medium rectangle' },
+{ w: 320, h: 100, p: 'Google Display Network', name: 'Large mobile banner' },
+{ w: 320, h: 50, p: 'Google Display Network', name: 'Mobile leaderboard' },
+{ w: 728, h: 90, p: 'Google Display Network', name: 'Leaderboard' }
+];
+this.PHONES = ['iPhone 13 5G', 'Realme GT Neo 3 5G'];
+const ALL = ['Headline', 'Product', 'Name', 'Price', 'Plan', 'Button', 'Logo'];
+this.SLOTS = ALL;
+// What each size keeps, read from the final ads. One list per phone, one entry per format.
+const H5 = ['Headline', 'Product', 'Name', 'Button', 'Logo'];
+this.KEEPS = [
+[['Headline', 'Product', 'Name', 'Price', 'Plan', 'Button'], ['Headline', 'Product', 'Name', 'Price', 'Plan'], ['Headline', 'Product', 'Name', 'Price', 'Plan'], ALL, ALL, ALL, ALL, H5, H5],
+[['Headline', 'Product', 'Name', 'Price', 'Plan'], ['Headline', 'Product', 'Name'], ['Headline', 'Product', 'Name'], ALL, ALL, ALL, ALL, H5, ALL]
+];
+this.STREAMS = ['trade', 'campaign', 'always', 'production'];
+// The desk, in markup order: the stream each example belongs to.
+this.DESK = ['trade', 'trade', 'trade', 'trade', 'trade', 'trade', 'campaign', 'campaign', 'campaign', 'campaign', 'always', 'always', 'always', 'always', 'always', 'production', 'production'];
+this.TV = [
+{ top: 'Meta · 8 creatives', body: 'Creatives showing the different ways people use the product.' },
+{ top: 'YouTube · 2 creatives', body: 'The promotional price: 1 лв. a month for the first 6 months.' },
+{ top: 'YouTube · 5 creatives', body: 'Spotlights for cinema fans and followers of the latest shows.' },
+{ top: 'YouTube · 5 sizes', body: 'Simple text creatives for people who explored the service but haven’t bought yet.' }
+];
+// The wall's formats, in the order buildWall picks from.
+this.WALLF = ['Post · 1200×1200', 'Click to website · 1200×628', 'Bumper · 640×360', 'Half page · 300×600', 'Wide skyscraper · 160×600', 'Medium rectangle · 300×250', 'Large mobile banner · 320×100', 'Mobile leaderboard · 320×50', 'Leaderboard · 728×90'];
+this.WALL = this.buildWall();
+this._pos = this.scatter();
+this._z = 100;
+this._zs = this.DESK.map((d, i) => 10 + i);
+this._timers = [];
+this._iv = 0;
+this.state = { stream: 'trade', phone: 0, format: 0, prev: 0, user: false, inView: false, sw: 0, sh: 0, ready: false, tv: 0, laid: 0, hl: -1 };
+}
+
+componentDidMount() {
+this._onResize = () => {
+this.clampAll();
+this.forceUpdate();
+};
+window.addEventListener('resize', this._onResize);
+this.watchStage(0);
+this.watchDesk(0);
+}
+
+componentDidUpdate() {
+this.syncPlay();
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+this._timers.forEach((t) => clearTimeout(t));
+if (this._iv) clearInterval(this._iv);
+if (this._ro) this._ro.disconnect();
+if (this._io) this._io.disconnect();
+}
+
+calm() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+later(fn, ms) {
+this._timers.push(setTimeout(fn, ms));
+}
+
+// Blocks in the proportions of the formats I produced. A wave of light runs across them.
+buildWall() {
+const R = [[1, 1], [1200, 628], [640, 360], [300, 600], [160, 600], [300, 250], [320, 100], [320, 50], [728, 90]];
+// Seven colours, three of them lime. A tile names its colour by number; the page sets the numbers per theme (--wc0 to --wc6).
+const C = 7;
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rows = [];
+this.WALLN = R.map(() => 0);
+for (let r = 0; r < 18; r++) {
+const tiles = [];
+let x = 0;
+while (x < 64) {
+const fi = Math.floor(rnd() * R.length);
+const f = R[fi];
+const ar = Math.min(f[0] / f[1], 8);
+const ci = Math.floor(rnd() * C);
+const p = rnd();
+const lime = ci < 3;
+const ph = ((x / 61) * 6 + p * 2) / (2 * Math.PI);
+const frac = ph - Math.floor(ph);
+const still = 0.32 + 0.68 * Math.max(0, Math.sin(2 * Math.PI * frac)) * (lime ? 1 : 0.6);
+tiles.push({
+ar: ar === 8 ? '8 / 1' : f[0] + ' / ' + f[1],
+c: 'var(--wc' + ci + ')',
+o: still.toFixed(2),
+f: String(fi),
+cls: (lime ? 'ye-wl' : 'ye-wo') + ' ye-f' + fi,
+d: '-' + ((1 - frac) * 5.2).toFixed(2) + 's'
+});
+if (x < 61) this.WALLN[fi] += 1;
+x += ar + 0.14;
+}
+rows.push({ tiles: tiles });
+}
+return rows;
+}
+
+// Seeded, loosely gridded scatter: the same desk on every visit, few full overlaps.
+scatter() {
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const width = typeof window === 'undefined' ? 1280 : window.innerWidth;
+const cols = width < 640 ? 3 : (width < 1024 ? 4 : 6);
+const n = this.DESK.length;
+const rows = Math.ceil(n / cols);
+const slots = this.DESK.map((d, i) => i);
+for (let i = slots.length - 1; i > 0; i--) {
+const j = Math.floor(rnd() * (i + 1));
+const tmp = slots[i];
+slots[i] = slots[j];
+slots[j] = tmp;
+}
+return this.DESK.map((d, i) => {
+const slot = slots[i];
+const col = slot % cols;
+const row = Math.floor(slot / cols);
+return {
+left: (col + 0.04 + rnd() * 0.3) * (100 / cols),
+top: 9 + (row + rnd() * 0.25) * (84 / rows),
+rot: (rnd() - 0.5) * 12
+};
+});
+}
+
+watchDesk(k) {
+const desk = document.getElementById(this._uid + '-desk');
+if (!desk || !desk.clientWidth) {
+if (k < 40) this.later(() => this.watchDesk(k + 1), 150);
+return;
+}
+this.later(() => {
+if (this.clampAll()) this.setState({ laid: this.state.laid + 1 });
+}, 200);
+}
+
+// Keep every card on the desk when it first lays out and when the window changes.
+clampAll() {
+const desk = document.getElementById(this._uid + '-desk');
+if (!desk) return false;
+const W = desk.clientWidth;
+const H = desk.clientHeight;
+if (!W || !H) return false;
+const cards = desk.querySelectorAll('[data-card]');
+for (let k = 0; k < cards.length; k++) {
+const card = cards[k];
+const i = Number(card.getAttribute('data-card'));
+const p = this._pos[i];
+if (!p) continue;
+const maxL = ((W - card.offsetWidth - 8) / W) * 100;
+const maxT = ((H - card.offsetHeight - 8) / H) * 100;
+p.left = Math.max(1, Math.min(maxL, p.left));
+p.top = Math.max(7, Math.min(maxT, p.top));
+}
+return true;
+}
+
+// Drag a card: it comes to the top and follows the pointer, half of it may leave the desk.
+dragStart(i, e) {
+const card = e && e.currentTarget;
+const desk = card && card.offsetParent;
+if (!card || !desk) return;
+if (typeof e.button === 'number' && e.button !== 0) return;
+e.preventDefault();
+try {
+card.setPointerCapture(e.pointerId);
+} catch (err) {
+// Older browsers drag without capture.
+}
+this._z += 1;
+this._zs[i] = this._z;
+card.style.zIndex = String(this._z);
+const box = desk.getBoundingClientRect();
+const offX = e.clientX - box.left - card.offsetLeft;
+const offY = e.clientY - box.top - card.offsetTop;
+const move = (ev) => {
+const b = desk.getBoundingClientRect();
+const x = ev.clientX - b.left - offX;
+const y = ev.clientY - b.top - offY;
+const p = this._pos[i];
+p.left = (Math.max(-card.offsetWidth * 0.4, Math.min(b.width - card.offsetWidth * 0.6, x)) / b.width) * 100;
+p.top = (Math.max(0, Math.min(b.height - card.offsetHeight * 0.5, y)) / b.height) * 100;
+card.style.left = p.left + '%';
+card.style.top = p.top + '%';
+};
+const end = () => {
+card.removeEventListener('pointermove', move);
+card.removeEventListener('pointerup', end);
+card.removeEventListener('pointercancel', end);
+};
+card.addEventListener('pointermove', move);
+card.addEventListener('pointerup', end);
+card.addEventListener('pointercancel', end);
+}
+
+pickStream(key) {
+if (this.state.stream === key) return;
+const on = key;
+if (on) {
+this.DESK.forEach((d, i) => {
+if (d === on) {
+this._z += 1;
+this._zs[i] = this._z;
+}
+});
+}
+this.setState({ stream: on });
+}
+
+// The stage: measured, so every format can be fitted to it; it plays while it is on screen.
+watchStage(k) {
+const el = document.getElementById(this._uid + '-stage');
+if (!el || !el.clientWidth) {
+if (k < 40) this.later(() => this.watchStage(k + 1), 150);
+return;
+}
+const read = () => {
+const w = el.clientWidth;
+const h = el.clientHeight;
+if (w !== this.state.sw || h !== this.state.sh) this.setState({ sw: w, sh: h });
+};
+read();
+if ('ResizeObserver' in window) {
+this._ro = new ResizeObserver(read);
+this._ro.observe(el);
+}
+this.later(() => this.setState({ ready: true }), 120);
+if ('IntersectionObserver' in window) {
+this._io = new IntersectionObserver((es) => {
+const on = es.some((x) => x.isIntersecting);
+if (on !== this.state.inView) this.setState({ inView: on });
+}, { threshold: 0.35 });
+this._io.observe(el);
+}
+}
+
+syncPlay() {
+const want = this.state.inView && !this.state.user && !this.calm();
+if (want && !this._iv) this._iv = setInterval(() => this.step(), 2200);
+if (!want && this._iv) {
+clearInterval(this._iv);
+this._iv = 0;
+}
+}
+
+step() {
+const s = this.state;
+if (s.format + 1 < this.F.length) this.setState({ format: s.format + 1, prev: s.format });
+else this.setState({ phone: (s.phone + 1) % 2, format: 0, prev: s.format });
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+// The brand, in the place the site gives its blue. ac: the fill for marks. ae: the edge, where a fill needs one on the ground.
+// ai: the brand for text and thin lines, tuned per theme so it stays readable. ao: text on a fill.
+// w4 is the wall's one neutral: navy on the light ground, near-white on the dark one.
+const K = {
+light: { ac: '#B4FF00', ae: '#002340', ai: '#002340', ao: '#002340', w4: '#002340' },
+dark: { ac: '#B4FF00', ae: '#B4FF00', ai: '#B4FF00', ao: '#002340', w4: '#F2F2F2' }
+};
+const t = T[theme];
+const k = K[theme];
+const st = this.state;
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+const calm = this.calm();
+const v = {
+theme: theme,
+t: t,
+k: k,
+wall: this.WALL,
+wallRatio: narrow ? '4 / 3' : '3 / 1',
+// Point at a block: every block of that format lights up, and the caption names it.
+wallCls: st.hl >= 0 ? 'ye-hl' + st.hl : '',
+wallRead: st.hl >= 0 ? this.WALLF[st.hl] + ' · ' + this.WALLN[st.hl] + ' blocks' : (narrow ? 'Tap a block' : 'Point at a block'),
+wallReadColor: st.hl >= 0 ? k.ai : t.muted,
+wallMove: (e) => {
+const el = e && e.target;
+const f = el && el.getAttribute ? el.getAttribute('data-f') : null;
+const n = f === null ? -1 : Number(f);
+if (n >= 0 && n !== this.state.hl) this.setState({ hl: n });
+},
+wallOut: (e) => {
+if (e && e.pointerType === 'touch') return;
+if (this.state.hl !== -1) this.setState({ hl: -1 });
+},
+deskId: this._uid + '-desk',
+stageId: this._uid + '-stage',
+deskH: narrow ? '720px' : 'clamp(500px, 42vw, 600px)',
+capShow: narrow ? 'none' : 'block',
+descShow: narrow ? 'none' : 'block',
+streamCols: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+stageCols: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 8fr) minmax(0, 4fr)',
+stageH: narrow ? '380px' : 'clamp(480px, 40vw, 600px)',
+fmtCols: narrow ? 'repeat(3, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))',
+tvGridCols: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fill, minmax(200px, 1fr))',
+tvGridGap: narrow ? '16px' : '24px',
+tvTabCols: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+closeCols: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 5fr) minmax(0, 7fr)'
+};
+// The job: four streams filter the desk.
+this.STREAMS.forEach((key, i) => {
+const on = st.stream === key;
+v['s' + i] = {
+on: on,
+bg: on ? k.ac : 'transparent',
+fg: on ? k.ao : t.fg,
+sub: on ? k.ao : t.muted,
+edge: on ? k.ac : t.line,
+mark: on ? k.ao : 'transparent',
+markEdge: on ? k.ao : t.muted,
+pick: () => this.pickStream(key)
+};
+});
+this.DESK.forEach((key, i) => {
+const p = this._pos[i];
+const dim = st.stream !== '' && key !== st.stream;
+v['d' + i] = {
+left: p.left.toFixed(2) + '%',
+top: p.top.toFixed(2) + '%',
+rot: p.rot.toFixed(1) + 'deg',
+z: String(this._zs[i]),
+op: dim ? '0.12' : '1',
+filter: dim ? 'grayscale(1)' : 'none',
+down: (e) => this.dragStart(i, e)
+};
+});
+// The template stage: the format is fitted to the stage, then the creative fades in.
+const f = this.F[st.format];
+const sideX = st.sw < 520 ? 28 : 56;
+const top = 56;
+const bottom = 44;
+const scale = st.sw ? Math.min((st.sw - sideX * 2) / f.w, (st.sh - top - bottom) / f.h) : 0;
+const bw = f.w * scale;
+const bh = f.h * scale;
+const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
+v.box = {
+show: scale > 0 ? 'block' : 'none',
+l: ((st.sw - bw) / 2).toFixed(1) + 'px',
+t: (top + (st.sh - top - bottom - bh) / 2).toFixed(1) + 'px',
+w: bw.toFixed(1) + 'px',
+h: bh.toFixed(1) + 'px',
+tr: st.ready && !calm ? ['left', 'top', 'width', 'height'].map((x) => x + ' 650ms ' + ease).join(', ') : 'none'
+};
+const changed = st.prev !== st.format;
+const playing = st.inView && !st.user && !calm;
+const plat = narrow && f.p === 'Google Display Network' ? 'GDN' : f.p;
+v.stage = {
+meta: plat + ' · ' + f.name + ' · ' + f.w + '×' + f.h + (scale ? ' · ' + Math.round(scale * 100) + '%' : ''),
+w: String(f.w),
+h: String(f.h),
+alt: this.PHONES[st.phone] + ' ad, ' + f.p + ' ' + f.name + ', ' + f.w + '×' + f.h,
+canPlay: !calm,
+playing: playing,
+paused: !playing,
+text: playing ? 'Pause' : 'Play',
+label: playing ? 'Pause the rotation' : 'Play the rotation',
+toggle: () => this.setState({ user: !this.state.user || !this.state.inView ? !this.state.user : true })
+};
+['ti', 'tr'].forEach((pre, pi) => {
+for (let k = 0; k < 9; k++) {
+const on = pi === st.phone && k === st.format;
+v[pre + k] = {
+o: on ? '1' : '0',
+tr: calm ? 'none' : (on ? 'opacity 300ms linear ' + (changed ? '500ms' : '50ms') : 'opacity 150ms linear 0ms')
+};
+}
+});
+this.PHONES.forEach((name, i) => {
+const on = i === st.phone;
+v['ph' + i] = {
+on: on,
+color: on ? t.fg : t.muted,
+edge: on ? k.ae : t.muted,
+fill: on ? k.ac : 'transparent',
+pick: () => this.setState({ user: true, phone: i, prev: this.state.format })
+};
+});
+this.F.forEach((x, i) => {
+const on = i === st.format;
+v['fm' + i] = {
+on: on,
+edge: on ? k.ai : t.line,
+bg: 'transparent',
+glyph: on ? k.ai : t.muted,
+pick: () => this.setState({ user: true, format: i, prev: this.state.format })
+};
+});
+const keeps = this.KEEPS[st.phone][st.format];
+this.SLOTS.forEach((slot, i) => {
+const kept = keeps.indexOf(slot) >= 0;
+v['kp' + i] = {
+edge: kept ? t.fg : t.line,
+color: kept ? t.fg : t.muted,
+deco: kept ? 'none' : 'line-through',
+sr: kept ? ', kept' : ', left out'
+};
+});
+// Yettel TV: four kinds of creative, as tabs. One is always selected.
+this.TV.forEach((x, i) => {
+const on = i === st.tv;
+v['tv' + i] = {
+on: on,
+top: x.top,
+bg: on ? k.ac : 'transparent',
+fg: on ? k.ao : t.fg,
+sub: on ? k.ao : t.muted,
+edge: on ? k.ac : t.line,
+mark: on ? k.ao : 'transparent',
+markEdge: on ? k.ao : t.muted,
+pick: () => this.setState({ tv: i })
+};
+});
+v.tvp = {
+body: this.TV[st.tv].body,
+use: st.tv === 0,
+price: st.tv === 1,
+content: st.tv === 2,
+reengage: st.tv === 3
+};
+return v;
+}
+}
+</script>
+</body>
+</html>

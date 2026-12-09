@@ -1,0 +1,56 @@
+{
+  "duration": {
+    "0": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "80": {
+      "$type": "duration",
+      "$value": "80ms"
+    },
+    "90": {
+      "$type": "duration",
+      "$value": "90ms"
+    },
+    "160": {
+      "$type": "duration",
+      "$value": "160ms"
+    },
+    "180": {
+      "$type": "duration",
+      "$value": "180ms"
+    },
+    "200": {
+      "$type": "duration",
+      "$value": "200ms"
+    },
+    "240": {
+      "$type": "duration",
+      "$value": "240ms"
+    },
+    "520": {
+      "$type": "duration",
+      "$value": "520ms"
+    },
+    "640": {
+      "$type": "duration",
+      "$value": "640ms"
+    }
+  },
+  "ease": {
+    "out-quint": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 1, 0.4, 1],
+      "$description": "Leaves fast, lands softly. Hover, settle, cursor label."
+    },
+    "out-page": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 0.61, 0.36, 1],
+      "$description": "Longer, calmer. Page fade and the rise-in."
+    },
+    "linear": {
+      "$type": "cubicBezier",
+      "$value": [0, 0, 1, 1]
+    }
+  }
+}

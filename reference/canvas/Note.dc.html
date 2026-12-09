@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vibe Flow, note, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+@keyframes dm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dm-in{animation:dm-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+@media (prefers-reduced-motion:reduce){.dm-in{animation:none!important}}
+.nt-toc .nt-sq{display:none;width:10px;height:10px;background:var(--nt-signal)}
+.nt-toc:hover .nt-sq,.nt-toc:focus-visible .nt-sq{display:block}
+.nt-toc:hover .nt-n,.nt-toc:focus-visible .nt-n{display:none}
+.nt-chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;box-sizing:border-box;border:1px solid var(--nt-line);font-size:15px;line-height:1;font-weight:500;white-space:nowrap}
+.nt-h:focus{outline:none}
+</style>
+</helmet>
+<div style="--nt-signal: {{t.signal}}; --nt-line: {{t.line}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" deep="true" hint-size="100%,72px"></dc-import>
+<main style="padding: 0 var(--dm-side, clamp(20px, 3.4vw, 48px))" class="dm-page">
+<article aria-labelledby="note-title">
+<header style="padding-top: clamp(64px, 6.7vw, 96px)">
+<div class="dm-in" style="--i: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Note · 01</span>
+<a href="{{home}}" onMouseEnter="{{backEnter}}" onMouseLeave="{{backLeave}}" onFocus="{{backEnter}}" onBlur="{{backLeave}}" style="display: inline-flex; align-items: center; gap: 6px; color: {{t.muted}}; text-decoration: none; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block; transform: {{backMove}}; transition: {{motion}}"><path d="M20 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>All notes</a>
+</div>
+<div class="dm-in" style="--i: 1; padding-top: 48px; max-width: 56rem; display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
+<p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">After Effects · Vibe coding · 2 min read</p>
+<h1 id="note-title" style="margin: 0; max-width: 14em; font-size: clamp(36px, 6.1vw, 88px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em">Vibe Flow: vibe coding in After Effects</h1>
+<p style="margin: 0; max-width: 24em; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.4; color: {{t.muted}}">How I built a localization extension for After Effects by prompting, one step at a time.</p>
+<p style="margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 17px; line-height: 1; font-weight: 500">Dimitar Slavchev</span><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Designer in Sofia</span></p>
+</div>
+</header>
+<figure class="dm-in" style="--i: 2; margin: clamp(56px, 6.7vw, 96px) 0 0">
+<span style="display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #161616"><img src="/_blob/1e4bf47f6616667656100250256bd813" alt="An illustration of the extension in After Effects, rendering a master into 24 language versions" style="display: block; width: 100%; height: 100%; object-fit: cover"></span>
+<figcaption style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Fig. 1</span><span style="font-size: 15px; line-height: 1.45; color: {{t.muted}}">The extension in After Effects: 1 master, 24 languages.</span></figcaption>
+</figure>
+<div style="padding-top: clamp(56px, 6.7vw, 96px); display: grid; grid-template-columns: {{bodyCols}}; gap: 48px; align-items: start">
+<nav aria-label="In this note" style="min-width: 0">
+<p style="margin: 0; padding-bottom: 16px; border-bottom: 1px solid {{t.fg}}; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">In this note</p>
+<ol style="margin: 0; padding: 0; list-style: none">
+<li style="border-bottom: 1px solid {{t.line}}"><a class="nt-toc" href="#{{s1}}" onClick="{{go1}}" style="display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 16px 0; color: inherit; text-decoration: none"><span style="display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><i class="nt-sq" aria-hidden="true"></i><span class="nt-n">01</span></span><span style="font-size: 16px; line-height: 1.35; font-weight: 500">The problem</span></a></li>
+<li style="border-bottom: 1px solid {{t.line}}"><a class="nt-toc" href="#{{s2}}" onClick="{{go2}}" style="display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 16px 0; color: inherit; text-decoration: none"><span style="display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><i class="nt-sq" aria-hidden="true"></i><span class="nt-n">02</span></span><span style="font-size: 16px; line-height: 1.35; font-weight: 500">Building it by prompting</span></a></li>
+<li style="border-bottom: 1px solid {{t.line}}"><a class="nt-toc" href="#{{s3}}" onClick="{{go3}}" style="display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 16px 0; color: inherit; text-decoration: none"><span style="display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><i class="nt-sq" aria-hidden="true"></i><span class="nt-n">03</span></span><span style="font-size: 16px; line-height: 1.35; font-weight: 500">What it did</span></a></li>
+<li style="border-bottom: 1px solid {{t.line}}"><a class="nt-toc" href="#{{s4}}" onClick="{{go4}}" style="display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 16px 0; color: inherit; text-decoration: none"><span style="display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: {{t.muted}}"><i class="nt-sq" aria-hidden="true"></i><span class="nt-n">04</span></span><span style="font-size: 16px; line-height: 1.35; font-weight: 500">What I’d do differently</span></a></li>
+</ol>
+</nav>
+<div style="min-width: 0; width: 100%; max-width: 720px; justify-self: center; display: flex; flex-direction: column; gap: 24px">
+<h2 id="{{s1}}" class="nt-h" style="margin: 0; scroll-margin-top: 96px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; color: {{t.fg}}">The problem</h2>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">Every campaign shipped in one market first, then had to be rebuilt by hand in up to 23 more. The deck, the comp and the copy were already final — what broke was the last mile: swapping text layers, re-timing captions that ran long in German or short in Thai, and re-rendering each version without anything drifting out of sync with the master.</p>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">That work was repetitive, easy to get wrong under deadline, and not where I wanted to spend my attention. It was also exactly the kind of problem a small, well-scoped script solves better than a person checking frames by eye.</p>
+<h2 id="{{s2}}" class="nt-h" style="margin: 0; scroll-margin-top: 96px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; color: {{t.fg}}; padding-top: 24px">Building it by prompting</h2>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">I don’t write ExtendScript day to day, so I described the extension the way I’d brief a developer: what a comp looks like before localization, what “done” looks like after, and the edge cases that actually happen — layers with no translation yet, text that overflows its box, captions that need to shift because a language runs longer.</p>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">The first pass from the model walked every text layer in a composition and swapped its source text for the matching string in a language table. That alone replaced the slowest part of the job.</p>
+<figure data-rv="" style="margin: 8px 0; background: {{code.bg}}; color: #EEEEEE; box-shadow: inset 0 0 0 1px {{code.edge}}">
+<figcaption style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding: 16px 24px; border-bottom: 1px solid rgba(238, 238, 238, 0.12)"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8F8F8F">ExtendScript</span><span style="font-size: 14px; line-height: 1.4; color: #8F8F8F">The core of the swap</span></figcaption>
+<pre style="margin: 0; padding: 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6"><code><span style="display: block; padding-left: 0; white-space: pre"><span style="color: #8F8F8F">// Swap every text layer in the comp to one language</span></span><span style="display: block; padding-left: 0; white-space: pre">for (var i = 1; i &lt;= comp.numLayers; i++) &#123;</span><span style="display: block; padding-left: 2ch; white-space: pre">var layer = comp.layer(i);</span><span style="display: block; padding-left: 2ch; white-space: pre">if (!(layer instanceof TextLayer)) continue;</span><span style="display: block; padding-left: 2ch; white-space: pre">var text = strings[lang][layer.name];</span><span style="display: block; padding-left: 2ch; white-space: pre">if (text) layer.property("Source Text").setValue(text);</span><span style="display: block; padding-left: 0; white-space: pre">&#125;</span></code></pre>
+</figure>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">What the model couldn’t do: judge whether a re-timed caption still matched the voice in the final mix, or whether a language’s line breaks looked intentional. That part stayed mine, every time.</p>
+<blockquote data-rv="" style="margin: 16px 0; padding: 4px 0 4px 24px; border-left: 2px solid {{t.fg}}; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; color: {{t.fg}}">I care about both the thing and the system behind the thing.</blockquote>
+<h2 id="{{s3}}" class="nt-h" style="margin: 0; scroll-margin-top: 96px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; color: {{t.fg}}; padding-top: 24px">What it did</h2>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">The extension took one finished comp and a spreadsheet of strings, and returned a render queue of every language version with text, timing and captions already reconciled. It made the job at least 100% faster.</p>
+<h2 id="{{s4}}" class="nt-h" style="margin: 0; scroll-margin-top: 96px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; color: {{t.fg}}; padding-top: 24px">What I’d do differently</h2>
+<p style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; color: {{t.muted}}">I’d give it a proper review step from the start instead of adding one after the first render went out with an untranslated layer still in English. Prompting gets you a working first version fast; it doesn’t replace checking the output against what “correct” actually means for the job.</p>
+<div style="margin-top: 16px; padding-top: 24px; border-top: 1px solid {{t.line}}; display: flex; flex-wrap: wrap; gap: 8px"><span class="nt-chip">After Effects</span><span class="nt-chip">Vibe coding</span><span class="nt-chip">Localization</span></div>
+</div>
+</div>
+</article>
+<section aria-labelledby="related-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="related-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Related</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">What it could become</span>
+</div>
+<div data-rv=""><dc-import name="Row" theme="{{theme}}" idx="03" title="Polyglot" line="My After Effects localization panel, imagined as a web platform." years="2026" href="{{polyglot}}" hint-size="100%,130px"></dc-import></div>
+</section>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":4300}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'nt' + Math.random().toString(36).slice(2, 8);
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+
+// The list of contents scrolls to its section and moves focus there.
+go(k, e, calm) {
+const el = document.getElementById(this._uid + '-s' + k);
+if (!el) return;
+if (e && e.preventDefault) e.preventDefault();
+try {
+el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+} catch (err) {
+el.scrollIntoView();
+}
+el.setAttribute('tabindex', '-1');
+try {
+el.focus({ preventScroll: true });
+} catch (err) {
+el.focus();
+}
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const s = this.state || {};
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+let reduce = false;
+try {
+reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+reduce = false;
+}
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const v = {
+theme,
+t: T[theme],
+home: link('Home'),
+polyglot: link('Polyglot'),
+bodyCols: narrow ? 'minmax(0, 1fr)' : '264px minmax(0, 1fr)',
+code: theme === 'dark' ? { bg: '#1F1F1F', edge: '#333333' } : { bg: '#161616', edge: '#161616' },
+backMove: s.back ? 'translateX(-4px)' : 'none',
+backEnter: () => this.setState({ back: true }),
+backLeave: () => this.setState({ back: false }),
+motion: reduce ? 'none' : 'transform 200ms cubic-bezier(0.2, 1, 0.4, 1)'
+};
+[1, 2, 3, 4].forEach((k) => {
+v['s' + k] = this._uid + '-s' + k;
+v['go' + k] = (e) => this.go(k, e, reduce);
+});
+return v;
+}
+}
+</script>
+</body>
+</html>

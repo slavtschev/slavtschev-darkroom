@@ -1,0 +1,118 @@
+---
+/**
+ * Every token, listed. Nothing is left out and nothing is typed in by hand.
+ *
+ * The sections above show what the tokens *do*; this is the audit. It is built
+ * from the same manifest the token build writes, so a token added to the JSON
+ * appears here on the next build and a token removed disappears. If something is
+ * missing from this table, it does not exist.
+ */
+import manifest from '~/lib/token-manifest.json';
+
+interface Props {
+  /** Limit to one tier, or leave out for all of them. */
+  tier?: 'primitive' | 'semantic' | 'component' | undefined;
+  /** Limit to one top-level group, e.g. 'color' or 'type'. */
+  group?: string | undefined;
+  caption: string;
+}
+
+const { tier, group, caption } = Astro.props;
+
+const rows = manifest.tokens.filter(
+  (token) => (tier ? token.tier === tier : true) && (group ? token.group === group : true),
+);
+---
+
+<div class="scroll">
+  <table class="table">
+    <caption class="caption">{`${caption} — ${rows.length} tokens`}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Custom property</th>
+        <th scope="col">Value</th>
+        <th scope="col">Dark</th>
+        <th scope="col">Tier</th>
+        <th scope="col">What it is for</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((token) => (
+        <tr>
+          <th scope="row">
+            <code>--{token.name}</code>
+          </th>
+          <td class="value">{token.value}</td>
+          <td class="value">{token.dark ?? '—'}</td>
+          <td class="tier">{token.tier}</td>
+          <td class="note">{token.description ?? '—'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* A table is the right element here, and a wide one needs somewhere to go. */
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    font-size: var(--type-size-chip);
+    text-align: start;
+  }
+
+  .caption {
+    padding-block-end: var(--space-head-gap);
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+    color: var(--color-muted);
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding-block: var(--space-inset);
+    padding-inline-end: var(--space-gutter);
+    font-weight: var(--type-weight-regular);
+    text-align: start;
+    vertical-align: baseline;
+    border-block-end: var(--rule-row);
+  }
+
+  thead th {
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+    color: var(--color-muted);
+    white-space: nowrap;
+    border-block-end: var(--border-strong);
+  }
+
+  tbody th code {
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .value {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tier {
+    color: var(--color-muted);
+  }
+
+  .note {
+    min-width: 20rem;
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+</style>

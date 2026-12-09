@@ -1,0 +1,63 @@
+{
+  "color": {
+    "grey": {
+      "0": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Paper."
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#F5F5F5",
+        "$description": "Light raised fill."
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#EEEEEE",
+        "$description": "Dark-mode text."
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#DADADA",
+        "$description": "Light-mode hairline."
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#8F8F8F",
+        "$description": "Dark-mode secondary text."
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#6B6B6B",
+        "$description": "Light-mode secondary text."
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#333333",
+        "$description": "Dark-mode hairline."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#1F1F1F",
+        "$description": "Dark-mode raised fill."
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#161616",
+        "$description": "Ink, and the dark page ground."
+      }
+    },
+    "blue": {
+      "400": {
+        "$type": "color",
+        "$value": "#727DFF",
+        "$description": "Signal on a dark ground."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#3B4BFF",
+        "$description": "Signal on a light ground."
+      }
+    }
+  }
+}

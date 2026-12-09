@@ -1,0 +1,81 @@
+---
+/**
+ * BaseLayout — the document itself: head, theme, skip link, and the one place
+ * the stylesheet enters the site.
+ *
+ * Chrome (Header, Menu, Footer, Lockup) arrives in phase 2 and goes in
+ * PageLayout and ArticleLayout, not here. This layout stays the shell.
+ */
+import '~/styles/index.css';
+import { themeScript } from '~/lib/theme';
+import { directionFor } from '~/lib/direction';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  /** Keeps a page out of search results and out of the sitemap. */
+  noindex?: boolean;
+  /** Set when the document itself should carry a different direction. */
+  direction?: string | undefined;
+}
+
+const { title, description, noindex = false, direction } = Astro.props;
+
+const resolvedDirection = direction ?? directionFor(Astro.url);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-direction={resolvedDirection}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/* Before first paint, so the page never flashes the wrong theme. */}
+    <script is:inline set:html={themeScript} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>
+
+<style>
+  /*
+   * The skip link: the first thing in the tab order, invisible until it has
+   * focus. It is in this layout rather than a component because it belongs to
+   * the document, not to a page.
+   */
+  .skip {
+    position: fixed;
+    z-index: var(--z-skip);
+    inset-block-start: var(--space-stack);
+    inset-inline-start: var(--space-stack);
+    padding-block: var(--space-stack-tight);
+    padding-inline: var(--space-inset);
+    font-family: var(--type-small-family);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-small-weight);
+    line-height: var(--type-small-line-height);
+    color: var(--color-on-signal);
+    background-color: var(--color-signal);
+    border-radius: var(--radius);
+    transform: translateY(-200%);
+    transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+  }
+
+  .skip:focus-visible {
+    outline-offset: var(--focus-offset);
+    transform: translateY(0);
+  }
+</style>

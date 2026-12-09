@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, the work, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+/* The case studies are one list on a 12-column grid. A card is stretched to its row, so the lead can take the height of the cards beside it. */
+.hm-li>.sc-host{height:100%}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<dc-import name="SnapPanes" theme="{{theme}}" hint-size="100%,828px"></dc-import>
+<div style="padding: 0 var(--dm-side, clamp(20px, 3.4vw, 48px))">
+<section id="work" aria-labelledby="cases-label" style="padding-top: clamp(96px, 11vw, 160px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="cases-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Case studies</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; text-align: right">How the work gets made</span>
+</div>
+<ol style="margin: 0; padding: 24px 0 0; list-style: none; display: grid; grid-template-columns: {{tileCols}}; gap: 56px 24px">
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="3">
+<li class="hm-li" data-rv="" style="min-width: 0; grid-column: {{c.col}}; grid-row: {{c.row}}"><dc-import name="Card" theme="{{theme}}" href="{{c.href}}" dot="{{c.dot}}" edge="{{c.edge}}" title="{{c.title}}" years="{{c.years}}" line="{{c.line}}" poster="{{c.poster}}" clip="{{c.clip}}" alt="{{c.alt}}" bg="{{c.bg}}" size="{{c.size}}" ratio="{{c.ratio}}" fill="{{c.fill}}" pos="{{c.pos}}" hint-size="100%,505px"></dc-import></li>
+</sc-for>
+</ol>
+</section>
+<section id="notes" aria-labelledby="notes-label" style="padding-top: clamp(64px, 6.7vw, 96px)">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="notes-label" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Notes</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Written as I go</span>
+</div>
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="2">
+<div data-rv=""><dc-import name="Row" theme="{{theme}}" idx="{{n.idx}}" title="{{n.title}}" line="{{n.line}}" years="{{n.years}}" href="{{n.href}}" hint-size="100%,130px"></dc-import></div>
+</sc-for>
+</section>
+</div>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2760}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
+const narrow = vw < 720;
+// wide: the lead and two supporting cases share the first block. mid: the lead is a full row, the rest two across. narrow: one column.
+const mode = vw >= 1200 ? 'wide' : narrow ? 'narrow' : 'mid';
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+// The homepage is two lists. Each entry is content; the page only decides order and layout.
+// A case study: its page, title, years, one line, a cover (poster image, loop clip, alt text, backdrop) and its brand square.
+// Leave page empty and the card is listed but not a link; leave poster empty and the card shows a slot for its cover.
+// The first case is the lead: it is set larger, beside the next two. A fourth or fifth case is one more line here; it joins the grid on its own, below.
+const CASES = [
+{ page: 'Storytel', brand: 'storytel', title: 'Storytel', years: '2024–now', line: 'Campaign videos for many markets, and the automation behind them.', poster: '/_blob/318780744bfd44e10061491be126dca0', clip: '/_blob/a16f501852603dad7efdbc867f2a036d', alt: 'Storytel placeholder: the word for story in 4 languages, each set to the same width', bg: '#FF5C28' },
+{ page: 'Polyglot', brand: 'polyglot', title: 'Polyglot', years: '2026', line: 'My After Effects localization panel, imagined as a web platform.', poster: '/_blob/78e87c09779d409b433c9efaf245e673', clip: '/_blob/c5ca24b61c0d1bc349b7fdd18d4bdcfa', alt: 'Polyglot: the caret wordmark over a row of market tags', bg: '#F3F2EC' },
+{ page: 'Yettel', brand: 'yettel', title: 'Yettel', years: '2018–2024', line: 'Ads and campaigns, and the design process behind them.', poster: '/_blob/72cb4dbad665e474d670e8a6c0df4d0c', clip: '/_blob/5a99a1ac3a7fa92aece7214cf462d1eb', alt: 'Yettel ads for phones from 7 brands, on Yettel lime', bg: '#B4FF00' }
+];
+// A note: its page, title, year and one line. The number is its place in the list.
+// Both notes open the note template until they are written.
+const NOTES = [
+{ page: 'Note', title: 'How I use AI and my philosophy', years: '[Year]', line: '[One line about the note.]' },
+{ page: 'Note', title: 'How I turned my workflow into a plugin and how this changed everything', years: '[Year]', line: '[One line about the note.]' }
+];
+// Each case study's own colours, for the square a card shows when it is pointed at: [fill, edge]. The same table is in the header and the case study top.
+const B = {
+yettel: { light: ['#B4FF00', '#002340'], dark: ['#B4FF00', '#B4FF00'] },
+storytel: { light: ['#FF5C28', '#FF5C28'], dark: ['#FF5C28', '#FF5C28'] },
+polyglot: { light: ['#D2F25F', '#0E1A14'], dark: ['#D2F25F', '#D2F25F'] }
+};
+// Each card: an image that turns into a short loop on hover, its name and years, one line. No numbers, no arrows.
+// The clips are temporary. A real preview replaces one by changing its clip file; the card stays as it is.
+return {
+theme,
+t: T[theme],
+tileCols: narrow ? 'minmax(0, 1fr)' : 'repeat(12, minmax(0, 1fr))',
+cases: CASES.map((c, i) => {
+const b = B[c.brand] ? B[c.brand][theme] : ['', ''];
+// Where each card sits. The lead is cut to 4:3 and anchored left, where the covers keep their content; the supporting cards keep 16:10.
+let col = '1 / -1';
+let row = 'auto';
+let size = '';
+let ratio = '16 / 10';
+let pos = '50% 50%';
+let fill = '';
+if (i === 0) {
+size = 'lead';
+ratio = mode === 'mid' ? '3 / 2' : '4 / 3';
+pos = '0% 50%';
+if (mode === 'wide' && CASES.length > 1) {
+col = '1 / span 8';
+row = '1 / span ' + Math.min(2, CASES.length - 1);
+fill = '1';
+}
+} else if (mode === 'wide') {
+if (i <= 2) {
+col = '9 / span 4';
+row = String(i);
+} else col = 'span 4';
+} else if (mode === 'mid') col = 'span 6';
+return { title: c.title, years: c.years, line: c.line, alt: c.alt, bg: c.bg, href: c.page ? link(c.page) : '', dot: b[0], edge: b[1], poster: c.poster, clip: c.clip, col, row, size, ratio, pos, fill };
+}),
+notes: NOTES.map((n, i) => ({ idx: String(i + 1).padStart(2, '0'), title: n.title, years: n.years, line: n.line, href: n.page ? link(n.page) : '' }))
+};
+}
+}
+</script>
+</body>
+</html>

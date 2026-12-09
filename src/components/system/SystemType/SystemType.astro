@@ -1,0 +1,236 @@
+---
+/**
+ * The type scale, each style set in itself.
+ *
+ * The specimen is the point: a number in a table says nothing about whether
+ * Statement at 40px still reads as a statement. The figures beside it are the
+ * token's own, so a change to tokens/semantic/type.json shows up here on the
+ * next build without anyone editing this file.
+ */
+import manifest from '~/lib/token-manifest.json';
+
+/** The named styles, in the order the type scale runs. */
+const ORDER = [
+  'display',
+  'title',
+  'statement',
+  'heading',
+  'lead',
+  'text',
+  'read',
+  'small',
+  'chip',
+  'label',
+] as const;
+
+const SPECIMEN: Record<(typeof ORDER)[number], string> = {
+  display: 'Hand and system',
+  title: 'A page title sits here',
+  statement: 'A statement carries one idea, and stops.',
+  heading: 'A heading inside a note',
+  lead: 'An opening paragraph, a little larger than the text that follows it.',
+  text: 'Everything that is read. Measured at thirty characters wide, or narrower.',
+  read: 'The same text at reading leading, for a note or a case-study body.',
+  small: 'Navigation, links, years',
+  chip: 'A tool name',
+  label: 'Section head',
+};
+
+/** Pull a style's own numbers out of the manifest. */
+function figures(style: string) {
+  const parts = manifest.tokens.filter(
+    (token) => token.path[0] === 'type' && token.path[1] === style && token.path.length === 3,
+  );
+  const of = (part: string) => parts.find((p) => p.path[2] === part)?.value ?? null;
+  return {
+    size: of('size'),
+    lineHeight: of('line-height'),
+    weight: of('weight'),
+    tracking: of('tracking'),
+    description:
+      manifest.tokens.find((t) => t.name === `type-${style}-size`)?.description ??
+      parts[0]?.description ??
+      null,
+  };
+}
+
+const styles = ORDER.map((name) => ({ name, ...figures(name), specimen: SPECIMEN[name] }));
+---
+
+<ul class="list" role="list">
+  {styles.map((style) => (
+    <li class="row">
+      <div class="meta">
+        <p class="name">{style.name}</p>
+        <dl class="figures">
+          {style.size && (
+            <div>
+              <dt>size</dt>
+              <dd>{style.size}</dd>
+            </div>
+          )}
+          {style.lineHeight && (
+            <div>
+              <dt>leading</dt>
+              <dd>{style.lineHeight}</dd>
+            </div>
+          )}
+          {style.weight && (
+            <div>
+              <dt>weight</dt>
+              <dd>{style.weight}</dd>
+            </div>
+          )}
+          {style.tracking && style.tracking !== '0' && (
+            <div>
+              <dt>tracking</dt>
+              <dd>{style.tracking}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+      <p class="specimen" data-style={style.name}>
+        {style.specimen}
+      </p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-stack);
+    padding-block: var(--space-row);
+    border-block-start: var(--rule-row);
+  }
+
+  .row:last-child {
+    border-block-end: var(--rule-row);
+  }
+
+  @container (width > 56rem) {
+    .row {
+      grid-template-columns: 14rem 1fr;
+      gap: var(--space-gutter);
+      align-items: baseline;
+    }
+  }
+
+  .name {
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+    color: var(--color-ink);
+  }
+
+  .figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-inline);
+    padding-block-start: var(--space-stack-tight);
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+  }
+
+  .figures div {
+    display: flex;
+    gap: var(--space-inline);
+  }
+
+  .figures dt::after {
+    content: ':';
+  }
+
+  .specimen {
+    min-width: 0;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .specimen[data-style='display'] {
+    font-family: var(--type-display-family);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: var(--type-display-line-height);
+    letter-spacing: var(--type-display-tracking);
+  }
+
+  .specimen[data-style='title'] {
+    font-family: var(--type-title-family);
+    font-size: var(--type-title-size);
+    font-weight: var(--type-title-weight);
+    line-height: var(--type-title-line-height);
+    letter-spacing: var(--type-title-tracking);
+  }
+
+  .specimen[data-style='statement'] {
+    font-family: var(--type-statement-family);
+    font-size: var(--type-statement-size);
+    font-weight: var(--type-statement-weight);
+    line-height: var(--type-statement-line-height);
+    letter-spacing: var(--type-statement-tracking);
+  }
+
+  .specimen[data-style='heading'] {
+    font-family: var(--type-heading-family);
+    font-size: var(--type-heading-size);
+    font-weight: var(--type-heading-weight);
+    line-height: var(--type-heading-line-height);
+    letter-spacing: var(--type-heading-tracking);
+  }
+
+  .specimen[data-style='lead'] {
+    max-width: var(--type-measure-text);
+    font-family: var(--type-lead-family);
+    font-size: var(--type-lead-size);
+    font-weight: var(--type-lead-weight);
+    line-height: var(--type-lead-line-height);
+    letter-spacing: var(--type-lead-tracking);
+  }
+
+  .specimen[data-style='text'] {
+    max-width: var(--type-measure-text);
+    font-family: var(--type-text-family);
+    font-size: var(--type-text-size);
+    font-weight: var(--type-text-weight);
+    line-height: var(--type-text-line-height);
+  }
+
+  .specimen[data-style='read'] {
+    max-width: var(--type-measure-text);
+    font-family: var(--type-read-family);
+    font-size: var(--type-read-size);
+    font-weight: var(--type-read-weight);
+    line-height: var(--type-read-line-height);
+  }
+
+  .specimen[data-style='small'] {
+    font-family: var(--type-small-family);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-small-weight);
+    line-height: var(--type-small-line-height);
+  }
+
+  .specimen[data-style='chip'] {
+    font-family: var(--type-chip-family);
+    font-size: var(--type-chip-size);
+    font-weight: var(--type-chip-weight);
+    line-height: var(--type-chip-line-height);
+  }
+
+  .specimen[data-style='label'] {
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line-height);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+  }
+</style>

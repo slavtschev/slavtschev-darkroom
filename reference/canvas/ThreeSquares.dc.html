@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three squares, drag them</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* Three squares on a stage. Where two overlap the ground is raised; where all three overlap it is Signal. */
+.ts-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ts-sq{position:absolute;box-sizing:border-box;border:1px solid var(--ts-fg);touch-action:none;cursor:grab;transition:border-color 160ms cubic-bezier(0.2,1,0.4,1)}
+.ts-sq:focus{outline:none}
+.ts-sq:focus-visible{border-color:var(--ts-signal);outline:1px solid var(--ts-signal);outline-offset:-2px}
+@media (hover:hover){.ts-stage:not([data-drag="1"]) .ts-sq:hover{border-color:var(--ts-signal)}}
+.ts-sq[data-on="1"]{border-color:var(--ts-signal)}
+.ts-stage[data-drag="1"],.ts-stage[data-drag="1"] .ts-sq{cursor:grabbing}
+.ts-lab{position:absolute;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.ts-fill{position:absolute;pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1)}
+.ts-ph{position:absolute;margin:0;line-height:1.3;pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1)}
+.ts-st{transition:color 200ms cubic-bezier(0.2,1,0.4,1)}
+@keyframes ts-a{from{opacity:0}to{opacity:1}}
+@keyframes ts-b{from{opacity:0}to{opacity:1}}
+.ts-ln[data-k="a"]{animation:ts-a 240ms cubic-bezier(0.2,1,0.4,1)}
+.ts-ln[data-k="b"]{animation:ts-b 240ms cubic-bezier(0.2,1,0.4,1)}
+/* With a mouse, the pen is the cursor over a square, labelled as on the Work hero. Pressing hides the words. */
+.ts-stage[data-cur="1"] .ts-sq{cursor:none}
+.ts-cur{position:absolute;left:0;top:0;width:0;height:0;z-index:20;pointer-events:none;opacity:0;transition:opacity 160ms cubic-bezier(0.2,1,0.4,1)}
+.ts-cur[data-on="1"]{opacity:1}
+.ts-cur-pen{position:absolute;left:-4px;top:-4px;width:8px;height:8px}
+.ts-cur-tag{position:absolute;left:14px;top:-13px;display:block;padding:5px 7px 5px 8px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;transition:opacity 160ms cubic-bezier(0.2,1,0.4,1)}
+.ts-cur[data-side="l"] .ts-cur-tag{left:auto;right:14px}
+.ts-cur[data-press="1"] .ts-cur-tag{opacity:0}
+@media (prefers-reduced-motion:reduce){.ts-sq,.ts-fill,.ts-ph,.ts-st,.ts-cur,.ts-cur-tag{transition:none}.ts-ln[data-k]{animation:none}}
+</style>
+</helmet>
+<section id="{{secId}}" aria-labelledby="{{labelId}}" style="position: relative; --ts-fg: {{t.fg}}; --ts-signal: {{t.signal}}; padding-top: clamp(64px, 6.7vw, 96px); color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<div data-rv="" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 id="{{labelId}}" style="margin: 0; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Design, systems, technology</h2>
+<span style="white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Drag the squares</span>
+</div>
+<p id="{{aboutId}}" style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{about}}</p>
+<div data-rv="" style="display: grid; grid-template-columns: {{L.cols}}; column-gap: 24px; row-gap: {{L.rowGap}}px; align-items: center; padding-top: {{L.top}}px">
+<div style="grid-column: {{L.textCol}}; grid-row: {{L.textRow}}; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<p class="ts-st" style="margin: 0; max-width: 20em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; color: {{stColor}}">Where all three overlap is where I work.</p>
+<p class="ts-ln" aria-live="polite" data-k="{{lineK}}" style="margin: 0; max-width: 30em; min-height: 2.9em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: {{t.muted}}; text-wrap: pretty">{{line}}</p>
+</div>
+<div id="{{stageId}}" class="ts-stage" role="group" aria-label="Design, systems and technology" aria-describedby="{{aboutId}}" data-drag="{{dragOn}}" data-cur="{{cur.on}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onPointerLeave="{{leave}}" onKeyDown="{{key}}" style="grid-column: {{L.stageCol}}; grid-row: {{L.stageRow}}; width: {{L.SW}}px; height: {{L.H}}px">
+<sc-for list="{{fills}}" as="f" hint-placeholder-count="3"><span class="ts-fill" style="left: {{f.x}}px; top: {{f.y}}px; width: {{f.w}}px; height: {{f.h}}px; opacity: {{f.op}}; background: {{t.raised}}; z-index: 1"></span></sc-for>
+<sc-for list="{{squares}}" as="q" hint-placeholder-count="3"><div class="ts-sq" data-i="{{q.i}}" data-on="{{q.on}}" tabindex="0" role="button" aria-label="{{q.aria}}" style="left: {{q.x}}px; top: {{q.y}}px; width: {{L.s}}px; height: {{L.s}}px; z-index: {{q.z}}"><span class="ts-lab" style="left: {{q.lx}}; right: {{q.rx}}; top: {{q.ty}}; bottom: {{q.by}}">{{q.name}}</span></div></sc-for>
+<span class="ts-fill" style="left: {{tri.x}}px; top: {{tri.y}}px; width: {{tri.w}}px; height: {{tri.h}}px; opacity: {{tri.op}}; background: {{t.signal}}; z-index: 6"></span>
+<div class="ts-fill" aria-hidden="true" style="left: 0; top: 0; right: 0; bottom: 0; clip-path: inset({{tri.clip}}); opacity: {{tri.op}}; z-index: 7"><sc-for list="{{labs}}" as="l" hint-placeholder-count="3"><span class="ts-lab" style="left: {{l.lx}}; right: {{l.rx}}; top: {{l.ty}}; bottom: {{l.by}}; color: {{t.bg}}">{{l.name}}</span></sc-for></div>
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="4"><p class="ts-ph" aria-hidden="true" style="left: {{p.x}}px; top: {{p.y}}px; width: {{p.w}}px; font-size: {{p.f}}px; font-weight: {{p.wt}}; color: {{p.color}}; opacity: {{p.op}}; z-index: 8"><span style="display: block">{{p.a}}</span><span style="display: block">{{p.b}}</span></p></sc-for>
+</div>
+</div>
+<div id="{{curId}}" class="ts-cur" aria-hidden="true" data-on="{{cur.on}}" data-press="{{cur.press}}"><span class="ts-cur-pen" style="background: {{t.signal}}"></span><span class="ts-cur-tag" style="background: {{t.fg}}; color: {{t.bg}}">Click and drag</span></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1344,"height":610}}'>
+// Design, systems and technology as three squares you can move. Where two overlap the ground is raised and says
+// what those two make without the third; where all three overlap it turns Signal and says what all three make.
+// The statement beside them is lit only while all three overlap; the line under it reads the arrangement.
+// Drag a square (or focus it and use the arrow keys). On release it settles on a grid of a thirtieth of its side.
+// Wide: the stage takes columns 1 to 8 and the words sit in 9 to 12. Narrower: the words come first, then the stage.
+// On a phone the stage is twice as tall as a square, so a square can be pulled down and away from the other two,
+// and Technology's width is cut into three equal columns, so the words beside the middle still fit.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'ts' + Math.random().toString(36).slice(2, 8);
+let reduce = false;
+try {
+reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {}
+this._reduce = reduce;
+this.state = { pos: null, mode: null, order: [0, 1, 2], drag: -1, cur: false, press: false, CW: 0 };
+this.N = ['Design', 'Systems', 'Technology'];
+// Each pair, and what it makes without the third.
+this.PAIRS = [
+{ a: 0, b: 1, text: 'Good work, done by hand.' },
+{ a: 0, b: 2, text: 'Good ideas, made once.' },
+{ a: 1, b: 2, text: 'Fast, but without direction.' }
+];
+this.ALL = 'Good work, made repeatable.';
+// Word widths in Satoshi, in em, measured, so the part knows whether a phrase fits before it shows it.
+this.EM = {
+400: { Good: 2.47, 'work,': 2.38, done: 2.24, by: 1.04, 'hand.': 2.49, 'ideas,': 2.53, made: 2.48, 'once.': 2.41, 'Fast,': 1.99, but: 1.42, without: 3.22, 'direction.': 4.07, ' ': 0.28 },
+500: { Good: 2.53, 'work,': 2.48, made: 2.54, 'repeatable.': 5.02, ' ': 0.27 }
+};
+// The names in Label style (12 px, +0.08 em), for keeping phrases clear of them.
+this.LW = [48.4, 56.8, 88.3];
+this._lastF = [];
+this._lastP = [];
+this._side = [];
+this._lastQ = null;
+this._line = '';
+this._k = '';
+}
+
+componentDidMount() {
+this._onResize = () => this.measure();
+window.addEventListener('resize', this._onResize);
+// The page can scroll under a still pointer: keep the cursor where the pointer is.
+this._onScroll = () => {
+if ((this.state || {}).cur) this.placeCursor();
+};
+window.addEventListener('scroll', this._onScroll, { passive: true });
+// A container can change width without the window doing so (a scrollbar, a canvas frame).
+const sec = document.getElementById(this._uid + '-s');
+if (sec && typeof ResizeObserver !== 'undefined') {
+this._ro = new ResizeObserver(() => this.measure());
+this._ro.observe(sec);
+}
+this.measure();
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+window.removeEventListener('scroll', this._onScroll);
+if (this._ro) this._ro.disconnect();
+cancelAnimationFrame(this._raf);
+}
+
+// The section is measured where it sits, so the stage and the words agree in any container.
+measure() {
+const el = document.getElementById(this._uid + '-s');
+const w = el ? Math.round(el.getBoundingClientRect().width) : 0;
+if (w && w !== this.state.CW) this.setState({ CW: w });
+}
+
+env() {
+const live = typeof window !== 'undefined';
+const iw = live ? window.innerWidth : 1440;
+const vw = live ? ((document.documentElement && document.documentElement.clientWidth) || iw) : 1440;
+let frame = NaN;
+try {
+frame = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dm-frame'));
+} catch (e) {}
+const pad0 = Math.min(48, Math.max(20, iw * 0.034));
+const pad = frame > 0 && vw > frame ? Math.max(pad0, (vw - frame) / 2 + 48) : pad0;
+return Math.max(240, vw - 2 * pad);
+}
+
+// Wide: the stage is columns 1 to 8, three squares across. Middle widths: the stage is the full row.
+// Phone: the squares are as large as the row allows and the stage is twice as tall as a square.
+layout(CW) {
+const g = 24;
+if (CW >= 1056) {
+const c = (CW - 11 * g) / 12;
+const SW = Math.round(8 * c + 7 * g);
+const s = Math.round(SW / 3);
+return { mode: 'wide', SW, s, H: Math.round(s * 1.55), y0: 3 / 30, cols: SW + 'px minmax(0, 1fr)', textCol: '2', textRow: '1', stageCol: '1', stageRow: '1', top: 24, rowGap: 0 };
+}
+const SW = Math.round(CW);
+if (CW >= 700) {
+const s = Math.min(300, Math.floor(SW / 3));
+return { mode: 'mid', SW, s, H: Math.round(s * 1.55), y0: 3 / 30, cols: 'minmax(0, 1fr)', textCol: '1', textRow: '1', stageCol: '1', stageRow: '2', top: 32, rowGap: 24 };
+}
+const s = Math.min(260, Math.floor((SW * 3) / 5));
+return { mode: 'phone', SW, s, H: Math.round(s * 2.1), y0: 1 / 30, cols: 'minmax(0, 1fr)', textCol: '1', textRow: '1', stageCol: '1', stageRow: '2', top: 24, rowGap: 24 };
+}
+
+// Where the squares start, in thirtieths of a square's side: all three overlapping, centred on the stage.
+// Technology's width is cut into the overlap with Design, the middle, and the overlap with Systems:
+// 9, 12 and 9 thirtieths when there is room, so the middle holds its words in two lines; 10, 10 and 10 on a phone.
+initial(L) {
+const U = L.SW / L.s;
+const side = L.mode === 'phone' ? 10 : 9;
+const a = Math.max(0, Math.round(((U - 1 - (2 * side) / 30) / 2) * 30) / 30);
+const y = L.y0;
+return [{ x: a, y }, { x: a + (2 * side) / 30, y }, { x: a + side / 30, y: y + 10 / 30 }];
+}
+
+// A phrase breaks after its comma: what it is, then how. Each part wraps on its own.
+parts(text) {
+const k = text.indexOf(', ');
+return k < 0 ? [text, ''] : [text.slice(0, k + 1), text.slice(k + 2)];
+}
+
+// How many lines a phrase takes at width w, or Infinity when a word does not fit.
+lines(text, wt, f, w) {
+const [a, b] = this.parts(text);
+return this.wrap(a, wt, f, w) + (b ? this.wrap(b, wt, f, w) : 0);
+}
+
+wrap(text, wt, f, w) {
+const E = this.EM[wt];
+const sp = E[' '] * f;
+let n = 1, cur = 0;
+for (const word of text.split(' ')) {
+const ww = (E[word] || word.length * 0.6) * f;
+if (ww > w) return Infinity;
+if (!cur) cur = ww;
+else if (cur + sp + ww <= w) cur += sp + ww;
+else {
+n++;
+cur = ww;
+}
+}
+return n;
+}
+
+// A phrase sits at the top left of its box, below any square's name in the way, or not at all.
+placePhrase(b, text, wt, f, ins, labs) {
+const w = b.x1 - b.x0 - 2 * ins;
+const n = this.lines(text, wt, f, w - 1);
+if (n > 4) return null;
+const th = n * f * 1.3;
+const x = b.x0 + ins;
+let y = b.y0 + ins;
+for (let k = 0; k < 3; k++) {
+let moved = false;
+for (const l of labs) {
+if (l.x < x + w && l.x + l.w > x && l.y < y + th && l.y + l.h > y) {
+y = l.y + l.h + 6;
+moved = true;
+}
+}
+if (!moved) break;
+}
+if (y + th > b.y1 - ins + 1) return null;
+return { x, y, w };
+}
+
+// What is left of a pair once the middle is taken out: up to four bands around it.
+bands(P, Q) {
+const out = [];
+if (Q.y0 - P.y0 > 1) out.push({ side: 'top', x0: P.x0, y0: P.y0, x1: P.x1, y1: Q.y0 });
+if (P.y1 - Q.y1 > 1) out.push({ side: 'bottom', x0: P.x0, y0: Q.y1, x1: P.x1, y1: P.y1 });
+if (Q.x0 - P.x0 > 1) out.push({ side: 'left', x0: P.x0, y0: P.y0, x1: Q.x0, y1: P.y1 });
+if (P.x1 - Q.x1 > 1) out.push({ side: 'right', x0: Q.x1, y0: P.y0, x1: P.x1, y1: P.y1 });
+return out;
+}
+
+// The largest band that fits the phrase; the one it used last, while that still fits well, so it does not jump.
+choose(k, cands, text, f, ins, labs) {
+const area = (b) => (b.x1 - b.x0) * (b.y1 - b.y0);
+const fits = [];
+for (const b of cands) {
+const p = this.placePhrase(b, text, 400, f, ins, labs);
+if (p) fits.push({ b, p });
+}
+if (!fits.length) {
+this._side[k] = null;
+return null;
+}
+let best = fits[0];
+for (const c of fits) if (area(c.b) > area(best.b)) best = c;
+const prev = fits.find((c) => c.b.side === this._side[k]);
+const pick = prev && area(prev.b) >= 0.6 * area(best.b) ? prev : best;
+this._side[k] = pick.b.side;
+return pick.p;
+}
+
+// Pointer and keys. Positions are kept in units of a square's side, so they survive a resize.
+place(i, x, y) {
+const L = this._L;
+const U = L.SW / L.s, V = L.H / L.s;
+const pos = this._pos.map((p) => ({ x: p.x, y: p.y }));
+pos[i] = { x: Math.max(0, Math.min(U - 1, x)), y: Math.max(0, Math.min(V - 1, y)) };
+this._pos = pos;
+this.setState({ pos, mode: L.mode });
+}
+
+// The nearest step of a thirtieth of a side, inside the stage.
+target(p) {
+const L = this._L;
+const U = L.SW / L.s, V = L.H / L.s;
+const sn = (v, m) => Math.max(0, Math.min(Math.floor(m * 30 + 1e-6) / 30, Math.round(v * 30) / 30));
+return { x: sn(p.x, U - 1), y: sn(p.y, V - 1) };
+}
+
+tween(i, to) {
+this.finish();
+const from = this._pos[i];
+if (this._reduce || (Math.abs(from.x - to.x) < 1e-4 && Math.abs(from.y - to.y) < 1e-4)) {
+this.place(i, to.x, to.y);
+return;
+}
+const t0 = performance.now();
+this._tw = { i, to };
+const tick = (now) => {
+if (!this._tw) return;
+const k = Math.min(1, (now - t0) / 180), e = 1 - Math.pow(1 - k, 3);
+this.place(i, from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+if (k < 1) this._raf = requestAnimationFrame(tick);
+else this._tw = null;
+};
+this._raf = requestAnimationFrame(tick);
+}
+
+finish() {
+if (!this._tw) return;
+cancelAnimationFrame(this._raf);
+const { i, to } = this._tw;
+this._tw = null;
+this.place(i, to.x, to.y);
+}
+
+front(i) {
+return (this.state.order || [0, 1, 2]).filter((k) => k !== i).concat(i);
+}
+
+down(e) {
+if (e.pointerType === 'mouse' && e.button !== 0) return;
+const el = e.target && e.target.closest ? e.target.closest('[data-i]') : null;
+if (!el || this._grab) return;
+this.finish();
+const i = Number(el.getAttribute('data-i'));
+const stage = e.currentTarget, r = stage.getBoundingClientRect(), L = this._L, p = this._pos[i];
+this._grab = { i, id: e.pointerId, ox: e.clientX - r.left - p.x * L.s, oy: e.clientY - r.top - p.y * L.s };
+try {
+stage.setPointerCapture(e.pointerId);
+} catch (err) {}
+this.cursorAt(e);
+this.setState({ drag: i, order: this.front(i), press: true, cur: e.pointerType === 'mouse' });
+}
+
+move(e) {
+this.cursorAt(e);
+const g = this._grab;
+if (g && g.id === e.pointerId) {
+const r = e.currentTarget.getBoundingClientRect(), L = this._L;
+this.place(g.i, (e.clientX - r.left - g.ox) / L.s, (e.clientY - r.top - g.oy) / L.s);
+return;
+}
+if (g || e.pointerType !== 'mouse') return;
+const over = !!(e.target && e.target.closest && e.target.closest('[data-i]'));
+if (over !== !!this.state.cur) this.setState({ cur: over });
+}
+
+up(e) {
+const g = this._grab;
+if (!g || (e && e.pointerId !== undefined && g.id !== e.pointerId)) return;
+this._grab = null;
+this.setState({ drag: -1, press: false });
+this.tween(g.i, this.target(this._pos[g.i]));
+}
+
+leave() {
+if (!this._grab && this.state.cur) this.setState({ cur: false });
+}
+
+key(e) {
+const el = e.target && e.target.closest ? e.target.closest('[data-i]') : null;
+if (!el) return;
+const d = e.shiftKey ? 6 / 30 : 1 / 30;
+const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+if (!m) return;
+e.preventDefault();
+this.finish();
+const i = Number(el.getAttribute('data-i')), p = this._pos[i];
+this.setState({ order: this.front(i) });
+this.tween(i, this.target({ x: p.x + m[0], y: p.y + m[1] }));
+}
+
+// The cursor is moved directly, not through rendering, so it never trails the pointer.
+cursorAt(e) {
+if (!e || e.pointerType !== 'mouse') return;
+this._cx = e.clientX;
+this._cy = e.clientY;
+this.placeCursor();
+}
+
+placeCursor() {
+const el = document.getElementById(this._uid + '-c');
+const sec = document.getElementById(this._uid + '-s');
+if (!el || !sec || this._cx == null) return;
+const r = sec.getBoundingClientRect();
+el.style.transform = 'translate(' + Math.round(this._cx - r.left) + 'px, ' + Math.round(this._cy - r.top) + 'px)';
+const tag = el.lastElementChild;
+const w = tag ? tag.offsetWidth : 0;
+el.setAttribute('data-side', this._cx + 14 + w > r.right - 4 ? 'l' : 'r');
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const t = T[this.props.theme === 'dark' ? 'dark' : 'light'];
+const st = this.state || {};
+const L = this.layout(st.CW || this.env());
+this._L = L;
+const s = L.s, U = L.SW / s, V = L.H / s;
+const pos = (st.pos && st.mode === L.mode ? st.pos : this.initial(L)).map((p) => ({ x: Math.max(0, Math.min(U - 1, p.x)), y: Math.max(0, Math.min(V - 1, p.y)) }));
+this._pos = pos;
+const order = st.order || [0, 1, 2];
+// The phrases are 13 px at the sketch's size, 14 px on large screens, and come down to 11 px with the squares.
+const f = Math.max(11, Math.min(14, Math.round(s / 22.5)));
+const ins = Math.max(5, Math.min(8, Math.floor(s / 37)));
+const R = pos.map((p) => {
+const x = Math.round(p.x * s), y = Math.round(p.y * s);
+return { x0: x, y0: y, x1: x + s, y1: y + s };
+});
+const inter = (a, b) => ({ x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0), x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1) });
+const ok = (r) => r.x1 - r.x0 > 1 && r.y1 - r.y0 > 1;
+const P = this.PAIRS.map((pr) => {
+const r = inter(R[pr.a], R[pr.b]);
+return ok(r) ? r : null;
+});
+// Squares that overlap in pairs always share a middle, so the middle is the first pair cut by the third square.
+let Q = P[0] ? inter(P[0], R[2]) : null;
+if (Q && !ok(Q)) Q = null;
+// The names: Design top left, Systems top right, Technology bottom left, 12 px inside the edge.
+const labs = [
+{ x: R[0].x0 + 13, y: R[0].y0 + 13, w: this.LW[0], h: 16 },
+{ x: R[1].x1 - 13 - this.LW[1], y: R[1].y0 + 13, w: this.LW[1], h: 16 },
+{ x: R[2].x0 + 13, y: R[2].y1 - 27, w: this.LW[2], h: 16 }
+];
+const zero = { x0: 0, y0: 0, x1: 0, y1: 0 };
+// Each overlap keeps its last shape, so it fades where it was.
+const fills = P.map((r, k) => {
+if (r) this._lastF[k] = r;
+const g = r || this._lastF[k] || zero;
+return { x: g.x0, y: g.y0, w: g.x1 - g.x0, h: g.y1 - g.y0, op: r ? 1 : 0 };
+});
+if (Q) this._lastQ = Q;
+const q = Q || this._lastQ || zero;
+const phrases = this.PAIRS.map((pr, k) => {
+let pl = null;
+if (P[k]) {
+const cands = Q ? this.bands(P[k], Q) : [Object.assign({ side: 'all' }, P[k])];
+pl = this.choose(k, cands, pr.text, f, ins, labs);
+} else this._side[k] = null;
+if (pl) this._lastP[k] = pl;
+const g = pl || this._lastP[k] || { x: 0, y: 0, w: 0 };
+return { a: this.parts(pr.text)[0], b: this.parts(pr.text)[1], x: Math.round(g.x), y: Math.round(g.y), w: Math.round(g.w), f, wt: 400, color: t.muted, op: pl ? 1 : 0 };
+});
+const pm = Q ? this.placePhrase(Q, this.ALL, 500, f, ins, labs) : null;
+if (pm) this._lastP[3] = pm;
+const gm = pm || this._lastP[3] || { x: 0, y: 0, w: 0 };
+phrases.push({ a: this.parts(this.ALL)[0], b: this.parts(this.ALL)[1], x: Math.round(gm.x), y: Math.round(gm.y), w: Math.round(gm.w), f, wt: 500, color: t.bg, op: pm ? 1 : 0 });
+// The line under the statement reads the arrangement.
+const nP = P.filter(Boolean).length;
+let line;
+if (Q) line = 'Pull one square away and see what’s left.';
+else if (nP === 2) line = 'They touch, but the middle is empty.';
+else if (nP === 1) line = 'The middle needs ' + ['technology', 'systems', 'design'][P.findIndex(Boolean)] + ' too.';
+else line = 'Nothing overlaps. Drag them together.';
+if (line !== this._line) {
+if (this._line) this._k = this._k === 'a' ? 'b' : 'a';
+this._line = line;
+}
+const px = (v) => v + 'px';
+return {
+t,
+L,
+secId: this._uid + '-s',
+labelId: this._uid + '-l',
+aboutId: this._uid + '-a',
+stageId: this._uid + '-stage',
+curId: this._uid + '-c',
+about: 'Three squares you can move: Design, Systems and Technology. Where design and systems overlap: good work, done by hand. Where design and technology overlap: good ideas, made once. Where systems and technology overlap: fast, but without direction. Where all three overlap: good work, made repeatable.',
+stColor: Q ? t.fg : t.muted,
+line,
+lineK: this._k,
+dragOn: st.drag >= 0 ? '1' : '0',
+cur: { on: st.cur ? '1' : '0', press: st.press ? '1' : '0' },
+fills,
+squares: [0, 1, 2].map((i) => ({
+i,
+name: this.N[i],
+aria: this.N[i] + '. Drag it, or move it with the arrow keys.',
+x: R[i].x0,
+y: R[i].y0,
+z: 2 + order.indexOf(i),
+on: st.drag === i ? '1' : '0',
+lx: i === 1 ? 'auto' : '12px',
+rx: i === 1 ? '12px' : 'auto',
+ty: i === 2 ? 'auto' : '12px',
+by: i === 2 ? '10px' : 'auto'
+})),
+tri: { x: q.x0, y: q.y0, w: q.x1 - q.x0, h: q.y1 - q.y0, op: Q ? 1 : 0, clip: px(q.y0) + ' ' + px(L.SW - q.x1) + ' ' + px(L.H - q.y1) + ' ' + px(q.x0) },
+// The names again, in the ground colour, shown only where the middle covers them.
+labs: [0, 1, 2].map((i) => ({
+name: this.N[i],
+lx: i === 1 ? 'auto' : px(R[i].x0 + 13),
+rx: i === 1 ? px(L.SW - R[i].x1 + 13) : 'auto',
+ty: i === 2 ? 'auto' : px(R[i].y0 + 13),
+by: i === 2 ? px(L.H - R[i].y1 + 11) : 'auto'
+})),
+phrases,
+down: (e) => this.down(e),
+move: (e) => this.move(e),
+up: (e) => this.up(e),
+leave: () => this.leave(),
+key: (e) => this.key(e)
+};
+}
+}
+</script>
+</body>
+</html>

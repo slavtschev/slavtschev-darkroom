@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storytel, case study, v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* A page opens as one quiet fade of its content, so moving between pages never flashes; the header stays put. */@keyframes dm-page{from{opacity:0}to{opacity:1}}.dm-page{animation:dm-page 520ms cubic-bezier(0.22,0.61,0.36,1) backwards}@media (prefers-reduced-motion:reduce){.dm-page{animation:none}}
+/* The case study sits on the site's own ground: --k-bg, --k-fg, --k-mu, --k-ln and --k-rs follow the theme. Its brand takes the one place the site gives its blue: --k-ac fills marks, --k-ae edges them, --k-ai is the brand for text and thin lines (tuned per theme so it stays readable), --k-ao is text on a fill. The work itself (ads, posters, drawings of real tools) keeps its own colours. */
+::selection{background:#FF5C28;color:#14110F}
+.st *,.st *::before,.st *::after{box-sizing:border-box}
+.st :focus-visible{outline:2px solid var(--k-ae);outline-offset:3px}
+.st-label{margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+/* Line breaks. Statements break into even lines; text avoids a last line of one or two words. A browser without support keeps its own breaks. */
+.st-stmt{text-wrap:balance}
+.st-lede,.st-jb,.st-jn,.st-qs,.st-vsub{text-wrap:pretty}
+
+.st-track{position:relative;display:flex;gap:6px;height:clamp(44px,4.4vw,64px)}
+.st-creative{flex:0 0 clamp(120px,22%,300px);background:var(--k-ac);color:var(--k-ao);display:flex;align-items:center;padding:0 12px;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:500;line-height:1;letter-spacing:.08em;text-transform:uppercase}
+.st-vers{position:relative;flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow:hidden;cursor:crosshair;touch-action:pan-y;animation:st-wipe 1.6s cubic-bezier(.25,.46,.45,.94) .9s both}
+@keyframes st-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.st-v{display:block;flex:none;height:100%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k-fg) 30%,transparent);transition:background-color .2s linear,box-shadow .2s linear}
+.st-v.is-on{background:var(--k-ac);box-shadow:none}
+.st-fade{position:absolute;right:0;top:0;bottom:0;width:min(160px,30%);background:linear-gradient(90deg,transparent,var(--k-bg));pointer-events:none}
+.st-head{position:absolute;top:-16px;bottom:-16px;left:calc(clamp(120px,22%,300px) + 2px);width:2px;background:var(--k-fg);pointer-events:none;animation:st-head 1s cubic-bezier(.65,0,.35,1) .15s both}
+.st-head::before{content:"";position:absolute;top:0;left:-6px;width:14px;height:12px;background:var(--k-ac)}
+@keyframes st-head{from{left:0}}
+.st-under{display:flex;gap:6px;margin-top:24px}
+.st-under p{margin:0;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mu);text-wrap:balance}
+.st-under p:first-child{flex:0 0 clamp(120px,22%,300px);padding-right:12px}
+
+/* The job. Three parts share one stage: all three sit in the same cell, so the stage is as tall as the tallest and nothing below it moves. */
+.st-play{flex:none;width:44px;height:44px;border:0;background:var(--k-ac);color:var(--k-ao);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.st-jtabs{margin-top:clamp(32px,3.6vw,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,600px)}
+.st-jt{min-height:64px;padding:10px 16px;border:0;background:transparent;color:var(--k-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 30%,transparent);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;font:inherit;text-align:left;cursor:pointer;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+@media (hover:hover){.st-jt:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.st-jt.is-on{background:var(--k-ac);color:var(--k-ao);box-shadow:none}
+.st-jtt{font-size:clamp(19px,1.6vw,22px);font-weight:500;line-height:1.1}
+.st-jts{font-size:12px;font-weight:500;line-height:1;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+.st-jstage{margin-top:clamp(32px,4vw,56px);display:grid}
+.st-jp{grid-area:1 / 1;min-width:0;visibility:hidden;pointer-events:none}
+.st-jp.is-on{visibility:visible;pointer-events:auto}
+/* From 1024 px up the stage keeps one height for all three panels, so nothing below it moves. Below that the panels differ a lot, so the stage takes the height of the open one. */
+@media (max-width:1023px){.st-jstage{display:block}.st-jp{display:none}.st-jp.is-on{display:block}}
+.st-jp .st-jx{animation:none}
+.st-jp.is-on .st-jx{animation:st-in 420ms cubic-bezier(.2,1,.4,1) both}
+.st-jp.is-on .st-jx.d1{animation-delay:60ms}
+.st-jp.is-on .st-jx.d2{animation-delay:120ms}
+.st-jp.is-on .st-jx.d3{animation-delay:180ms}
+.st-jhead{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:1024px){.st-jhead{grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:start}}
+.st-jh{margin:0;max-width:16em;font-size:clamp(26px,2.8vw,40px);font-weight:500;line-height:1.12;letter-spacing:-.03em;color:var(--k-fg);text-wrap:balance}
+.st-jb{margin:16px 0 0;max-width:34em;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-mu)}
+.st-jdl{margin:0;display:flex;flex-direction:column}
+.st-jdl > div{display:grid;grid-template-columns:minmax(72px,96px) minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--k-ln)}
+.st-jdl > div:last-child{border-bottom:1px solid var(--k-ln)}
+.st-jdl dt{margin:0;font-size:12px;line-height:24px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mu)}
+.st-jdl dd{margin:0;font-size:clamp(17px,1.25vw,18px);font-weight:500;line-height:1.35;color:var(--k-fg)}
+.st-jcap{margin:clamp(24px,2.8vw,40px) 0 0;max-width:46rem;font-size:14px;line-height:1.45;color:var(--k-mu)}
+/* Adapt: one master, five formats. Every frame has the same height on a wide page and the row fills its width exactly; on a narrow page the frames wrap in two justified rows. */
+.st-jfig{margin:clamp(32px,4vw,56px) 0 0;container-type:inline-size}
+.st-jrow{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.st-jfs{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.st-jfr{display:flex;align-items:flex-end;gap:14px}
+.st-jfr-a{--fh:calc((100cqw - 28px) / 2.3625)}
+.st-jfr-b{--fh:calc((100cqw - 14px) / 3.6869)}
+.st-fr,.st-jm,.st-jgrp{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.st-fr,.st-jm{flex:none}
+.st-frb{position:relative;flex:none;overflow:hidden;height:var(--fh);aspect-ratio:var(--r)}
+.st-jm .st-frb{width:min(100%,260px);height:auto;aspect-ratio:1.5}
+.st-jarrow{flex:none;display:block;color:var(--k-mu);transform:rotate(90deg);margin:-2px 0 -2px 24px}
+.st-fcap{margin:0;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.st-fcap b{font-weight:500;color:var(--k-fg)}
+.st-fcap span{color:var(--k-mu)}
+.st-tcode{position:absolute;left:5%;top:8%;padding:3px 5px;background:#14110F;color:#F6F1EA;font-size:10px;font-weight:500;line-height:1;letter-spacing:.08em;pointer-events:none}
+.st-frm .st-tcode,.st-mbox .st-tcode{font-size:12px;padding:4px 7px}
+.st-frb .st-poster,.st-mbox .st-poster,.st-tile .st-poster{left:0}
+/* Localise: the same master, one tile per language. */
+.st-jloc{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.st-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st-tile,.st-mbox{position:relative;display:block;aspect-ratio:1.5;overflow:hidden}
+.st-mbox{width:100%;max-width:280px}
+@media (min-width:640px){.st-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:900px){
+.st-jrow{--fhd:calc((100cqw - 140px) / 7.5494);flex-direction:row;align-items:flex-end;gap:20px}
+.st-jfs{flex-direction:row;align-items:flex-end;gap:14px}
+.st-jfr{display:contents}
+.st-jfr-a,.st-jfr-b{--fh:var(--fhd)}
+.st-jm .st-frb{width:auto;height:var(--fhd);aspect-ratio:1.5}
+.st-jrow .st-jarrow{transform:none;margin:0 0 calc(44px + var(--fhd) / 2 - 8px) 0}
+.st-jloc{grid-template-columns:minmax(0,1fr) 36px minmax(0,3fr);align-items:center}
+.st-mbox{max-width:none}
+.st-jloc .st-jarrow{transform:none;margin:0 0 34px 0}
+.st-tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+}
+/* The placeholder creative of the job: one family, orange ground with ink and paper, the same three parts in every shape. */
+.st-pa{background:#FF5C28}
+.st-pa .st-pbook{background:#F6F1EA}
+.st-pa .st-pbook i{background:#14110F}
+.st-pa .st-pword{color:#14110F}
+.st-pa .st-ptag{padding:0;background:#14110F;font-size:0}
+.st-pa-m .st-pbook{right:7%;top:12%;width:22%;height:76%}
+.st-pa-m .st-pword{left:6%;bottom:12%}
+.st-pa-sq .st-ptag{left:7%;top:7%;width:15%;height:5.5%}
+.st-pa-sq .st-pbook{right:7%;top:7%;width:34%;height:58%}
+.st-pa-sq .st-pword{left:7%;bottom:8%;font-size:21cqw}
+.st-pa-p45 .st-ptag{left:8%;top:5%;width:15%;height:4%}
+.st-pa-p45 .st-pbook{right:8%;bottom:7%;width:46%;height:50%}
+.st-pa-p45 .st-pword{left:8%;top:10%;font-size:23cqw}
+.st-pa-v916 .st-ptag{left:8%;top:15%;width:22%;height:2.6%}
+.st-pa-v916 .st-pbook{left:14%;top:22%;width:72%;height:38%}
+.st-pa-v916 .st-pword{left:8%;bottom:25%;font-size:27cqw}
+.st-pa-v916::before,.st-pa-v916::after{content:"";position:absolute;left:0;right:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(20,17,15,.28) 0 1px,transparent 1px 5px)}
+.st-pa-v916::before{top:0;height:13%}
+.st-pa-v916::after{bottom:0;height:20%}
+.st-pa-h169 .st-ptag{left:5%;top:9%;width:11%;height:8%}
+.st-pa-h169 .st-pbook{right:7%;top:12%;width:17%;height:76%}
+.st-pa-h169 .st-pword{left:5%;top:50%;margin-top:-.5em;font-size:14cqw}
+.st-pa-w191 .st-ptag{left:5%;top:9%;width:10%;height:8%}
+.st-pa-w191 .st-pbook{right:6%;top:14%;width:15%;height:72%}
+.st-pa-w191 .st-pword{left:5%;bottom:12%;font-size:14cqw}
+/* Repeat: four campaigns, ten steps each. A bottleneck found in one is improved in the next. An illustration, not data. */
+.st-jlow{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:1024px){.st-jlow{grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:start}}
+.st-lad{display:flex;flex-direction:column;gap:12px}
+.st-lrow{display:flex;align-items:center;gap:6px}
+.st-lname{flex:0 0 clamp(96px,16%,128px);padding-right:8px;white-space:nowrap;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mu)}
+.st-lstep{display:block;flex:1 1 0;min-width:0;height:clamp(28px,3vw,44px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k-fg) 30%,transparent)}
+.st-lstep.is-b{box-shadow:inset 0 0 0 2.5px var(--k-ai)}
+.st-lstep.is-d{background:var(--k-ac);box-shadow:none}
+.st-key{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px 28px}
+.st-key span{display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mu)}
+.st-key i{display:block;flex:none;width:16px;height:16px}
+.st-key .k0{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k-fg) 30%,transparent)}
+.st-key .k1{box-shadow:inset 0 0 0 2.5px var(--k-ai)}
+.st-key .k2{background:var(--k-ac)}
+.st-jnote{position:relative;padding:20px 0 0;border-top:1px solid var(--k-ln);display:flex;flex-direction:column;gap:12px}
+.st-jnote::before{content:"";position:absolute;left:0;top:-1px;width:48px;height:2px;background:var(--k-ac)}
+.st-jlead{margin:0;font-size:clamp(22px,2vw,28px);font-weight:500;line-height:1.2;letter-spacing:-.02em;color:var(--k-fg);text-wrap:balance}
+.st-jn{margin:0;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-mu)}
+
+.st-switchbar{position:sticky;top:12px;z-index:30;display:flex;justify-content:center;padding:8px clamp(20px,3.4vw,48px) 24px;pointer-events:none}
+.st-switch{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,520px);padding:4px;background:var(--k-bg);box-shadow:0 0 0 1px var(--k-ln);pointer-events:auto}
+.st-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--k-ac);transition:transform 240ms cubic-bezier(.2,1,.4,1)}
+.st-thumb.is-sys{transform:translateX(100%)}
+.st-sw{position:relative;z-index:1;min-height:52px;padding:8px 16px;border:0;background:transparent;color:var(--k-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer;transition:color .3s linear}
+.st-sw.is-on{color:var(--k-ao)}
+.st-swt{font-size:17px;font-weight:500;line-height:1.1}
+.st-sws{font-size:12px;font-weight:500;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;opacity:.82}
+.st-side{transition:opacity 140ms linear;animation:st-swap 240ms cubic-bezier(.2,1,.4,1) backwards}
+.st-side.is-leaving{opacity:0;pointer-events:none}
+@keyframes st-swap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.st-flipcta{margin-top:clamp(56px,6vw,96px);padding-top:24px;border-top:1px solid var(--k-ln);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px}
+.st-flipcta p{margin:0;max-width:34rem;font-size:clamp(22px,2vw,28px);font-weight:500;line-height:1.2;letter-spacing:-.02em;color:var(--k-fg);text-wrap:balance}
+.st-flipbtn{height:48px;padding:0 20px;border:0;background:var(--k-fg);color:var(--k-bg);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:16px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.st-arrow{transition:transform .2s cubic-bezier(.2,1,.4,1)}
+@media (hover:hover){.st-flipbtn:hover .st-arrow,.st-xlink:hover .st-arrow{transform:translate(3px,-3px)}}
+
+.st-sel{display:flex;align-items:center;gap:16px}
+.st-langs{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.st-lang{flex:1 0 44px;height:44px;border:0;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 30%,transparent);color:var(--k-fg);font:inherit;font-size:13px;font-weight:500;letter-spacing:.08em;cursor:pointer;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+@media (hover:hover){.st-lang:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.st-lang.is-on{background:var(--k-ac);color:var(--k-ao);box-shadow:none}
+.st-selnote{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+.st-selnote p{margin:0;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-mu)}
+.st-selnote b{font-weight:500;color:var(--k-fg)}
+.st-xlink{min-height:44px;padding:0;border:0;background:transparent;color:var(--k-ai);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:17px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.st-stage{margin-top:32px;display:flex;flex-direction:column;gap:24px}
+.st-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.st-pl-bb,.st-pl-tv{grid-column:1 / -1}
+@media (min-width:1024px){.st-row{gap:24px}.st-row1{grid-template-columns:2fr .5625fr .5625fr}.st-row2{grid-template-columns:.6667fr .8fr 1.7778fr}.st-pl-bb,.st-pl-tv{grid-column:auto}}
+.st-pl{margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.st-pl figcaption{font-size:12px;font-weight:500;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mu)}
+.st-board{position:relative;overflow:hidden;background:#0A0908}
+.st-pl-bb .st-board{aspect-ratio:2 / 1}
+.st-pl-d1 .st-board,.st-pl-d2 .st-board{aspect-ratio:9 / 16}
+.st-pl-sh .st-board{aspect-ratio:2 / 3}
+.st-pl-so .st-board{aspect-ratio:4 / 5}
+.st-pl-tv .st-board{aspect-ratio:16 / 9}
+.st-print .st-board{box-shadow:0 0 0 1px var(--k-ln)}
+.st-screen .st-board{box-shadow:0 0 0 5px #0A0908,0 0 0 6px color-mix(in srgb,var(--k-fg) 14%,transparent)}
+.st-screen .st-board::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,rgba(255,255,255,0) 1px 3px)}
+.st-slats{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;perspective:1600px}
+.st-slat{position:relative;flex:1 1 0;min-width:0;height:100%;transform-style:preserve-3d}
+.st-print .st-slat{transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.st-screen .st-slat{transform:none!important}
+.st-face{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.st-print .st-back{transform:rotateY(180deg)}
+.st-print .st-face::after{content:"";position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(0,0,0,.28)}
+.st-screen .st-face{transition:opacity .28s linear}
+.st-screen .st-back{opacity:0}
+.st-stage.is-b .st-screen .st-back{opacity:1}
+.st-stage.is-b .st-screen .st-front{opacity:0}
+.sd2,.sd2 .st-face{transition-delay:.04s}
+.sd3,.sd3 .st-face{transition-delay:.08s}
+.sd4,.sd4 .st-face{transition-delay:.12s}
+.sd5,.sd5 .st-face{transition-delay:.16s}
+.sd6,.sd6 .st-face{transition-delay:.2s}
+.sd7,.sd7 .st-face{transition-delay:.24s}
+.sd8,.sd8 .st-face{transition-delay:.28s}
+.sd9,.sd9 .st-face{transition-delay:.32s}
+.sd10,.sd10 .st-face{transition-delay:.36s}
+.sd11,.sd11 .st-face{transition-delay:.4s}
+.sd12,.sd12 .st-face{transition-delay:.44s}
+.st-poster{position:absolute;top:0;height:100%;width:100%;overflow:hidden;container-type:inline-size}
+.n4 .st-poster{width:400%}
+.n5 .st-poster{width:500%}
+.n10 .st-poster{width:1000%}
+.n12 .st-poster{width:1200%}
+.st-ptag{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:500;letter-spacing:.08em;line-height:1;white-space:nowrap}
+.st-pbook{position:absolute;display:block;overflow:hidden}
+.st-pbook i{position:absolute;left:12%;display:block;height:9%}
+.st-pbook i:nth-child(1){top:12%;width:74%}
+.st-pbook i:nth-child(2){top:25%;width:52%}
+.st-pbook i:nth-child(3){top:38%;width:64%}
+.st-pword{position:absolute;font-weight:500;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.st-pp-bb{background:#FF5C28}
+.st-pp-bb .st-ptag{left:5%;top:9%;height:7%;padding:0 1.6cqw;background:#14110F;color:#F6F1EA;font-size:1.6cqw}
+.st-pp-bb .st-pbook{right:7%;top:12%;width:21%;height:76%;background:#F6F1EA}
+.st-pp-bb .st-pbook i{background:#14110F}
+.st-pp-bb .st-pword{left:5%;bottom:12%;color:#14110F}
+.st-pp-d1{background:#14110F}
+.st-pp-d1 .st-ptag{left:8%;top:5%;height:3.6%;padding:0 3cqw;box-shadow:inset 0 0 0 .5cqw #F6F1EA;color:#F6F1EA;font-size:3.6cqw}
+.st-pp-d1 .st-pbook{left:20%;top:14%;width:60%;height:46%;background:#FF5C28}
+.st-pp-d1 .st-pbook i{background:#14110F}
+.st-pp-d1 .st-pword{left:8%;bottom:12%;color:#F6F1EA}
+.st-pp-d2{background:#F6F1EA}
+.st-pp-d2 .st-ptag{right:8%;top:5%;height:3.6%;padding:0 3cqw;background:#14110F;color:#F6F1EA;font-size:3.6cqw}
+.st-pp-d2 .st-pword{left:8%;top:16%;color:#14110F}
+.st-pp-d2 .st-pbook{left:8%;bottom:8%;width:60%;height:44%;background:#FF5C28}
+.st-pp-d2 .st-pbook i{background:#14110F}
+.st-pp-sh{background:#F6F1EA}
+.st-pp-sh .st-ptag{left:8%;top:5%;height:4.4%;padding:0 2.6cqw;background:#FF5C28;color:#14110F;font-size:3cqw}
+.st-pp-sh .st-pbook{left:20%;top:14%;width:60%;height:52%;background:#14110F}
+.st-pp-sh .st-pbook i{background:#FF5C28}
+.st-pp-sh .st-pword{left:8%;bottom:9%;color:#14110F}
+.st-pp-so{background:#FF5C28}
+.st-pp-so .st-ptag{right:8%;bottom:8%;height:5%;padding:0 2.4cqw;background:#14110F;color:#F6F1EA;font-size:2.8cqw}
+.st-pp-so .st-pword{left:8%;top:9%;color:#14110F}
+.st-pp-so .st-pbook{left:8%;bottom:8%;width:40%;height:52%;background:#F6F1EA}
+.st-pp-so .st-pbook i{background:#14110F}
+.st-pp-tv{background:#14110F}
+.st-pp-tv .st-ptag{left:6%;top:9%;height:7%;padding:0 1.6cqw;box-shadow:inset 0 0 0 .2cqw #F6F1EA;color:#F6F1EA;font-size:1.6cqw}
+.st-pp-tv .st-pword{left:6%;top:50%;margin-top:-.5em;color:#F6F1EA}
+.st-pp-tv .st-pbook{right:9%;top:14%;width:22%;height:72%;background:#FF5C28}
+.st-pp-tv .st-pbook i{background:#14110F}
+
+.st-wall{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;--wh:36px}
+@media (max-width:359px){.st-wall{--wh:30px}}
+@media (min-width:640px){.st-wall{--wh:44px}}
+@media (min-width:1024px){.st-wall{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;--wh:48px}}
+.st-wrow{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:0;background:transparent;box-shadow:inset 0 0 0 1px var(--k-ln);font:inherit;color:var(--k-fg);cursor:pointer;transition:box-shadow .2s linear,background-color .2s linear}
+@media (hover:hover){.st-wrow:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.st-wrow.is-on{box-shadow:inset 0 0 0 2px var(--k-ai)}
+.st-wcode{flex:none;width:28px;text-align:left;font-size:12px;font-weight:500;letter-spacing:.08em}
+.st-wcell{position:relative;flex:none;display:block;height:var(--wh);overflow:hidden}
+.st-wc-bb{aspect-ratio:2 / 1}
+.st-wc-d1,.st-wc-d2{aspect-ratio:9 / 16}
+.st-wc-sh{aspect-ratio:2 / 3}
+.st-wc-so{aspect-ratio:4 / 5}
+.st-wc-tv{aspect-ratio:16 / 9}
+.st-wcell .st-poster{left:0;width:100%}
+
+.st-lensgrid{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:1024px){.st-lensgrid{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:48px;align-items:start}}
+.st-frame{position:relative;aspect-ratio:16 / 9;overflow:hidden;container-type:inline-size;background:#F6F1EA;box-shadow:0 0 0 1px var(--k-ln);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media (pointer:fine){.st-frame{cursor:none}}
+.st-cr,.st-sys{position:absolute;left:0;top:0;right:0;bottom:0}
+.st-f,.st-s{position:absolute;display:flex;align-items:center}
+.p-market{left:4%;top:7%;width:15%;height:8%}
+.p-logo{left:82%;top:7%;width:14%;height:8%}
+.p-cover{left:7%;top:22%;width:22%;height:58%}
+.p-title{left:36%;top:24%;width:58%;height:27%}
+.p-sub{left:36%;top:54%;width:52%;height:8%}
+.p-cta{left:36%;top:66%;width:17%;height:9%}
+.p-motion{left:7%;top:87%;width:73%;height:6%}
+.p-format{left:84%;top:85%;width:10%;height:9%}
+.st-cr .p-market{justify-content:center;background:#14110F;color:#F6F1EA;font-size:1.15cqw;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.st-cr .p-logo{justify-content:center;box-shadow:inset 0 0 0 .16cqw #14110F;color:#14110F;font-size:1.15cqw;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.st-cr .p-cover{background:#FF5C28;overflow:hidden}
+.st-cr .p-cover i{position:absolute;left:12%;display:block;background:#14110F}
+.st-cr .p-cover .c1{top:12%;width:76%;height:9%}
+.st-cr .p-cover .c2{top:25%;width:54%;height:9%}
+.st-cr .p-cover .c3{top:38%;width:66%;height:9%}
+.st-cr .p-cover .c4{bottom:12%;width:44%;height:3.5%;background:rgba(20,17,15,.6)}
+.st-cr .p-title{align-items:flex-start;font-size:5.1cqw;font-weight:500;line-height:1.02;letter-spacing:-.04em;color:#14110F}
+.st-cr .p-sub{font-size:1.65cqw;font-weight:500;line-height:1.3;color:rgba(20,17,15,.72)}
+.st-cr .p-cta{justify-content:center;background:#14110F;color:#F6F1EA;font-size:1.45cqw;font-weight:500;white-space:nowrap}
+.st-cr .p-motion i{position:absolute;display:block}
+.st-cr .p-motion .rail{left:0;right:0;top:50%;height:.3cqw;margin-top:-.15cqw;background:rgba(20,17,15,.18)}
+.st-cr .p-motion .prog{left:0;width:38%;top:50%;height:.3cqw;margin-top:-.15cqw;background:#FF5C28}
+.st-cr .p-motion .kf{top:50%;width:.9cqw;height:.9cqw;margin:-.45cqw 0 0 -.45cqw;transform:rotate(45deg);background:#14110F}
+.st-cr .p-motion .k1{left:10%}
+.st-cr .p-motion .k2{left:38%}
+.st-cr .p-motion .k3{left:63%}
+.st-cr .p-motion .k4{left:90%}
+.st-cr .p-format{justify-content:center;box-shadow:inset 0 0 0 .16cqw #14110F;color:#14110F;font-size:1.3cqw;font-weight:500}
+.st-sys{background-color:#14110F;background-image:linear-gradient(90deg,rgba(255,92,40,.16) 1px,transparent 1px),linear-gradient(0deg,rgba(255,92,40,.08) 1px,transparent 1px);background-size:calc(100% / 12) 100%,100% calc(100% / 6);transition:clip-path .5s cubic-bezier(.2,1,.4,1)}
+.st-frame.is-follow .st-sys{transition:none}
+.st-s{justify-content:center;outline:.14cqw dashed rgba(255,92,40,.85);outline-offset:-.14cqw;transition:background-color .3s linear,outline-color .3s linear}
+.st-s::before,.st-s::after{content:"";position:absolute;width:.8cqw;height:.8cqw;background:#FF5C28}
+.st-s::before{left:-.4cqw;top:-.4cqw}
+.st-s::after{right:-.4cqw;bottom:-.4cqw}
+.st-s b{position:absolute;left:0;top:-2.4cqw;height:2cqw;padding:0 .7cqw;display:flex;align-items:center;background:#FF5C28;color:#14110F;font-size:1cqw;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.st-s.p-sub b,.st-s.p-cta b{top:50%;left:calc(100% + .8cqw);margin-top:-1cqw}
+.st-s em{font-style:normal;font-size:1.6cqw;font-weight:500;letter-spacing:-.01em;color:rgba(246,241,234,.88)}
+.st-s.is-on{background:rgba(255,92,40,.18);outline-style:solid;outline-color:#FF5C28}
+.st-ring{position:absolute;width:clamp(104px,26cqw,240px);height:clamp(104px,26cqw,240px);margin:calc(clamp(104px,26cqw,240px) / -2) 0 0 calc(clamp(104px,26cqw,240px) / -2);box-shadow:0 0 0 2px #FF5C28,0 0 0 8px rgba(255,92,40,.16);pointer-events:none;transition:left .5s cubic-bezier(.2,1,.4,1),top .5s cubic-bezier(.2,1,.4,1),opacity .3s linear}
+.st-frame.is-follow .st-ring{transition:opacity .3s linear}
+.st-frame.is-whole .st-ring{opacity:0}
+.st-parts{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st-part{height:44px;padding:0 16px 0 12px;border:0;display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--k-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 30%,transparent);font:inherit;font-size:15px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+.st-part i{display:block;width:8px;height:8px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k-fg) 55%,transparent)}
+@media (hover:hover){.st-part:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.st-part.is-found i{background:var(--k-ac);box-shadow:none}
+.st-part.is-on{background:var(--k-ac);color:var(--k-ao);box-shadow:none}
+.st-part.is-on i{background:var(--k-ao)}
+.st-part-alt{padding:0 16px}
+.st-sep{display:block;width:1px;height:24px;margin:0 6px;background:var(--k-ln)}
+.st-cap{margin:16px 0 0;font-size:14px;font-weight:400;line-height:1.45;color:var(--k-mu)}
+.st-panel{display:flex;flex-direction:column;gap:20px}
+.st-phead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--k-ln)}
+.st-dots{display:flex;gap:6px}
+.st-dots i{display:block;flex:1 1 0;height:4px;background:var(--k-ln);transition:background-color .4s linear}
+.st-dots i.is-found{background:var(--k-ac)}
+.st-qbox{display:flex;flex-direction:column;gap:12px}
+.st-q{margin:0;font-size:clamp(26px,2.8vw,40px);font-weight:500;line-height:1.12;letter-spacing:-.03em;color:var(--k-fg)}
+.st-qs{margin:0;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-mu)}
+.st-last::before{content:"";position:absolute;left:0;top:-1px;width:48px;height:2px;background:var(--k-ac)}
+.st-last{position:relative;margin-top:8px;padding:16px 0 0;border-top:1px solid var(--k-ln);display:flex;flex-direction:column;gap:12px}
+
+.st-ask{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media (min-width:1024px){.st-ask{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.st-askcard{padding:24px 0 0;border-top:1px solid var(--k-ln);display:flex;flex-direction:column;gap:24px}
+.st-qrow{display:flex;flex-direction:column;gap:14px;padding-top:24px;border-top:1px solid var(--k-ln)}
+.st-qrow:first-child{padding-top:0;border-top:0}
+.st-qn{margin:0;display:flex;align-items:baseline;gap:12px;font-size:clamp(19px,1.6vw,22px);font-weight:500;line-height:1.3;letter-spacing:-.01em;color:var(--k-fg)}
+.st-qn span{font-size:12px;font-weight:500;letter-spacing:.08em;color:var(--k-mu)}
+.st-seg{display:flex;flex-wrap:wrap;gap:8px}
+.st-opt{height:44px;padding:0 18px;border:0;background:transparent;color:var(--k-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-fg) 30%,transparent);font:inherit;font-size:16px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .2s linear,color .2s linear,box-shadow .2s linear}
+@media (hover:hover){.st-opt:hover{box-shadow:inset 0 0 0 1px var(--k-ai)}}
+.st-opt.is-on{background:var(--k-fg);color:var(--k-bg);box-shadow:none}
+/* The verdict and the last question carry the case top's short rule on their hairline: the answer, marked once. */
+.st-verdict::before{content:"";position:absolute;left:0;top:-1px;width:48px;height:2px;background:var(--k-ac)}
+.st-verdict{position:relative;color:var(--k-fg);padding:24px 0 0;border-top:1px solid var(--k-ln);display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:300px}
+.st-vbig{margin:0;font-size:clamp(44px,5vw,72px);font-weight:500;line-height:1;letter-spacing:-.045em;color:var(--k-fg)}
+.st-vsub{margin:20px 0 0;max-width:30rem;font-size:clamp(17px,1.25vw,18px);font-weight:400;line-height:1.45;color:var(--k-mu)}
+.st-punch{margin:28px 0 0;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:500;line-height:1.3;color:var(--k-ai);animation:st-in 420ms cubic-bezier(.2,1,.4,1) 1.1s both}
+.st-punch::before{content:"";display:block;flex:none;width:24px;height:2px;background:var(--k-ac)}
+.st-in{animation:st-in 420ms cubic-bezier(.2,1,.4,1) both}
+.d1{animation-delay:60ms}
+.d2{animation-delay:120ms}
+.d3{animation-delay:180ms}
+.d4{animation-delay:240ms}
+@keyframes st-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.st *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="st" style="--k-bg: {{t.bg}}; --k-fg: {{t.fg}}; --k-mu: {{t.muted}}; --k-ln: {{t.line}}; --k-rs: {{t.raised}}; --k-ac: {{k.ac}}; --k-ae: {{k.ae}}; --k-ai: {{k.ai}}; --k-ao: {{k.ao}}; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<dc-import name="Header" theme="{{theme}}" current="work" deep="true" brand="storytel" hint-size="100%,72px"></dc-import>
+<main class="dm-page">
+<dc-import name="CaseTop" theme="{{theme}}" which="storytel" hint-size="100%,320px"></dc-import>
+
+<section aria-labelledby="s-hero" style="padding: clamp(16px, 2.8vw, 40px) clamp(20px, 3.4vw, 48px) 0">
+<h2 data-rv="" id="s-hero" style="margin: 0; max-width: 13em; font-size: clamp(36px, 6.1vw, 88px); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em">Not your typical<br><span style="color: var(--k-ai)">design job.</span></h2>
+<p data-rv="" class="st-lede" style="margin: 0; padding-top: 24px; max-width: 30em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I adapted and localised the creative team’s campaign videos for 10+&nbsp;markets. This page is about how I worked, and what all that volume taught me about systems and automation.</p>
+<div data-rv="" class="st-track" style="margin-top: clamp(56px, 6.7vw, 96px)">
+<span class="st-creative" aria-hidden="true">The creative</span>
+<span class="st-vers" aria-hidden="true" onPointerMove="{{trackMove}}" onPointerDown="{{trackMove}}" onPointerLeave="{{trackOut}}">
+<sc-for list="{{vers}}" as="x" hint-placeholder-count="36"><i class="st-v {{x.cls}}" data-v="{{x.i}}" style="aspect-ratio: {{x.ar}}"></i></sc-for>
+<i class="st-fade"></i>
+</span>
+<span class="st-head" aria-hidden="true"></span>
+</div>
+<div data-rv="" class="st-under">
+<p>From the creative team</p>
+<p style="color: {{trackColor}}">{{trackRead}}</p>
+</div>
+</section>
+
+<section aria-labelledby="s-job" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="s-job" class="st-label">The job</h2>
+<span class="st-label" style="color: var(--k-mu); text-align: right">Adapt · Localise · Repeat</span>
+</div>
+<p data-rv="" class="st-stmt" style="margin: 0; padding-top: 24px; max-width: 20em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">The creative team set the direction. I&nbsp;adapted it for each format and market.</p>
+<p data-rv="" class="st-lede" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I joined as design support: mostly digital ads, plus DOOH, print, TVCs and on-demand requests. Over time the focus moved to video production and localisation.</p>
+<div data-rv="" class="st-jtabs" role="group" aria-label="Three parts of the job">
+<sc-for list="{{jtabs}}" as="j" hint-placeholder-count="3">
+<button class="st-jt {{j.cls}}" type="button" aria-pressed="{{j.on}}" onClick="{{j.pick}}"><span class="st-jtt">{{j.label}}</span><span class="st-jts">{{j.sub}}</span></button>
+</sc-for>
+</div>
+<div data-rv="" class="st-jstage">
+
+<div class="st-jp {{jAdaptCls}}">
+<div class="st-jhead">
+<div>
+<h3 class="st-jh st-jx">One master, many formats.</h3>
+<p class="st-jb st-jx d1">I took the master and adapted it to each format and placement, most often digital video ads in five aspect ratios.</p>
+</div>
+<dl class="st-jdl st-jx d2">
+<div><dt>Stays</dt><dd>The idea, the look, the message</dd></div>
+<div><dt>Changes</dt><dd>Layout, safe zones, text size, file specs</dd></div>
+<div><dt>Also</dt><dd>DOOH, TVCs and other formats</dd></div>
+</dl>
+</div>
+<div class="st-jfig st-jx d3" role="img" aria-label="One master creative from the creative team, adapted to five formats: 1:1, 4:5, 9:16, 16:9 and 1.91:1.">
+<div class="st-jrow" aria-hidden="true">
+<div class="st-jm">
+<div class="st-frb st-frm"><span class="st-poster st-pa st-pa-m"><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: 17cqw">Story</span></span><b class="st-tcode">EN</b></div>
+<p class="st-fcap"><b>Master</b><span>From the creative team</span></p>
+</div>
+<svg class="st-jarrow" width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"><path d="M0 8h34"></path><path d="M28 2l6 6-6 6"></path></svg>
+<div class="st-jfs">
+<div class="st-jfr st-jfr-a">
+<sc-for list="{{fmA}}" as="f" hint-placeholder-count="3">
+<div class="st-fr" style="--r: {{f.r}}"><div class="st-frb"><span class="st-poster st-pa {{f.pc}}"><span class="st-ptag"></span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword">Story</span></span></div><p class="st-fcap"><b>{{f.ratio}}</b><span>{{f.place}}</span></p></div>
+</sc-for>
+</div>
+<div class="st-jfr st-jfr-b">
+<sc-for list="{{fmB}}" as="f" hint-placeholder-count="2">
+<div class="st-fr" style="--r: {{f.r}}"><div class="st-frb"><span class="st-poster st-pa {{f.pc}}"><span class="st-ptag"></span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword">Story</span></span></div><p class="st-fcap"><b>{{f.ratio}}</b><span>{{f.place}}</span></p></div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+<p class="st-jcap st-jx d3">Placeholder creative, drawn for this page. The real creative is directed by Storytel’s creative team.</p>
+</div>
+
+<div class="st-jp {{jLocCls}}">
+<div class="st-jhead">
+<div>
+<h3 class="st-jh st-jx">One message, many markets.</h3>
+<p class="st-jb st-jx d1">The same creative in each market’s language. A campaign went to 10+&nbsp;markets, sometimes 20+. Text gets longer or shorter, characters change, and the layout still has to hold.</p>
+</div>
+<dl class="st-jdl st-jx d2">
+<div><dt>Stays</dt><dd>The layout and the look</dd></div>
+<div><dt>Changes</dt><dd>The words, their length, the characters</dd></div>
+<div><dt>Prep</dt><dd>Assets organised and prepared for localisation</dd></div>
+</dl>
+</div>
+<div class="st-jfig st-jx d3" role="img" aria-label="The same master creative in 12 languages, with the layout unchanged.">
+<div class="st-jloc" aria-hidden="true">
+<div class="st-jgrp">
+<div class="st-mbox"><span class="st-poster st-pa st-pa-m"><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: 17cqw">Story</span></span><b class="st-tcode">EN</b></div>
+<p class="st-fcap"><b>Master</b><span>English</span></p>
+</div>
+<svg class="st-jarrow" width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"><path d="M0 8h34"></path><path d="M28 2l6 6-6 6"></path></svg>
+<div class="st-jgrp">
+<div class="st-tiles">
+<sc-for list="{{tiles}}" as="q" hint-placeholder-count="12">
+<span class="st-tile"><span class="st-poster st-pa st-pa-m"><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{q.fs}}cqw">{{q.word}}</span></span><b class="st-tcode">{{q.code}}</b></span>
+</sc-for>
+</div>
+<p class="st-fcap"><b>12 languages</b><span>Same layout in each</span></p>
+</div>
+</div>
+</div>
+<p class="st-jcap st-jx d3">Placeholder creative, drawn for this page. The real creative is directed by Storytel’s creative team.</p>
+</div>
+
+<div class="st-jp {{jRepCls}}">
+<div class="st-jhead">
+<div>
+<h3 class="st-jh st-jx">Each campaign, a better process.</h3>
+<p class="st-jb st-jx d1">After each campaign I reviewed how it went, found the bottlenecks and the chances to improve, and took what I learned into the next one. Every campaign gave me a new insight and a new idea of what to automate.</p>
+</div>
+<dl class="st-jdl st-jx d2">
+<div><dt>Review</dt><dd>How the campaign went, step by step</dd></div>
+<div><dt>Spot</dt><dd>Bottlenecks and chances to improve</dd></div>
+<div><dt>Apply</dt><dd>The learnings, in the next campaign</dd></div>
+</dl>
+</div>
+<div class="st-jlow st-jx d3">
+<div role="img" aria-label="Four campaigns in a row, each a set of ten steps. In each campaign one step is a bottleneck. The next campaign has it improved, so more steps are improved every time.">
+<div class="st-lad" aria-hidden="true">
+<sc-for list="{{lad}}" as="r" hint-placeholder-count="4">
+<div class="st-lrow"><span class="st-lname">{{r.name}}</span><sc-for list="{{r.steps}}" as="s" hint-placeholder-count="10"><i class="st-lstep {{s.cls}}"></i></sc-for></div>
+</sc-for>
+</div>
+<div class="st-key" aria-hidden="true"><span><i class="k0"></i>A step</span><span><i class="k1"></i>A bottleneck I found</span><span><i class="k2"></i>A step I improved</span></div>
+</div>
+<div class="st-jnote">
+<p class="st-jlead">Nobody asked me to build the extension.</p>
+<p class="st-jn">At first much of the work was manual. Over time I started automating the tasks that kept coming back, with scripts and plugins. They grew into a custom After Effects extension, built to solve problems in my own daily work.</p>
+</div>
+</div>
+<p class="st-jcap st-jx d3">An illustration, not data. The real process stays with Storytel.</p>
+</div>
+
+</div>
+</section>
+
+<div id="{{sidesId}}" style="position: relative">
+<section id="{{introId}}" aria-labelledby="s-two" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 24px">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="s-two" class="st-label">Two sides</h2>
+<span class="st-label" style="color: var(--k-mu)">The work · The system</span>
+</div>
+<p data-rv="" class="st-stmt" style="margin: 0; padding-top: 24px; max-width: 20em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">I care about both the thing and the system behind the thing.</p>
+<p data-rv="" class="st-lede" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">The work shows the versions I made across markets and formats. The system shows how I think about making them at scale.</p>
+</section>
+<div class="st-switchbar">
+<div class="st-switch" role="group" aria-label="Two sides of this case study">
+<span class="st-thumb {{thumbCls}}" aria-hidden="true"></span>
+<button class="st-sw {{swWorkCls}}" type="button" aria-pressed="{{pWork}}" onClick="{{toWork}}"><span class="st-swt">The work</span><span class="st-sws">Markets and formats</span></button>
+<button class="st-sw {{swSysCls}}" type="button" aria-pressed="{{pSys}}" onClick="{{toSystem}}"><span class="st-swt">The system</span><span class="st-sws">Templates and automation</span></button>
+</div>
+</div>
+
+<sc-if value="{{isWork}}" hint-placeholder-val="{{true}}">
+<div class="st-side {{sideCls}}">
+<section aria-label="The work" style="padding: 8px clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" class="st-sel">
+<button class="st-play" type="button" aria-label="{{twLabel}}" onClick="{{twToggle}}">
+<sc-if value="{{twPaused}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></sc-if>
+<sc-if value="{{twPlaying}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16"></rect><rect x="14" y="4" width="5" height="16"></rect></svg></sc-if>
+</button>
+<div class="st-langs" role="group" aria-label="Languages">
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="12">
+<button class="st-lang {{l.cls}}" type="button" aria-pressed="{{l.on}}" aria-label="{{l.name}}" onClick="{{l.pick}}">{{l.code}}</button>
+</sc-for>
+</div>
+</div>
+<div data-rv="" class="st-selnote">
+<p aria-live="polite"><b>{{cur.name}}</b> · “{{cur.word}}” · {{cur.len}} letters</p>
+<button class="st-xlink" type="button" onClick="{{seeSystem}}">See the system behind it<svg class="st-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></button>
+</div>
+<div data-rv="" class="st-stage {{stageCls}}" id="{{stageId}}" aria-hidden="true">
+<div class="st-row st-row1">
+<sc-for list="{{places1}}" as="p" hint-placeholder-count="3">
+<figure class="st-pl {{p.cls}}">
+<div class="st-board">
+<div class="st-slats">
+<sc-for list="{{p.slats}}" as="s" hint-placeholder-count="4">
+<div class="st-slat {{s.d}}" style="transform: rotateY({{s.deg}}deg)">
+<div class="st-face st-front"><div class="st-poster st-pp-{{s.pid}}" style="left: {{s.off}}"><span class="st-ptag">{{s.ac}}</span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{s.af}}cqw">{{s.aw}}</span></div></div>
+<div class="st-face st-back"><div class="st-poster st-pp-{{s.pid}}" style="left: {{s.off}}"><span class="st-ptag">{{s.bc}}</span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{s.bf}}cqw">{{s.bw}}</span></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+<figcaption>{{p.label}}</figcaption>
+</figure>
+</sc-for>
+</div>
+<div class="st-row st-row2">
+<sc-for list="{{places2}}" as="p" hint-placeholder-count="3">
+<figure class="st-pl {{p.cls}}">
+<div class="st-board">
+<div class="st-slats">
+<sc-for list="{{p.slats}}" as="s" hint-placeholder-count="5">
+<div class="st-slat {{s.d}}" style="transform: rotateY({{s.deg}}deg)">
+<div class="st-face st-front"><div class="st-poster st-pp-{{s.pid}}" style="left: {{s.off}}"><span class="st-ptag">{{s.ac}}</span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{s.af}}cqw">{{s.aw}}</span></div></div>
+<div class="st-face st-back"><div class="st-poster st-pp-{{s.pid}}" style="left: {{s.off}}"><span class="st-ptag">{{s.bc}}</span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{s.bf}}cqw">{{s.bw}}</span></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+<figcaption>{{p.label}}</figcaption>
+</figure>
+</sc-for>
+</div>
+</div>
+<p data-rv="" class="st-cap" style="max-width: 46rem">Placeholder campaign, drawn for this page: the word for ‘story’ in 12 languages. Printed formats turn like slatted billboards; screens refresh.</p>
+<p data-rv="" class="st-cap" style="max-width: 46rem; margin-top: 8px; font-weight: 500; color: var(--k-fg)">On real examples, the credit reads: creative direction by the Storytel creative team, adaptation and localisation by me.</p>
+</section>
+
+<section aria-labelledby="s-every" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="s-every" class="st-label">Every version</h2>
+<span class="st-label" style="color: var(--k-mu); text-align: right">72 versions</span>
+</div>
+<p data-rv="" class="st-stmt" style="margin: 0; padding-top: 24px; max-width: 18em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">One layout, multiplied: 12 languages, 6 formats.</p>
+<p data-rv="" class="st-lede" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">Each row is one language in every format. Pick a row to send it to the formats above.</p>
+<div data-rv="" class="st-wall">
+<sc-for list="{{wall}}" as="r" hint-placeholder-count="12">
+<button class="st-wrow {{r.cls}}" type="button" aria-pressed="{{r.on}}" aria-label="{{r.aria}}" onClick="{{r.pick}}">
+<span class="st-wcode">{{r.code}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><span class="st-wcell st-wc-{{c.pid}}"><span class="st-poster st-pp-{{c.pid}}"><span class="st-ptag">{{c.code}}</span><span class="st-pbook"><i></i><i></i><i></i></span><span class="st-pword" style="font-size: {{c.fs}}cqw">{{c.word}}</span></span></span></sc-for>
+</button>
+</sc-for>
+</div>
+<p data-rv="" style="margin: 16px 0 0; font-size: 14px; line-height: 1.45; color: var(--k-mu)">The words run from 4 to 10 letters. The layout holds every one.</p>
+<div data-rv="" class="st-flipcta">
+<p>That’s the thing. The system behind it is one flip away.</p>
+<button class="st-flipbtn" type="button" onClick="{{toSystem}}">Flip to the system<svg class="st-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></button>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isSys}}" hint-placeholder-val="{{false}}">
+<div class="st-side {{sideCls}}">
+<section aria-label="The system" style="padding: 8px clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" class="st-lensgrid" style="margin-top: 0">
+<div>
+<div class="st-frame {{frameCls}}" id="{{frameId}}" onPointerMove="{{lensMove}}" onPointerDown="{{lensDown}}" onPointerLeave="{{lensLeave}}">
+<div class="st-cr" aria-hidden="true">
+<span class="st-f p-market">Market 07</span>
+<span class="st-f p-logo">Logo</span>
+<span class="st-f p-cover"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></span>
+<span class="st-f p-title">This line changes in every market.</span>
+<span class="st-f p-sub">So can the cover, the button and the format.</span>
+<span class="st-f p-cta">Learn more</span>
+<span class="st-f p-motion"><i class="rail"></i><i class="prog"></i><i class="kf k1"></i><i class="kf k2"></i><i class="kf k3"></i><i class="kf k4"></i></span>
+<span class="st-f p-format">16:9</span>
+</div>
+<div class="st-sys" aria-hidden="true" style="clip-path: {{lensClip}}">
+<span class="st-s p-market {{sc.market}}"><b>Market</b><em>market</em></span>
+<span class="st-s p-logo"><b>Brand</b><em>logo</em></span>
+<span class="st-s p-cover {{sc.cover}}"><b>Image</b><em>cover</em></span>
+<span class="st-s p-title {{sc.title}}"><b>Text</b><em>title</em></span>
+<span class="st-s p-sub {{sc.sub}}"><b>Text</b><em>subline</em></span>
+<span class="st-s p-cta {{sc.cta}}"><b>Button</b><em>cta</em></span>
+<span class="st-s p-motion {{sc.motion}}"><b>Motion</b><em>keyframes</em></span>
+<span class="st-s p-format {{sc.format}}"><b>Format</b><em>format</em></span>
+</div>
+<span class="st-ring" aria-hidden="true" style="left: {{lx}}%; top: {{ly}}%"></span>
+</div>
+<div class="st-parts" role="group" aria-label="Parts of the frame">
+<sc-for list="{{hots}}" as="h" hint-placeholder-count="7">
+<button class="st-part {{h.cls}}" type="button" aria-pressed="{{h.on}}" onClick="{{h.pick}}"><i aria-hidden="true"></i>{{h.name}}</button>
+</sc-for>
+<span class="st-sep" aria-hidden="true"></span>
+<button class="st-part st-part-alt" type="button" aria-pressed="{{whole}}" onClick="{{toggleWhole}}">{{wholeLabel}}</button>
+<sc-if value="{{canReset}}" hint-placeholder-val="{{false}}">
+<button class="st-part st-part-alt" type="button" onClick="{{resetLens}}">Start over</button>
+</sc-if>
+</div>
+<p class="st-cap">An illustrated frame, drawn for this page. Move the lens over it, or pick a part.</p>
+</div>
+<div class="st-panel" aria-live="polite">
+<div class="st-phead">
+<p class="st-label" style="color: var(--k-mu)">Questions found</p>
+<p class="st-label">{{foundN}} of 7</p>
+</div>
+<div class="st-dots" aria-hidden="true">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="7"><i class="{{d.cls}}"></i></sc-for>
+</div>
+<sc-if value="{{qIdle}}" hint-placeholder-val="{{true}}">
+<div class="st-qbox">
+<h3 class="st-q">Move the lens over the frame.</h3>
+<p class="st-qs">Or pick a part below it. Each part hides a question I ask before I build a template.</p>
+</div>
+</sc-if>
+<sc-for list="{{hots}}" as="h" hint-placeholder-count="1">
+<sc-if value="{{h.on}}" hint-placeholder-val="{{false}}">
+<div class="st-qbox st-in">
+<p class="st-label" style="color: var(--k-ai)">{{h.name}}</p>
+<h3 class="st-q">{{h.q}}</h3>
+</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{allFound}}" hint-placeholder-val="{{false}}">
+<div class="st-last st-in">
+<p class="st-label" style="color: var(--k-ai)">The last question</p>
+<h3 class="st-q">Which decisions still require a human?</h3>
+<p class="st-qs">What the creative should say, how it should move, and whether a version looks right. Those stay with a person. The repetitive work goes to the system.</p>
+</div>
+</sc-if>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="s-honest" style="padding: clamp(64px, 8.3vw, 120px) clamp(20px, 3.4vw, 48px) 0">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k-ln)">
+<h2 id="s-honest" class="st-label">The honest bit</h2>
+<span class="st-label" style="color: var(--k-mu)">3 questions, every task</span>
+</div>
+<p data-rv="" class="st-stmt" style="margin: 0; padding-top: 24px; max-width: 18em; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em">It changed how I work. The old way is gone for me.</p>
+<p data-rv="" class="st-lede" style="margin: 0; padding-top: 16px; max-width: 34em; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; color: var(--k-mu)">I took the approach into everything I do. Sometimes I spend a lot of time on an automation nobody needed, just because I enjoy building it. These are the questions I ask every task now.</p>
+<div data-rv="" class="st-ask">
+<div class="st-askcard">
+<div class="st-qrow">
+<p class="st-qn"><span>01</span>How often does it happen?</p>
+<div class="st-seg" role="group" aria-label="How often does it happen?">
+<sc-for list="{{freqOpts}}" as="o" hint-placeholder-count="2"><button class="st-opt {{o.cls}}" type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div class="st-qrow">
+<p class="st-qn"><span>02</span>Are the steps the same every time?</p>
+<div class="st-seg" role="group" aria-label="Are the steps the same every time?">
+<sc-for list="{{sameOpts}}" as="o" hint-placeholder-count="2"><button class="st-opt {{o.cls}}" type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div class="st-qrow">
+<p class="st-qn"><span>03</span>Does it need a creative decision?</p>
+<div class="st-seg" role="group" aria-label="Does it need a creative decision?">
+<sc-for list="{{creOpts}}" as="o" hint-placeholder-count="2"><button class="st-opt {{o.cls}}" type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+</div>
+<div class="st-verdict" aria-live="polite">
+<p class="st-label" style="color: var(--k-mu)">Verdict</p>
+<sc-if value="{{vAuto}}" hint-placeholder-val="{{true}}">
+<div class="st-in">
+<p class="st-vbig">Automate it.</p>
+<p class="st-vsub">Repetitive, predictable work belongs to a system: a script, a template or a plugin.</p>
+</div>
+</sc-if>
+<sc-if value="{{vHuman}}" hint-placeholder-val="{{false}}">
+<div class="st-in">
+<p class="st-vbig">Keep it human.</p>
+<p class="st-vsub">The creative decision stays with a person. I automate the work around it.</p>
+</div>
+</sc-if>
+<sc-if value="{{vPattern}}" hint-placeholder-val="{{false}}">
+<div class="st-in">
+<p class="st-vbig">Find the pattern first.</p>
+<p class="st-vsub">When the steps change every time, I do the work by hand until the pattern shows.</p>
+</div>
+</sc-if>
+<sc-if value="{{vOnce}}" hint-placeholder-val="{{false}}">
+<div class="st-in">
+<p class="st-vbig">Do it by hand.</p>
+<p class="st-vsub">It happens once, so a script would cost more time than it saves.</p>
+<p class="st-punch">I’ll probably automate it anyway.</p>
+</div>
+</sc-if>
+</div>
+</div>
+<div data-rv="" class="st-flipcta">
+<p>That’s the system. The thing it makes is one flip away.</p>
+<button class="st-flipbtn" type="button" onClick="{{toWork}}">Flip to the work<svg class="st-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M8 7h9v9"></path><path d="M17 7 7 17"></path></svg></button>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+
+<p style="margin: 0; padding: clamp(48px, 5.6vw, 80px) clamp(20px, 3.4vw, 48px) 0; max-width: 46em; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Every illustration and placeholder on this page is drawn for it. Processes and data stay with Storytel.</p>
+<dc-import name="CaseEnd" theme="{{theme}}" which="storytel" hint-size="100%,800px"></dc-import>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":5950}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'st' + Math.random().toString(36).slice(2, 8);
+// Parts of the illustrated frame, in % of the frame, matching the .p-* classes.
+// Each hides one question from my notes on designing motion templates for automation.
+// The eighth question shows once all 7 are found.
+this.HOTS = [
+{ id: 'title', name: 'Headline', q: 'What happens when the text gets longer?', x: 36, y: 24, w: 58, h: 27 },
+{ id: 'sub', name: 'Subline', q: 'How should the template behave with different content?', x: 36, y: 54, w: 52, h: 8 },
+{ id: 'cover', name: 'Cover', q: 'How should the assets be swapped?', x: 7, y: 22, w: 22, h: 58 },
+{ id: 'cta', name: 'Button', q: 'Which properties should be exposed?', x: 36, y: 66, w: 17, h: 9 },
+{ id: 'motion', name: 'Motion', q: 'Which parts of the animation need to be variable?', x: 7, y: 85, w: 73, h: 10 },
+{ id: 'market', name: 'Market', q: 'How should the system behave across markets?', x: 4, y: 7, w: 15, h: 8 },
+{ id: 'format', name: 'Format', q: 'Which operations can be automated?', x: 84, y: 85, w: 10, h: 9 }
+];
+this.LENS = 'clamp(52px, 13cqw, 120px)';
+// Placeholder campaign: the word for "story" in 12 languages, until the real OOH and DOOH work goes in.
+this.LANGS = [
+['EN', 'English', 'Story'], ['SV', 'Swedish', 'Berättelse'], ['FI', 'Finnish', 'Tarina'],
+['DA', 'Danish', 'Fortælling'], ['NO', 'Norwegian', 'Fortelling'], ['IS', 'Icelandic', 'Saga'],
+['NL', 'Dutch', 'Verhaal'], ['PL', 'Polish', 'Opowieść'], ['TR', 'Turkish', 'Hikâye'],
+['BG', 'Bulgarian', 'История'], ['DE', 'German', 'Geschichte'], ['EL', 'Greek', 'Ιστορία']
+];
+// Formats on the stage. Print turns its slats; screens refresh.
+// cap: the largest word size; room: the share of the poster's width the word may fill (both in cqw).
+this.FMTS = [
+{ id: 'bb', name: 'OOH', ratio: '2:1', n: 12, screen: false, cap: 14, room: 54, ar: '1.2' },
+{ id: 'd1', name: 'DOOH', ratio: '9:16', n: 4, screen: true, cap: 21, room: 84, ar: '0.34' },
+{ id: 'd2', name: 'DOOH', ratio: '9:16', n: 4, screen: true, cap: 21, room: 84, ar: '0.34' },
+{ id: 'sh', name: 'OOH', ratio: '2:3', n: 5, screen: false, cap: 19, room: 84, ar: '0.4' },
+{ id: 'so', name: 'Digital', ratio: '4:5', n: 5, screen: true, cap: 17, room: 84, ar: '0.48' },
+{ id: 'tv', name: 'TVC', ratio: '16:9', n: 10, screen: true, cap: 12.5, room: 56, ar: '1.07' }
+];
+// One fit rule for every format: the word gets smaller as it gets longer, never larger than the cap.
+this.L = this.LANGS.map((x) => {
+const len = Array.from(x[2]).length;
+const fs = {};
+this.FMTS.forEach((f) => {
+fs[f.id] = String(Math.round(Math.min(f.cap, f.room / (0.58 * len)) * 100) / 100);
+});
+return { code: x[0], name: x[1], word: x[2], len: String(len), fs: fs, fm: String(Math.round(Math.min(17, 56 / (0.58 * len)) * 100) / 100) };
+});
+// The hero track: after the creative, every version for every market. Each block is one of them.
+this.VERS = [];
+for (let i = 0; i < 36; i++) {
+const l = this.LANGS[i % 12];
+const f = this.FMTS[(i + Math.floor(i / 12)) % 6];
+this.VERS.push({ code: l[0], fmt: f.name + ' ' + f.ratio, ar: f.ar });
+}
+// The job. Three parts, one on show. The formats the master is adapted to, in two rows for a narrow page,
+// and four campaigns of ten steps for Repeat: d = steps already improved, b = the bottleneck found in that campaign.
+this.JOBS = [['adapt', 'Adapt', 'Formats'], ['loc', 'Localise', 'Markets'], ['rep', 'Repeat', 'Process']];
+this.FMA = [
+{ ratio: '1:1', place: 'Feed', r: '1', pc: 'st-pa-sq' },
+{ ratio: '4:5', place: 'Feed', r: '0.8', pc: 'st-pa-p45' },
+{ ratio: '9:16', place: 'Stories', r: '0.5625', pc: 'st-pa-v916' }
+];
+this.FMB = [
+{ ratio: '16:9', place: 'Video', r: '1.7778', pc: 'st-pa-h169' },
+{ ratio: '1.91:1', place: 'Link ads', r: '1.9091', pc: 'st-pa-w191' }
+];
+this.LAD = [
+{ n: 'Campaign 1', d: [], b: 3 },
+{ n: 'Campaign 2', d: [3], b: 7 },
+{ n: 'Campaign 3', d: [3, 7], b: 1 },
+{ n: 'Campaign 4', d: [3, 7, 1], b: 5 }
+];
+this.state = {
+side: 'work', to: 'work', leaving: false, job: 'adapt',
+lang: 0, fa: 0, fb: 1, flips: 0, twPlaying: false,
+lx: 66, ly: 38, follow: false, active: '', found: {}, whole: false,
+freq: 'often', same: 'yes', creative: 'no',
+tv: -1
+};
+this._swap = 0;
+this._tw = 0;
+this._twUser = false;
+this._raf = 0;
+this._p = null;
+this._ios = [];
+this._timers = [];
+this._stageEl = null;
+this._stageIo = null;
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+this.watchStage(0);
+}
+
+componentDidUpdate(prevProps, prevState) {
+if (prevState && prevState.side !== this.state.side && this.state.side === 'work') this.watchStage(0);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+clearTimeout(this._swap);
+clearTimeout(this._tw);
+this._timers.forEach((t) => clearTimeout(t));
+this._ios.forEach((o) => o.disconnect());
+if (this._stageIo) this._stageIo.disconnect();
+if (this._raf) cancelAnimationFrame(this._raf);
+}
+
+calm() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+later(fn, ms) {
+this._timers.push(setTimeout(fn, ms));
+}
+
+el(name) {
+return document.getElementById(this._uid + '-' + name);
+}
+
+// The stage cycles through the languages while it is on screen, until the visitor takes over.
+watchStage(k) {
+if (this.state.side !== 'work') return;
+const el = this.el('stage');
+if (!el) {
+if (k < 40) this.later(() => this.watchStage(k + 1), 150);
+return;
+}
+if (el === this._stageEl) return;
+if (this._stageIo) this._stageIo.disconnect();
+this._stageEl = el;
+this._stageIo = null;
+if (!('IntersectionObserver' in window) || this.calm()) return;
+const io = new IntersectionObserver((es) => {
+const on = es.some((e) => e.isIntersecting);
+if (on && !this._twUser) this.startCycle();
+if (!on) this.stopCycle(false);
+}, { threshold: 0.35 });
+io.observe(el);
+this._stageIo = io;
+}
+
+// Every slat has a front and a back. The hidden side takes the new language, then every slat turns once.
+setLang(j, user) {
+if (user) this.stopCycle(true);
+const st = this.state;
+if (j === st.lang) return;
+const patch = { lang: j, flips: st.flips + 1 };
+if (st.flips % 2 === 0) patch.fb = j;
+else patch.fa = j;
+this.setState(patch);
+}
+
+startCycle() {
+if (this._tw) return;
+this.setState({ twPlaying: true });
+this._tw = setTimeout(() => this.cycleStep(), 1800);
+}
+
+cycleStep() {
+this._tw = 0;
+if (!this.state.twPlaying || this.state.side !== 'work') return;
+this.setLang((this.state.lang + 1) % this.L.length, false);
+this._tw = setTimeout(() => this.cycleStep(), 2600);
+}
+
+stopCycle(user) {
+clearTimeout(this._tw);
+this._tw = 0;
+if (user) this._twUser = true;
+if (this.state.twPlaying) this.setState({ twPlaying: false });
+}
+
+pickRow(i) {
+this.setLang(i, true);
+this.later(() => {
+const el = this.el('stage');
+if (el) el.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' });
+}, 40);
+}
+
+// The two sides. The side on screen fades out and the other fades in. A flip from deep inside one side starts the other side right under the switch.
+setSide(s) {
+if (s === this.state.to) return;
+this.stopCycle(false);
+clearTimeout(this._swap);
+if (this.calm() || s === this.state.side) {
+this.setState({ side: s, to: s, leaving: false });
+this.later(() => this.toSwitch(), 30);
+return;
+}
+this.setState({ to: s, leaving: true });
+this._swap = setTimeout(() => {
+this.setState({ side: s, leaving: false });
+this.later(() => this.toSwitch(), 30);
+}, 140);
+}
+
+// When the switch is stuck at the top of the window, bring it back to where it rests, so the new side starts right under it.
+toSwitch() {
+const el = this.el('intro');
+if (!el) return;
+const b = el.getBoundingClientRect().bottom;
+if (b < 0) window.scrollBy(0, b - 4);
+}
+
+// From a word that changes length on the stage to the question behind it on the other side.
+seeSystem() {
+this.stopCycle(true);
+const h = this.HOTS[0];
+const f = Object.assign({}, this.state.found);
+f[h.id] = true;
+clearTimeout(this._swap);
+this.setState({ side: 'system', to: 'system', leaving: false, active: h.id, found: f, lx: h.x + h.w / 2, ly: h.y + h.h / 2, follow: false });
+this.later(() => {
+const el = this.el('frame');
+if (el) el.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' });
+}, 80);
+}
+
+hitAt(x, y) {
+for (let i = 0; i < this.HOTS.length; i++) {
+const h = this.HOTS[i];
+if (x >= h.x - 1 && x <= h.x + h.w + 1 && y >= h.y - 1.5 && y <= h.y + h.h + 1.5) return h.id;
+}
+return '';
+}
+
+// The lens follows the pointer, one update per frame.
+lensAt(e, follow) {
+const el = e && e.currentTarget;
+if (!el || !el.getBoundingClientRect) return;
+const r = el.getBoundingClientRect();
+if (!r.width || !r.height) return;
+const x = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+const y = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+this._p = { x: x, y: y, follow: follow };
+if (this._raf) return;
+this._raf = requestAnimationFrame(() => {
+this._raf = 0;
+const p = this._p;
+if (!p) return;
+const hit = this.hitAt(p.x, p.y);
+const patch = { lx: Math.round(p.x * 10) / 10, ly: Math.round(p.y * 10) / 10, follow: p.follow };
+if (hit && hit !== this.state.active) patch.active = hit;
+if (hit && !this.state.found[hit]) {
+const f = Object.assign({}, this.state.found);
+f[hit] = true;
+patch.found = f;
+}
+this.setState(patch);
+});
+}
+
+pick(h) {
+const f = Object.assign({}, this.state.found);
+f[h.id] = true;
+this.setState({ lx: h.x + h.w / 2, ly: h.y + h.h / 2, follow: false, active: h.id, found: f });
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+// The brand, in the place the site gives its blue. ac: the fill for marks. ae: the edge, where a fill needs one on the ground.
+// ai: the brand for text and thin lines, tuned per theme so it stays readable. ao: text on a fill.
+const K = {
+light: { ac: '#FF5C28', ae: '#FF5C28', ai: '#C83A0A', ao: '#14110F' },
+dark: { ac: '#FF5C28', ae: '#FF5C28', ai: '#FF5C28', ao: '#14110F' }
+};
+const t = T[theme];
+const k = K[theme];
+const st = this.state;
+const isWork = st.side === 'work';
+// The hero track
+const vers = this.VERS.map((x, i) => ({ i: String(i), ar: x.ar, cls: st.tv === i ? 'is-on' : '' }));
+const tvx = st.tv >= 0 ? this.VERS[st.tv] : null;
+// The lens: a square viewfinder that shows the system under the frame.
+const foundN = Object.keys(st.found).length;
+const hots = this.HOTS.map((h) => ({
+name: h.name,
+q: h.q,
+on: st.active === h.id,
+cls: (st.active === h.id ? 'is-on' : '') + (st.found[h.id] ? ' is-found' : ''),
+pick: () => this.pick(h)
+}));
+const sc = {};
+this.HOTS.forEach((h) => {
+sc[h.id] = st.active === h.id ? 'is-on' : '';
+});
+const L = this.LENS;
+const lensClip = st.whole ? 'inset(0 0 0 0)' : 'inset(calc(' + st.ly + '% - ' + L + ') calc(' + (100 - st.lx) + '% - ' + L + ') calc(' + (100 - st.ly) + '% - ' + L + ') calc(' + st.lx + '% - ' + L + '))';
+// The job: three parts, one on show
+const jtabs = this.JOBS.map((j) => ({
+label: j[1],
+sub: j[2],
+on: st.job === j[0],
+cls: st.job === j[0] ? 'is-on' : '',
+pick: () => this.setState({ job: j[0] })
+}));
+// The stage: every slat shows its slice of two posters, front and back
+const A = this.L[st.fa];
+const B = this.L[st.fb];
+const deg = String(st.flips * 180);
+const place = (f) => {
+const slats = [];
+for (let k = 0; k < f.n; k++) {
+slats.push({
+d: 'sd' + (k + 1), off: k === 0 ? '0' : '-' + (k * 100) + '%', deg: deg, pid: f.id,
+ac: A.code, aw: A.word, af: A.fs[f.id], bc: B.code, bw: B.word, bf: B.fs[f.id]
+});
+}
+return { cls: 'st-pl-' + f.id + ' n' + f.n + (f.screen ? ' st-screen' : ' st-print'), label: f.name + ' · ' + f.ratio, slats: slats };
+};
+const wall = isWork ? this.L.map((l, i) => ({
+code: l.code,
+on: st.lang === i,
+cls: st.lang === i ? 'is-on' : '',
+aria: l.name + ', ' + l.word + ', in 6 formats. Show it on the formats above.',
+pick: () => this.pickRow(i),
+cells: this.FMTS.map((f) => ({ pid: f.id, code: l.code, word: l.word, fs: l.fs[f.id] }))
+})) : [];
+// The honest bit
+const opt = (key, val, label) => ({
+label: label,
+on: st[key] === val,
+cls: st[key] === val ? 'is-on' : '',
+pick: () => this.setState({ [key]: val })
+});
+// Creative decisions stay human. One-off work stays by hand. Work that changes every time waits for its pattern.
+let v = 'auto';
+if (st.creative === 'yes') v = 'human';
+else if (st.freq === 'once') v = 'once';
+else if (st.same === 'no') v = 'pattern';
+return {
+theme: theme,
+t: t,
+k: k,
+stageId: this._uid + '-stage',
+sidesId: this._uid + '-sides',
+introId: this._uid + '-intro',
+frameId: this._uid + '-frame',
+vers: vers,
+trackRead: tvx ? 'Version ' + (st.tv + 1) + ' · ' + tvx.code + ' · ' + tvx.fmt : 'My work: adapt · organise · localise',
+trackColor: tvx ? k.ai : t.muted,
+trackMove: (e) => {
+const t = e && e.target;
+const d = t && t.getAttribute ? t.getAttribute('data-v') : null;
+const n = d === null ? -1 : Number(d);
+if (n >= 0 && n !== this.state.tv) this.setState({ tv: n });
+},
+trackOut: (e) => {
+if (e && e.pointerType === 'touch') return;
+if (this.state.tv !== -1) this.setState({ tv: -1 });
+},
+isWork: isWork,
+isSys: !isWork,
+pWork: st.to === 'work',
+pSys: st.to === 'system',
+swWorkCls: st.to === 'work' ? 'is-on' : '',
+swSysCls: st.to === 'work' ? '' : 'is-on',
+thumbCls: st.to === 'work' ? '' : 'is-sys',
+sideCls: st.leaving ? 'is-leaving' : '',
+toWork: () => this.setSide('work'),
+toSystem: () => this.setSide('system'),
+jtabs: jtabs,
+jAdaptCls: st.job === 'adapt' ? 'is-on' : '',
+jLocCls: st.job === 'loc' ? 'is-on' : '',
+jRepCls: st.job === 'rep' ? 'is-on' : '',
+fmA: this.FMA,
+fmB: this.FMB,
+tiles: this.L.map((l) => ({ code: l.code, word: l.word, fs: l.fm })),
+lad: this.LAD.map((r) => ({
+name: r.n,
+steps: Array.from({ length: 10 }, (_, i) => ({ cls: r.d.indexOf(i) >= 0 ? 'is-d' : (r.b === i ? 'is-b' : '') }))
+})),
+langs: this.L.map((l, i) => ({
+code: l.code,
+name: l.name,
+on: st.lang === i,
+cls: st.lang === i ? 'is-on' : '',
+pick: () => this.setLang(i, true)
+})),
+cur: this.L[st.lang],
+twPlaying: st.twPlaying,
+twPaused: !st.twPlaying,
+twLabel: st.twPlaying ? 'Pause the languages' : 'Play the languages',
+twToggle: () => {
+if (this.state.twPlaying) this.stopCycle(true);
+else {
+this._twUser = false;
+this.startCycle();
+}
+},
+seeSystem: () => this.seeSystem(),
+stageCls: st.flips % 2 ? 'is-b' : '',
+places1: isWork ? this.FMTS.slice(0, 3).map(place) : [],
+places2: isWork ? this.FMTS.slice(3).map(place) : [],
+wall: wall,
+lx: String(st.lx),
+ly: String(st.ly),
+lensClip: lensClip,
+frameCls: (st.follow ? 'is-follow' : '') + (st.whole ? ' is-whole' : ''),
+lensMove: (e) => this.lensAt(e, e.pointerType !== 'touch'),
+lensDown: (e) => this.lensAt(e, false),
+lensLeave: () => {
+if (this.state.follow) this.setState({ follow: false });
+},
+hots: hots,
+sc: sc,
+dots: this.HOTS.map((h) => ({ cls: st.found[h.id] ? 'is-found' : '' })),
+foundN: String(foundN),
+qIdle: !st.active,
+allFound: foundN === this.HOTS.length,
+whole: st.whole,
+wholeLabel: st.whole ? 'Back to the lens' : 'Show the whole system',
+toggleWhole: () => this.setState({ whole: !this.state.whole }),
+canReset: foundN > 0,
+resetLens: () => this.setState({ found: {}, active: '', lx: 66, ly: 38, follow: false, whole: false }),
+freqOpts: [opt('freq', 'once', 'Once'), opt('freq', 'often', 'Again and again')],
+sameOpts: [opt('same', 'yes', 'Yes'), opt('same', 'no', 'No')],
+creOpts: [opt('creative', 'yes', 'Yes'), opt('creative', 'no', 'No')],
+vAuto: v === 'auto',
+vHuman: v === 'human',
+vOnce: v === 'once',
+vPattern: v === 'pattern'
+};
+}
+}
+</script>
+</body>
+</html>

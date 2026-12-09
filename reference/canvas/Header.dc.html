@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+/* Site-wide layout, set here because every page has the header. --dm-frame is the widest the layout grows; unset, it fills any window.
+   --dm-side is the side margin every page uses: 20 to 48 px with the window, and wider once the window is wider than the frame. */
+:root{--dm-side:max(clamp(20px,3.4vw,48px),calc((100% - var(--dm-frame,100000px)) / 2 + 48px))}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+.hd a:focus,.hd button:focus,.hd-panel a:focus,.hd-panel button:focus{outline:none}
+.hd a:focus-visible,.hd button:focus-visible,.hd-panel a:focus-visible,.hd-panel button:focus-visible{outline:2px solid var(--hd-signal);outline-offset:4px}
+/* Nav. The dot is out of the flow, so no link ever moves when it appears: it sits in the gap before its label, on the left.
+   Pointing at a link draws an outline of it and pressing makes the outline solid; the filled dot only ever marks the page you are on,
+   so it moves when the next page opens, never before. Hover only where there is a pointer, so a tap leaves nothing behind. 200 ms, the ease-snap. */
+.hd-a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:17px;line-height:1;font-weight:500;-webkit-tap-highlight-color:transparent}
+.hd-dot{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;background:transparent;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1),background-color 200ms cubic-bezier(0.2,1,0.4,1),border-color 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.hd-a:hover .hd-dot{opacity:0.5;transform:scale(1)}}
+.hd-a:focus-visible .hd-dot{opacity:0.5;transform:scale(1)}
+.hd-a:active .hd-dot{opacity:1;transform:scale(1)}
+.hd-a .hd-dot[data-on="1"]{opacity:1;transform:scale(1);background:var(--hd-fill);border-color:var(--hd-edge)}
+/* The phone menu button: two bars that cross into a close mark. */
+.hd-btn{position:relative;flex:none;width:48px;height:48px;margin:0 -13px 0 0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hd-ico{position:absolute;top:0;right:0;bottom:0;left:0;display:block}
+.hd-ico i{position:absolute;left:13px;top:23px;display:block;width:22px;height:2px;background:currentColor;transform-origin:50% 50%;transition:transform 200ms cubic-bezier(0.2,1,0.4,1)}
+.hd-ico i:first-child{transform:translateY(-4px)}
+.hd-ico i:last-child{transform:translateY(4px)}
+.hd-ico[data-o="1"] i:first-child{transform:rotate(45deg)}
+.hd-ico[data-o="1"] i:last-child{transform:rotate(-45deg)}
+/* The phone menu. Opening: the panel fades in over 140 ms, then each row draws its line and lifts its word out of a mask, 45 ms apart,
+   and the square dot of the page you are on arrives last. Closing: the panel alone fades out in 160 ms, the rows stay as they are. */
+.hd-panel{opacity:0;transition:opacity 140ms linear;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.hd-panel[data-s="1"]{opacity:1}
+.hd-panel[data-s="2"]{opacity:0;transition-duration:160ms}
+.hd-list{position:relative;margin:0;padding:0;list-style:none}
+.hd-list::before,.hd-row::after{content:"";position:absolute;left:0;right:0;height:1px;background:var(--hd-line);transform:scaleX(0);transform-origin:left center;transition:transform 160ms cubic-bezier(0.2,1,0.4,1)}
+.hd-list::before{top:-1px}
+.hd-row{position:relative}
+.hd-row::after{bottom:-1px}
+.hd-panel[data-s="1"] .hd-list::before,.hd-panel[data-s="2"] .hd-list::before{transform:scaleX(1)}
+.hd-panel[data-s="1"] .hd-row::after,.hd-panel[data-s="2"] .hd-row::after{transform:scaleX(1)}
+.hd-panel[data-s="1"] .hd-list::before{transition:transform 300ms cubic-bezier(0.2,1,0.4,1) 60ms}
+.hd-panel[data-s="1"] .hd-row::after{transition:transform 300ms cubic-bezier(0.2,1,0.4,1) calc(var(--i) * 45ms + 110ms)}
+.hd-ra{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;box-sizing:border-box;min-height:76px;padding:14px 0 18px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hd-ri{position:relative;display:block;height:16px}
+.hd-n{display:block;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;color:var(--hd-muted);transition:opacity 120ms linear}
+.hd-sq{position:absolute;left:0;top:3px;display:block;width:10px;height:10px;box-sizing:border-box;border:1px solid var(--hd-edge);background:var(--hd-fill);transform:scale(0);transition:transform 160ms cubic-bezier(0.2,1,0.4,1)}
+.hd-ra[aria-current] .hd-n,.hd-ra:focus-visible .hd-n,.hd-ra:active .hd-n{opacity:0}
+.hd-ra:focus-visible .hd-sq,.hd-ra:active .hd-sq{transform:scale(1)}
+@media (hover:hover){.hd-ra:hover .hd-n{opacity:0}.hd-ra:hover .hd-sq{transform:scale(1)}}
+.hd-panel[data-s="1"] .hd-ra[aria-current] .hd-sq,.hd-panel[data-s="2"] .hd-ra[aria-current] .hd-sq{transform:scale(1)}
+.hd-panel[data-s="1"] .hd-ra[aria-current] .hd-sq{transition:transform 200ms cubic-bezier(0.2,1,0.4,1) 340ms}
+.hd-rt{display:block;overflow:hidden;font-size:clamp(36px,11.3vw,56px);line-height:1.1;font-weight:500;letter-spacing:-0.058em}
+.hd-rx{display:block;transform:translateY(110%);transition:transform 160ms cubic-bezier(0.2,1,0.4,1)}
+.hd-panel[data-s="1"] .hd-rx,.hd-panel[data-s="2"] .hd-rx{transform:none}
+.hd-panel[data-s="1"] .hd-rx{transition:transform 320ms cubic-bezier(0.2,1,0.4,1) calc(var(--i) * 45ms + 100ms)}
+.hd-ct{opacity:0}
+.hd-panel[data-s="1"] .hd-ct,.hd-panel[data-s="2"] .hd-ct{opacity:1}
+.hd-panel[data-s="1"] .hd-ct{transition:opacity 260ms cubic-bezier(0.2,1,0.4,1) 220ms}
+@media (max-height:560px){.hd-ra{min-height:60px;padding:8px 0 12px}.hd-rt{font-size:clamp(30px,9vw,44px)}}
+/* The address answers the pointer the way the links do: an outline square arrives in the gap before it. */
+.hd-mail{position:relative;display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:17px;line-height:1.45;font-weight:500}
+.hd-md{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.hd-mail:hover .hd-md{opacity:0.5;transform:scale(1)}}
+.hd-mail:focus-visible .hd-md{opacity:0.5;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.hd-md,.hd-dot,.hd-ico i,.hd-panel,.hd-list::before,.hd-row::after,.hd-sq,.hd-rx,.hd-ct,.hd-n{transition:none!important}}
+</style>
+</helmet>
+<header id="{{rootId}}" class="hd" style="--hd-signal: {{t.signal}}; --hd-fill: {{mk.fill}}; --hd-edge: {{mk.edge}}; box-sizing: border-box; height: 72px; padding: 0 var(--dm-side, clamp(20px, 3.4vw, 48px)); display: flex; justify-content: space-between; align-items: center; gap: 16px; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<a href="{{home}}" aria-label="Dimitar Slavchev, home" onMouseEnter="{{logoIn}}" onMouseLeave="{{logoOut}}" onFocus="{{logoFocus}}" onBlur="{{logoOut}}" style="display: flex; align-items: center; color: inherit; text-decoration: none">
+<dc-import name="Lockup" cap="{{cap}}" script="{{logoScript}}" switchable="{{no}}" hold="{{yes}}" hint-size="150px,19px"></dc-import>
+</a>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}">
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 28px">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<a class="hd-a" href="{{l.href}}" aria-current="{{l.aria}}" onClick="{{l.go}}"><span class="hd-dot" data-on="{{l.on}}" aria-hidden="true"></span>{{l.label}}</a>
+</sc-for>
+</nav>
+</sc-if>
+<sc-if value="{{narrow}}" hint-placeholder-val="{{false}}">
+<button id="{{btnId}}" class="hd-btn" type="button" aria-label="Open menu" aria-expanded="{{open}}" aria-haspopup="dialog" onClick="{{toggle}}"><span class="hd-ico" data-o="0" aria-hidden="true"><i></i><i></i></span></button>
+</sc-if>
+</header>
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+<div id="{{panelId}}" class="hd-panel" role="dialog" aria-modal="true" aria-label="Menu" data-s="{{ps}}" style="--hd-signal: {{t.signal}}; --hd-fill: {{mk.fill}}; --hd-edge: {{mk.edge}}; --hd-line: {{t.line}}; --hd-muted: {{t.muted}}; position: {{pPos}}; top: 0; left: 0; right: 0; bottom: {{pBottom}}; height: {{pH}}; z-index: 100; box-sizing: border-box; display: flex; flex-direction: column; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; ">
+<div style="position: sticky; top: 0; z-index: 2; flex: none; box-sizing: border-box; height: 72px; padding: 0 clamp(20px, 3.4vw, 48px); display: flex; justify-content: space-between; align-items: center; gap: 16px; background: {{t.bg}}">
+<a href="{{home}}" aria-label="Dimitar Slavchev, home" onClick="{{goHome}}" style="display: flex; align-items: center; color: inherit; text-decoration: none">
+<dc-import name="Lockup" cap="{{cap}}" script="latin" switchable="{{no}}" hold="{{yes}}" hint-size="112px,14px"></dc-import>
+</a>
+<button id="{{xId}}" class="hd-btn" type="button" aria-label="Close menu" onClick="{{toggle}}"><span class="hd-ico" data-o="{{ico}}" aria-hidden="true"><i></i><i></i></span></button>
+</div>
+<nav aria-label="Main" style="flex: none; padding: 0 clamp(20px, 3.4vw, 48px)">
+<ol class="hd-list">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<li class="hd-row" style="--i: {{l.i}}">
+<a class="hd-ra" href="{{l.href}}" aria-current="{{l.aria}}" onClick="{{l.go}}"><span class="hd-ri" aria-hidden="true"><i class="hd-sq"></i><span class="hd-n">{{l.idx}}</span></span><span class="hd-rt"><span class="hd-rx">{{l.label}}</span></span></a>
+</li>
+</sc-for>
+</ol>
+</nav>
+<div class="hd-ct" style="margin-top: auto; padding: 24px clamp(20px, 3.4vw, 48px) 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Contact</span>
+<a class="hd-mail" href="mailto:slavchev.dimitar@yahoo.com"><span class="hd-md" aria-hidden="true"></span>slavchev.dimitar@yahoo.com</a>
+</div>
+</div>
+</sc-if>
+<dc-import name="Motion" hint-size="0px,0px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"current":{"editor":"enum","options":["work","pieces","info","none"],"default":"work"},"brand":{"editor":"enum","options":["","yettel","storytel","polyglot","photo"],"default":""},"deep":{"editor":"boolean","default":false},"start":{"editor":"text","default":""},"$preview":{"width":1440,"height":72}}'>
+// The header. Work is the home page and the case studies; Pieces is the design pieces; Info is who made them.
+// Wide: the logo and 3 links, with a square dot before the page you are on. Under 720 px: the logo and a menu button.
+// `brand` tints the dot with a case study's colours. `deep` marks a page inside a section (a case study, a note):
+// its section link stays a link back to the section's own page. `start="menu"` opens the phone menu on load, for a board that shows it:
+// it then neither locks the page nor moves focus.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'hd' + Math.random().toString(36).slice(2, 8);
+this.state = { open: false, shown: false, closing: false, pending: null, logo: false };
+this._lock = null;
+this._off = null;
+this._tm = 0;
+this._key = null;
+this._back = false;
+}
+
+componentDidMount() {
+this._onResize = () => {
+if (this.state.open && !this.isNarrow()) this.finish(false);
+this.forceUpdate();
+};
+window.addEventListener('resize', this._onResize);
+// A page restored from the back/forward cache comes back with its menu closed and its dot where it was.
+this._onShow = (e) => {
+if (e && e.persisted) {
+if (this.state.open) this.finish(false);
+this.setState({ pending: null, logo: false });
+}
+};
+window.addEventListener('pageshow', this._onShow);
+if (this.props.start === 'menu' && this.isNarrow()) this.setState({ open: true, shown: false, closing: false, quiet: true });
+}
+
+componentDidUpdate() {
+const s = this.state;
+if (s.open && !s.shown && !s.closing) {
+const p = document.getElementById(this._uid + '-p');
+if (p) {
+// Let the panel paint once as it is, then bring it in, so the change is seen as a change.
+void p.offsetHeight;
+if (!s.quiet) this.isolate(p);
+this.setState({ shown: true });
+if (!s.quiet) this.focusIn();
+}
+}
+if (!s.open && this._back) {
+this._back = false;
+const b = document.getElementById(this._uid + '-b');
+if (b) {
+try {
+b.focus({ preventScroll: true });
+} catch (e) {
+b.focus();
+}
+}
+}
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+window.removeEventListener('pageshow', this._onShow);
+clearTimeout(this._tm);
+this.unlock();
+}
+
+calm() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+hoverable() {
+try {
+return window.matchMedia('(hover: hover)').matches;
+} catch (e) {
+return true;
+}
+}
+
+isNarrow() {
+return (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+}
+
+focusIn() {
+const x = document.getElementById(this._uid + '-x');
+if (!x) return;
+try {
+x.focus({ preventScroll: true });
+} catch (e) {
+x.focus();
+}
+}
+
+// The page behind the menu stays where it is and cannot be reached: no scroll, no focus, no clicks.
+lock() {
+const de = document.documentElement;
+if (!de || this._lock) return;
+const sw = Math.max(0, (window.innerWidth || 0) - (de.clientWidth || 0));
+this._lock = [de.style.overflow, de.style.paddingRight];
+de.style.overflow = 'hidden';
+if (sw) de.style.paddingRight = sw + 'px';
+if (!this._key) {
+this._key = (e) => this.onKey(e);
+document.addEventListener('keydown', this._key, true);
+}
+}
+
+unlock() {
+const de = typeof document !== 'undefined' ? document.documentElement : null;
+if (de && this._lock) {
+de.style.overflow = this._lock[0];
+de.style.paddingRight = this._lock[1];
+}
+this._lock = null;
+if (typeof document === 'undefined') return;
+if (this._key) {
+document.removeEventListener('keydown', this._key, true);
+this._key = null;
+}
+if (this._off) {
+this._off.forEach((el) => {
+try {
+el.inert = false;
+} catch (e) {}
+});
+this._off = null;
+}
+}
+
+// Everything that is not the menu cannot be focused or clicked while it is open: from the menu up to the body,
+// each level's other children are made inert, whatever the page around it is made of.
+isolate(panel) {
+if (this._off) return;
+const off = [];
+let node = panel;
+while (node && node !== document.body && node.parentElement) {
+const par = node.parentElement;
+Array.prototype.forEach.call(par.children, (c) => {
+if (c !== node && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE' && !c.inert) off.push(c);
+});
+node = par;
+}
+off.forEach((el) => {
+try {
+el.inert = true;
+} catch (e) {}
+});
+this._off = off;
+}
+
+onKey(e) {
+if (!e || !this.state.open) return;
+if (e.key === 'Escape') {
+e.preventDefault();
+this.close();
+} else if (e.key === 'Tab') {
+const d = document.getElementById(this._uid + '-p');
+if (!d) return;
+const f = Array.prototype.slice.call(d.querySelectorAll('a[href], button')).filter((x) => !x.disabled);
+if (!f.length) return;
+const a = document.activeElement;
+if (!a || !d.contains(a)) {
+e.preventDefault();
+f[0].focus();
+} else if (e.shiftKey && a === f[0]) {
+e.preventDefault();
+f[f.length - 1].focus();
+} else if (!e.shiftKey && a === f[f.length - 1]) {
+e.preventDefault();
+f[0].focus();
+}
+}
+}
+
+open() {
+if (this.state.open) return;
+this.lock();
+this.setState({ open: true, shown: false, closing: false });
+}
+
+close() {
+const s = this.state;
+if (!s.open || s.closing) return;
+if (this.calm()) {
+this.finish(true);
+return;
+}
+this.setState({ shown: false, closing: true });
+clearTimeout(this._tm);
+this._tm = setTimeout(() => this.finish(true), 190);
+}
+
+finish(back) {
+clearTimeout(this._tm);
+this.unlock();
+this._back = !!back;
+this.setState({ open: false, shown: false, closing: false, quiet: false });
+}
+
+toggle() {
+if (this.state.open) this.close();
+else this.open();
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+// A case study's colours, for the dot: [fill, edge]. The same table is in CaseTop and CaseEnd.
+const BRANDS = {
+yettel: { light: ['#B4FF00', '#002340'], dark: ['#B4FF00', '#B4FF00'] },
+storytel: { light: ['#FF5C28', '#FF5C28'], dark: ['#FF5C28', '#FF5C28'] },
+polyglot: { light: ['#D2F25F', '#0E1A14'], dark: ['#D2F25F', '#D2F25F'] },
+photo: { light: ['#E2321F', '#E2321F'], dark: ['#E2321F', '#E2321F'] }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const t = T[theme];
+const s = this.state || {};
+const bp = BRANDS[this.props.brand];
+const mk = bp ? { fill: bp[theme][0], edge: bp[theme][1] } : { fill: t.signal, edge: t.signal };
+// Work: the case studies and notes, which is also Home. Pieces: the design pieces. Info: who made them.
+let current = this.props.current ?? 'work';
+if (current === 'home' || current === 'workflow') current = 'work';
+if (current === 'about') current = 'info';
+const deep = this.props.deep === true || this.props.deep === 'true' || this.props.deep === 'yes';
+const narrow = this.isNarrow();
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+const live = typeof window !== 'undefined';
+const boxed = live && (window.innerHeight || 0) > 1300;
+const links = [
+{ key: 'work', label: 'Work', page: 'Home' },
+{ key: 'pieces', label: 'Pieces', page: 'Work' },
+{ key: 'info', label: 'Info', page: 'About' }
+].map((l, i) => {
+const here = current === l.key;
+const stay = here && !deep;
+return {
+i,
+idx: '0' + (i + 1),
+label: l.label,
+href: stay ? '#' : link(l.page),
+on: current === l.key ? '1' : '0',
+aria: here ? (deep ? 'true' : 'page') : undefined,
+// The page opens with its own dot. Nothing moves ahead of it: if a click does not open a page, no dot is left on the wrong link.
+go: () => {
+if (stay && this.state.open) this.close();
+}
+};
+});
+const home = current === 'work' && !deep ? '#' : link('Home');
+const hover = this.hoverable();
+return {
+t,
+mk,
+links,
+home,
+rootId: this._uid + '-h',
+btnId: this._uid + '-b',
+xId: this._uid + '-x',
+panelId: this._uid + '-p',
+cap: narrow ? 12 : 16,
+wide: !narrow,
+narrow,
+yes: true,
+no: false,
+open: !!s.open,
+ps: s.closing ? '2' : s.shown ? '1' : '0',
+ico: s.shown ? '1' : '0',
+pPos: boxed ? 'absolute' : 'fixed',
+pBottom: boxed ? 'auto' : '0',
+pH: boxed ? '844px' : 'auto',
+logoScript: s.logo ? 'cyrillic' : 'latin',
+logoIn: () => {
+if (hover) this.setState({ logo: true });
+},
+logoOut: () => this.setState({ logo: false }),
+logoFocus: (e) => {
+try {
+if (e && e.target && e.target.matches && e.target.matches(':focus-visible')) this.setState({ logo: true });
+} catch (err) {}
+},
+toggle: () => this.toggle(),
+goHome: () => {
+if (home === '#' && this.state.open) this.close();
+}
+};
+}
+}
+</script>
+</body>
+</html>

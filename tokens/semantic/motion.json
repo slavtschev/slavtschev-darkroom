@@ -1,0 +1,69 @@
+{
+  "motion": {
+    "quick": {
+      "$type": "transition",
+      "$description": "Hover, an arrow moving 3px, a colour change, the cursor label.",
+      "$value": {
+        "duration": "{duration.180}",
+        "easing": "{ease.out-quint}"
+      }
+    },
+    "settle": {
+      "$type": "transition",
+      "$description": "A dragged square settling onto the grid.",
+      "$value": {
+        "duration": "{duration.180}",
+        "easing": "{ease.out-quint}"
+      }
+    },
+    "swap": {
+      "$type": "transition",
+      "$description": "A phrase fading out and the next one in.",
+      "$value": {
+        "duration": "{duration.240}",
+        "easing": "{ease.out-quint}"
+      }
+    },
+    "page": {
+      "$type": "transition",
+      "$description": "Page content fades in once on arrival. The header does not move.",
+      "$value": {
+        "duration": "{duration.520}",
+        "easing": "{ease.out-page}"
+      }
+    },
+    "rise": {
+      "$type": "transition",
+      "$description": "A [data-rv] block rises in once, on first view.",
+      "$value": {
+        "duration": "{duration.640}",
+        "easing": "{ease.out-page}"
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "{duration.90}",
+      "$description": "Between the members of a sequence."
+    },
+    "delay": {
+      "$type": "duration",
+      "$value": "{duration.80}",
+      "$description": "Before a rise begins."
+    },
+    "rise-distance": {
+      "$type": "dimension",
+      "$value": "{space.12}",
+      "$description": "How far a rising block travels."
+    },
+    "nudge": {
+      "$type": "dimension",
+      "$value": "{size.3}",
+      "$description": "How far a link's arrow moves on hover or focus."
+    },
+    "none": {
+      "$type": "duration",
+      "$value": "{duration.0}",
+      "$description": "No motion. Under prefers-reduced-motion every duration becomes this, so an island still gets its transitionend and still reaches its end state."
+    }
+  }
+}

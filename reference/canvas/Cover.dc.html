@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work cover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&family=Martian+Mono:wght@500&display=swap">
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<sc-if value="{{isYettel}}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/72cb4dbad665e474d670e8a6c0df4d0c" alt="Yettel ads for phones from 7 brands, on Yettel lime" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+</sc-if>
+<sc-if value="{{isStorytel}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Storytel placeholder: the word for story in 4 languages, each set to the same width" style="position: absolute; inset: 0; background: #FF5C28; color: #14110F; box-sizing: border-box; padding: 6cqw 8cqw; display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw; font-weight: 500; line-height: 0.88; letter-spacing: -0.04em">
+<span style="font-size: 17cqw">Story</span>
+<span style="font-size: 14cqw">Tarina</span>
+<span style="font-size: 12cqw">Verhaal</span>
+<span style="font-size: 8.5cqw">Berättelse</span>
+</div>
+</sc-if>
+<sc-if value="{{isPolyglot}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Polyglot: the caret wordmark over a row of market tags" style="position: absolute; inset: 0; background: #F3F2EC; color: #0E1A14; box-sizing: border-box; padding: 8cqw; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-family: Manrope, Satoshi, system-ui, sans-serif; font-weight: 700; font-size: 12cqw; line-height: 1; letter-spacing: -0.035em; white-space: nowrap">polyglot<span style="display: inline-block; width: 0.12em; height: 0.95em; margin-left: 0.08em; vertical-align: -0.2em; background: #FF6B4A"></span></span>
+<span style="display: flex; flex-wrap: wrap; gap: 1.2cqw; font-family: 'Martian Mono', ui-monospace, monospace; font-weight: 500; font-size: 2cqw; line-height: 1; letter-spacing: 0.04em">
+<span style="padding: 0.8cqw 1.1cqw; background: #D2F25F; border: 1px solid #0E1A14">EN</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">SV</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">DE</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">FR</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">ES</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">IT</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">PL</span>
+<span style="padding: 0.8cqw 1.1cqw; border: 1px solid #0E1A14">BG</span>
+</span>
+</div>
+</sc-if>
+<sc-if value="{{isPhoto}}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photography sites: a film strip of 4 frames, the 4th circled in red" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<rect width="160" height="100" fill="#0F0F0E"></rect>
+<rect x="0" y="29" width="160" height="42" fill="#1C1B19"></rect>
+<g fill="#0F0F0E">
+<rect x="4" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="9" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="14" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="19" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="24" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="29" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="34" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="39" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="44" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="49" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="54" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="59" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="64" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="69" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="74" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="79" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="84" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="89" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="94" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="99" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="104" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="109" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="114" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="119" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="124" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="129" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="134" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="139" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="144" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="149" y="31.6" width="2.6" height="2" rx="0.5"></rect><rect x="154" y="31.6" width="2.6" height="2" rx="0.5"></rect>
+<rect x="4" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="9" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="14" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="19" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="24" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="29" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="34" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="39" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="44" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="49" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="54" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="59" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="64" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="69" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="74" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="79" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="84" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="89" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="94" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="99" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="104" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="109" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="114" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="119" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="124" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="129" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="134" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="139" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="144" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="149" y="66.4" width="2.6" height="2" rx="0.5"></rect><rect x="154" y="66.4" width="2.6" height="2" rx="0.5"></rect>
+</g>
+<g fill="#F5F4F0">
+<rect x="9" y="37" width="32" height="24"></rect>
+<rect x="45" y="37" width="32" height="24"></rect>
+<rect x="81" y="37" width="32" height="24"></rect>
+<rect x="117" y="37" width="32" height="24"></rect>
+</g>
+<g fill="#161616">
+<rect x="11" y="40" width="5" height="0.9"></rect><rect x="11" y="42.4" width="4" height="0.7"></rect><rect x="11" y="44.4" width="4.5" height="0.7"></rect>
+<rect x="49" y="39.6" width="11" height="1"></rect>
+<rect x="104" y="42" width="6" height="1.1"></rect><rect x="104" y="53.8" width="6.5" height="2.6"></rect>
+<rect x="120" y="40" width="22" height="3.2"></rect><rect x="120" y="44.6" width="15" height="3.2"></rect>
+</g>
+<g fill="#8C8A84">
+<rect x="19" y="39.5" width="20" height="19.5"></rect>
+<rect x="49" y="42.6" width="7" height="7"></rect><rect x="57.5" y="42.6" width="7" height="7"></rect><rect x="66" y="42.6" width="7" height="7"></rect>
+<rect x="49" y="51.2" width="7" height="7"></rect><rect x="57.5" y="51.2" width="7" height="7"></rect><rect x="66" y="51.2" width="7" height="7"></rect>
+<rect x="84" y="39.5" width="17" height="19.5"></rect>
+<rect x="120" y="50" width="26" height="8.5"></rect>
+</g>
+<g fill="#C9C7C1">
+<rect x="104" y="45" width="6.5" height="0.7"></rect><rect x="104" y="46.8" width="5.5" height="0.7"></rect><rect x="104" y="48.6" width="6" height="0.7"></rect>
+</g>
+<g fill="#8C8A84" font-family="'Martian Mono', ui-monospace, monospace" font-size="2" font-weight="500" letter-spacing="0.1">
+<text x="9" y="64.6">01</text><text x="45" y="64.6">02</text><text x="81" y="64.6">03</text><text x="117" y="64.6">04</text>
+</g>
+<path d="M113.5 47.5C112.8 34.5 151.2 31.2 154.4 45.4C157.4 59.3 121.4 67.6 115.6 54.2C114 50.4 117.4 45.6 125.2 43.3" fill="none" stroke="#E2321F" stroke-width="1.1" stroke-linecap="round"></path>
+</svg>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"which":{"editor":"enum","options":["yettel","storytel","polyglot","photo"],"default":"yettel"},"$preview":{"width":560,"height":350}}'>
+class Component extends DCLogic {
+renderVals() {
+const w = this.props.which ?? 'yettel';
+return {
+isYettel: w === 'yettel',
+isStorytel: w === 'storytel',
+isPolyglot: w === 'polyglot',
+isPhoto: w === 'photo'
+};
+}
+}
+</script>
+</body>
+</html>

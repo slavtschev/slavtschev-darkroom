@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.ft a:focus,.ft button:focus{outline:none}
+.ft a:focus-visible,.ft button:focus-visible{outline:2px solid var(--ft-signal);outline-offset:4px}
+/* Pointing at the address, or at Copy, brings an outline square into the gap before it, the same answer as every other link. */
+.ft-mail{position:relative}
+.ft-md{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.ft-mail:hover .ft-md{opacity:0.5;transform:scale(1)}}
+.ft-mail:focus-visible .ft-md{opacity:0.5;transform:scale(1)}
+/* Copy answers the click. The new word rises into place in 200 ms and a square dot, the site's mark, arrives beside it when the copy worked.
+   Nothing around the button moves: the dot is out of the flow, and the row is one line, or a stack up to 480 px, for every label. */
+.ft-copy{position:relative;flex:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.ft-lb{display:block}
+.ft-copy[data-sw="1"] .ft-lb{animation:ft-in 200ms cubic-bezier(0.2,1,0.4,1) backwards}
+@keyframes ft-in{from{opacity:0;transform:translateY(45%)}to{opacity:1;transform:none}}
+.ft-sq{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;background:transparent;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1),background-color 200ms cubic-bezier(0.2,1,0.4,1),border-color 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.ft-copy:hover .ft-sq{opacity:0.5;transform:scale(1)}}
+.ft-copy:focus-visible .ft-sq{opacity:0.5;transform:scale(1)}
+.ft-copy[data-st="ok"] .ft-sq{opacity:1;transform:scale(1);background:var(--ft-signal);border-color:var(--ft-signal)}
+.ft-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:480px){.ft-row{flex-direction:column;align-items:flex-start}}
+/* On the narrowest phones the address is set to fit the line instead of running past it. */
+@media (max-width:351px){.ft-mail{font-size:calc((100vw - 40px) / 13)!important}}
+@media (prefers-reduced-motion:reduce){.ft-copy[data-sw="1"] .ft-lb{animation:none}.ft-sq,.ft-md{transition:none}}
+</style>
+</helmet>
+<footer id="contact" class="ft" style="--ft-signal: {{t.signal}}; box-sizing: border-box; padding: clamp(96px, 11vw, 160px) var(--dm-side, clamp(20px, 3.4vw, 48px)) 40px; background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<h2 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase">Contact</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}; font-variant-numeric: tabular-nums">Sofia, {{time}}</span>
+</div>
+<div class="ft-row" data-rv="" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; padding-top: 24px">
+<a id="{{mailId}}" class="ft-mail" href="mailto:slavchev.dimitar@yahoo.com" style="color: inherit; text-decoration: none; font-size: clamp(24px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em"><span class="ft-md" aria-hidden="true"></span>slavchev.dimitar@yahoo.com</a>
+<button type="button" class="ft-copy" data-st="{{st}}" data-sw="{{sw}}" onClick="{{copy}}" style="padding: 0; border: 0; background: none; color: {{t.fg}}; font-family: inherit; font-size: 17px; line-height: 1; font-weight: 500; cursor: pointer"><span class="ft-sq" aria-hidden="true"></span><sc-if value="{{isIdle}}" hint-placeholder-val="{{true}}"><span class="ft-lb">Copy</span></sc-if><sc-if value="{{isOk}}" hint-placeholder-val="{{false}}"><span class="ft-lb">Copied</span></sc-if><sc-if value="{{isNo}}" hint-placeholder-val="{{false}}"><span class="ft-lb">Copy failed</span></sc-if></button>
+<span class="ft-sr" role="status" aria-live="polite">{{live}}</span>
+</div>
+<div data-rv="" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px 32px; margin-top: 64px">
+<nav aria-label="Elsewhere" style="display: flex; flex-wrap: wrap; gap: 12px 28px">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="5">
+<a href="{{l.href}}" onMouseEnter="{{l.enter}}" onMouseLeave="{{l.leave}}" onFocus="{{l.enter}}" onBlur="{{l.leave}}" style="display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-size: 17px; line-height: 1; font-weight: 500">{{l.label}}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block; transform: {{l.move}}; transition: {{motion}}"><path d="{{l.p1}}"></path><path d="{{l.p2}}"></path></svg></a>
+</sc-for>
+</nav>
+<span style="font-size: 15px; line-height: 1.45; color: {{t.muted}}">© 2026 Dimitar Slavchev</span>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":420}}'>
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'ft' + Math.random().toString(36).slice(2, 8);
+this._ct = 0;
+}
+componentDidMount() {
+this._tick = setInterval(() => this.forceUpdate(), 30000);
+}
+componentWillUnmount() {
+clearInterval(this._tick);
+clearTimeout(this._ct);
+}
+
+// Copy tells the truth. The button says Copied only when the browser says the copy happened. If the clipboard is closed to the page,
+// the older copy command is tried; if that fails too, the button says so, and the address is selected, ready for the keyboard.
+copyAddress() {
+const text = 'slavchev.dimitar@yahoo.com';
+const finish = (ok) => {
+clearTimeout(this._ct);
+if (!ok) this.selectAddress();
+this.setState({ st: ok ? 'ok' : 'no', sw: true });
+this._ct = setTimeout(() => this.setState({ st: 'idle' }), ok ? 1800 : 2600);
+};
+const legacy = () => {
+let ok = false;
+const prev = document.activeElement;
+try {
+const ta = document.createElement('textarea');
+ta.value = text;
+ta.setAttribute('readonly', '');
+ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+document.body.appendChild(ta);
+ta.select();
+ta.setSelectionRange(0, text.length);
+ok = document.execCommand('copy') === true;
+document.body.removeChild(ta);
+} catch (e) {
+ok = false;
+}
+try {
+if (prev && prev.focus) prev.focus({ preventScroll: true });
+} catch (e) {}
+return ok;
+};
+let p = null;
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) p = navigator.clipboard.writeText(text);
+} catch (e) {
+p = null;
+}
+if (p && p.then) p.then(() => finish(true), () => finish(legacy()));
+else finish(legacy());
+}
+
+selectAddress() {
+try {
+const a = document.getElementById(this._uid + '-m');
+const sel = window.getSelection();
+if (!a || !sel) return;
+const r = document.createRange();
+r.selectNodeContents(a);
+sel.removeAllRanges();
+sel.addRange(r);
+} catch (e) {}
+}
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const t = T[this.props.theme === 'dark' ? 'dark' : 'light'];
+const s = this.state || {};
+let time = '';
+try {
+time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', minute: '2-digit' }).format(new Date());
+} catch (e) {
+time = '';
+}
+let reduce = false;
+try {
+reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+reduce = false;
+}
+const OUT = { p1: 'M8 7h9v9', p2: 'M17 7 7 17', dx: 3, dy: -3 };
+const DOWN = { p1: 'M12 4v15', p2: 'm6 13 6 6 6-6', dx: 0, dy: 3 };
+const items = [
+{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/slavtschev/', icon: OUT },
+{ label: 'Dribbble', href: 'https://dribbble.com/slavtschev', icon: OUT },
+{ label: 'GitHub', href: 'https://github.com/slavtschev', icon: OUT },
+{ label: 'Instagram', href: 'https://www.instagram.com/slavtschev/', icon: OUT },
+{ label: 'CV', href: '#cv', icon: DOWN }
+];
+const links = items.map((it, i) => {
+const on = s.hover === i;
+return {
+label: it.label,
+href: it.href,
+p1: it.icon.p1,
+p2: it.icon.p2,
+move: on ? 'translate(' + it.icon.dx + 'px, ' + it.icon.dy + 'px)' : 'none',
+enter: () => this.setState({ hover: i }),
+leave: () => this.setState({ hover: null })
+};
+});
+const st = s.st === 'ok' || s.st === 'no' ? s.st : 'idle';
+return {
+t,
+time,
+links,
+mailId: this._uid + '-m',
+copy: () => this.copyAddress(),
+st,
+sw: s.sw ? '1' : '0',
+isIdle: st === 'idle',
+isOk: st === 'ok',
+isNo: st === 'no',
+live: st === 'ok' ? 'Email address copied' : st === 'no' ? 'Copy failed. The address is selected.' : '',
+motion: reduce ? 'none' : 'transform 200ms cubic-bezier(0.2, 1, 0.4, 1)'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+{
+  "type": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif",
+        "$description": "The self-hosting licence for Satoshi is unconfirmed (CLAUDE.md §2). Until it is, the stack falls through to system-ui on its own. Dropping Satoshi is an edit to this one line."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "ui-monospace, 'SF Mono', Menlo, monospace",
+        "$description": "Code blocks in notes and case bodies only."
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Titles, names, links."
+      }
+    },
+    "size": {
+      "display": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.44}",
+          "max": "{size.220}"
+        }
+      },
+      "title": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.36}",
+          "max": "{size.88}"
+        }
+      },
+      "statement": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.26}",
+          "max": "{size.40}"
+        }
+      },
+      "heading": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.22}",
+          "max": "{size.32}"
+        }
+      },
+      "lead": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.19}",
+          "max": "{size.24}"
+        }
+      },
+      "text": {
+        "$type": "fluid",
+        "$value": {
+          "min": "{size.17}",
+          "max": "{size.18}"
+        }
+      },
+      "small": {
+        "$type": "dimension",
+        "$value": "{size.17}"
+      },
+      "chip": {
+        "$type": "dimension",
+        "$value": "{size.15}"
+      },
+      "label": {
+        "$type": "dimension",
+        "$value": "{size.12}"
+      }
+    },
+    "display": {
+      "$type": "typography",
+      "$description": "The Home hero line, and nothing else. Its island measures the line and sets the final size; this is the range it works inside.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.display}",
+        "lineHeight": 0.94,
+        "weight": "{type.weight.medium}",
+        "tracking": "-0.058em"
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$description": "Page titles: a note, a case study, the 404.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.title}",
+        "lineHeight": 0.98,
+        "weight": "{type.weight.medium}",
+        "tracking": "-0.045em"
+      }
+    },
+    "statement": {
+      "$type": "typography",
+      "$description": "Intros, card names, the email address, Found.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.statement}",
+        "lineHeight": 1.1,
+        "weight": "{type.weight.medium}",
+        "tracking": "-0.03em"
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$description": "Section headings inside notes and tab panels.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.heading}",
+        "lineHeight": 1.12,
+        "weight": "{type.weight.medium}",
+        "tracking": "-0.03em"
+      }
+    },
+    "lead": {
+      "$type": "typography",
+      "$description": "An opening paragraph.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.lead}",
+        "lineHeight": 1.4,
+        "weight": "{type.weight.regular}",
+        "tracking": "0"
+      }
+    },
+    "text": {
+      "$type": "typography",
+      "$description": "Everything read. Measure at most 30em. In long reading use type.read instead.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.text}",
+        "lineHeight": 1.45,
+        "weight": "{type.weight.regular}",
+        "tracking": "0"
+      }
+    },
+    "read": {
+      "$type": "typography",
+      "$description": "Text at long-reading leading: note and case-study bodies.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.text}",
+        "lineHeight": 1.6,
+        "weight": "{type.weight.regular}",
+        "tracking": "0"
+      }
+    },
+    "small": {
+      "$type": "typography",
+      "$description": "Navigation, links, years. Set solid — it is always a single line.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.small}",
+        "lineHeight": 1,
+        "weight": "{type.weight.medium}",
+        "tracking": "0"
+      }
+    },
+    "chip": {
+      "$type": "typography",
+      "$description": "Small at chip size: inside a Chip's hairline box.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.chip}",
+        "lineHeight": 1,
+        "weight": "{type.weight.medium}",
+        "tracking": "0"
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$description": "Section heads and meta. Uppercase, tracked out. Never a sentence.",
+      "$value": {
+        "family": "{type.family.sans}",
+        "size": "{type.size.label}",
+        "lineHeight": "16px",
+        "weight": "{type.weight.medium}",
+        "tracking": "0.08em",
+        "transform": "uppercase"
+      }
+    },
+    "measure": {
+      "text": {
+        "$type": "dimension",
+        "$value": "30em",
+        "$description": "The widest a read line may be."
+      }
+    }
+  }
+}

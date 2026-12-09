@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card, an image that becomes a loop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+/* Pointing at a card brings a square into the gap before its title: an outline, or the case study's own colours when it has them. A card without a page (no href) stays still. */
+.cd-dot{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid var(--cd-edge,currentColor);background:var(--cd-fill,transparent);opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}
+@media (hover:hover){.cd-card[href]:hover .cd-dot{opacity:1;transform:scale(1)}}
+.cd-card:focus-visible .cd-dot{opacity:1;transform:scale(1)}
+.cd-card:focus-visible{outline:2px solid var(--cd-signal);outline-offset:4px}
+/* The image and the loop share one stage. The loop starts on the same frame as the image, so the cut is only felt as motion. */
+.cd-stage{position:absolute;inset:0;transition:transform 700ms cubic-bezier(.2,1,.4,1)}
+.cd-clip{opacity:0;transition:opacity 280ms cubic-bezier(.2,1,.4,1)}
+.cd-light,.cd-depth{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 420ms cubic-bezier(.2,1,.4,1)}
+/* Light falls from where the pointer is: a wide, soft highlight on the surface. */
+.cd-light{background:radial-gradient(58% 72% at var(--cd-x, 50%) var(--cd-y, 40%),rgba(255,255,255,.42),rgba(255,255,255,0) 72%);mix-blend-mode:soft-light}
+/* Depth: the edges settle back a little. */
+.cd-depth{background:radial-gradient(130% 130% at 50% 42%,rgba(0,0,0,0) 60%,rgba(0,0,0,.2) 100%)}
+.cd-media[data-on="1"] .cd-clip{opacity:1}
+.cd-media[data-on="1"] .cd-stage{transform:scale(1.014)}
+.cd-media[data-on="1"] .cd-light,.cd-media[data-on="1"] .cd-depth{opacity:1}
+@media (prefers-reduced-motion:reduce){.cd-stage,.cd-clip,.cd-light,.cd-depth,.cd-dot{transition:none}}
+</style>
+</helmet>
+<a id="{{uid}}" class="cd-card" href="{{href}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}" onFocus="{{focus}}" onBlur="{{leave}}" onPointerMove="{{move}}" style="--cd-signal: {{t.signal}}; --cd-fill: {{dotFill}}; --cd-edge: {{dotEdge}}; display: flex; flex-direction: column; gap: {{gap}}; height: {{rootH}}; color: {{t.fg}}; text-decoration: none; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<span id="{{mediaId}}" class="cd-media" style="position: relative; display: block; flex: {{mediaFlex}}; min-height: 0; aspect-ratio: {{ratio}}; overflow: hidden; background: {{bg}}">
+<span class="cd-stage">
+<sc-if value="{{hasPoster}}" hint-placeholder-val="{{true}}">
+<img src="{{poster}}" alt="{{alt}}" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{pos}}">
+</sc-if>
+<sc-if value="{{noPoster}}" hint-placeholder-val="{{false}}">
+<span aria-hidden="true" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">[Cover image and loop]</span>
+</sc-if>
+<sc-if value="{{hasClip}}" hint-placeholder-val="{{true}}">
+<video id="{{videoId}}" class="cd-clip" src="{{clip}}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{pos}}; pointer-events: none"></video>
+</sc-if>
+</span>
+<span class="cd-depth" aria-hidden="true"></span>
+<span class="cd-light" aria-hidden="true"></span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span class="cd-title" style="position: relative; font-size: {{titleSize}}; line-height: 1.1; font-weight: 500; letter-spacing: {{titleLs}}"><span class="cd-dot" aria-hidden="true"></span>{{title}}</span><span style="font-size: 17px; line-height: 1; color: {{t.muted}}; font-variant-numeric: tabular-nums; white-space: nowrap">{{years}}</span></span>
+<span style="max-width: {{lineMax}}; font-size: {{lineSize}}; line-height: 1.45; color: {{t.muted}}; text-wrap: pretty">{{line}}</span>
+</span>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"href":{"editor":"text","default":"#"},"title":{"editor":"text","default":"Yettel"},"years":{"editor":"text","default":"2018–2024"},"line":{"editor":"text","default":"Ads and campaigns, and the design process behind them."},"poster":{"editor":"text","default":"/_blob/72cb4dbad665e474d670e8a6c0df4d0c"},"clip":{"editor":"text","default":""},"alt":{"editor":"text","default":""},"bg":{"editor":"text","default":"#002340"},"size":{"editor":"enum","options":["","lead"],"default":""},"ratio":{"editor":"text","default":"16 / 10"},"fill":{"editor":"text","default":""},"pos":{"editor":"text","default":"50% 50%"},"dot":{"editor":"text","default":""},"edge":{"editor":"text","default":""},"$preview":{"width":660,"height":560}}'>
+// A card is an image. On hover, with a pointer and without reduced motion, the image turns into a short looping clip.
+// Two empty states, for a case study that is listed before it is ready: no poster shows a [Cover image and loop] slot, and an empty href makes the card plain text, not a link.
+// The clip is a plain video file: to use a real preview, give the card its file as `clip`. Nothing else changes.
+// A clip should open on the same frame as the image and be a few seconds long, muted.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'cd' + Math.random().toString(36).slice(2, 8);
+this._on = false;
+this._off = 0;
+this._w = 0;
+this._raf = 0;
+}
+
+componentDidMount() {
+this.hook(0);
+}
+
+componentWillUnmount() {
+clearTimeout(this._off);
+clearTimeout(this._w);
+cancelAnimationFrame(this._raf);
+if (this._io) this._io.disconnect();
+}
+
+// Previews exist only for a visitor with a pointer who has not asked for less motion.
+ok() {
+try {
+return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover)').matches;
+} catch (e) {
+return false;
+}
+}
+
+vid() {
+return document.getElementById(this._uid + '-v');
+}
+
+box() {
+return document.getElementById(this._uid + '-m');
+}
+
+// The clip is fetched when the card is near the screen, so it is ready by the time a pointer arrives.
+hook(k) {
+if (!this.props.clip) return;
+const v = this.vid();
+if (!v) {
+if (k < 40) this._w = setTimeout(() => this.hook(k + 1), 150);
+return;
+}
+if (!this.ok()) return;
+if (!('IntersectionObserver' in window)) return;
+this._io = new IntersectionObserver((es) => {
+if (!es.some((e) => e.isIntersecting)) return;
+v.preload = 'auto';
+v.load();
+this._io.disconnect();
+}, { rootMargin: '240px' });
+this._io.observe(v);
+}
+
+enter() {
+if (!this.ok()) return;
+const v = this.vid();
+const m = this.box();
+if (!v || !m) return;
+this._on = true;
+clearTimeout(this._off);
+v.preload = 'auto';
+const show = () => {
+if (this._on) m.setAttribute('data-on', '1');
+};
+const p = v.play();
+if (p && p.then) p.then(show).catch(() => {});
+else show();
+}
+
+leave() {
+this._on = false;
+const m = this.box();
+if (m) m.removeAttribute('data-on');
+clearTimeout(this._off);
+// After the fade, the clip rewinds to its first frame, which is the image.
+this._off = setTimeout(() => {
+const v = this.vid();
+if (v && !this._on) {
+v.pause();
+try {
+v.currentTime = 0;
+} catch (e) {}
+}
+}, 300);
+}
+
+// Keyboard focus counts as pointing.
+focus(e) {
+try {
+if (e && e.target && e.target.matches && e.target.matches(':focus-visible')) this.enter();
+} catch (err) {}
+}
+
+move(e) {
+const m = this.box();
+if (!m || !e || !this._on) return;
+const cx = e.clientX;
+const cy = e.clientY;
+cancelAnimationFrame(this._raf);
+this._raf = requestAnimationFrame(() => {
+const r = m.getBoundingClientRect();
+if (!r.width || !r.height) return;
+const x = Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100));
+const y = Math.max(0, Math.min(100, ((cy - r.top) / r.height) * 100));
+m.style.setProperty('--cd-x', x.toFixed(1) + '%');
+m.style.setProperty('--cd-y', y.toFixed(1) + '%');
+});
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const p = this.props;
+const lead = p.size === 'lead';
+return {
+t: T[theme],
+uid: this._uid,
+mediaId: this._uid + '-m',
+videoId: this._uid + '-v',
+// An empty href means the case study has no page yet: the card is not a link and does not react to the pointer.
+href: p.href === '' ? null : (p.href ?? '#'),
+title: p.title ?? '',
+years: p.years ?? '',
+line: p.line ?? '',
+poster: p.poster ?? '',
+alt: p.alt ?? '',
+bg: p.poster ? (p.bg || '#002340') : T[theme].raised,
+hasPoster: !!p.poster,
+noPoster: !p.poster,
+clip: p.clip ?? '',
+hasClip: !!p.clip,
+// The lead of a list is the same card, set larger: a taller crop, a bigger name, a longer line. Nothing is added to it.
+// `ratio` is the crop of the cover, `pos` where the crop is anchored, and `fill` lets the cover take the height its neighbours leave.
+gap: lead ? '20px' : '16px',
+rootH: p.fill ? '100%' : 'auto',
+mediaFlex: p.fill ? '1 1 auto' : '0 1 auto',
+ratio: p.ratio || '16 / 10',
+pos: p.pos || '50% 50%',
+titleSize: lead ? 'clamp(32px, 4.2vw, 64px)' : 'clamp(26px, 2.8vw, 40px)',
+titleLs: lead ? '-0.035em' : '-0.03em',
+lineMax: lead ? '36em' : '30em',
+lineSize: lead ? 'clamp(18px, 1.5vw, 22px)' : 'clamp(17px, 1.25vw, 18px)',
+dotFill: p.dot || 'transparent',
+dotEdge: p.edge || p.dot || 'currentColor',
+enter: () => this.enter(),
+leave: () => this.leave(),
+focus: (e) => this.focus(e),
+move: (e) => this.move(e)
+};
+}
+}
+</script>
+</body>
+</html>

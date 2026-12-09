@@ -1,0 +1,32 @@
+{
+  "color": {
+    "surface": {
+      "$type": "color",
+      "$value": "{color.grey.950}"
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{color.grey.900}"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{color.grey.800}"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.grey.400}"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.grey.100}"
+    },
+    "signal": {
+      "$type": "color",
+      "$value": "{color.blue.400}"
+    },
+    "on-signal": {
+      "$type": "color",
+      "$value": "{color.grey.950}"
+    }
+  }
+}

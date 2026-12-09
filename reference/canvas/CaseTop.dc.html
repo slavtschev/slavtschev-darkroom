@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case study top</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+/* The case study's own colours, in small amounts: a square before the label, and a short rule on the label's hairline, in the brand's colours. The rule draws on arrival, after the label has risen. */
+@keyframes dm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dm-in{animation:dm-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+@keyframes ct-draw{from{transform:scaleX(0)}to{transform:none}}
+.ct-rule{position:relative}
+.ct-rule::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--ct-rule);transform-origin:left center;animation:ct-draw 640ms cubic-bezier(0.22,0.61,0.36,1) 400ms backwards}
+@media (prefers-reduced-motion:reduce){.dm-in,.ct-rule::after{animation:none}}
+</style>
+</helmet>
+<section aria-labelledby="case-title" style="box-sizing: border-box; padding: clamp(64px, 6.7vw, 96px) clamp(20px, 3.4vw, 48px) clamp(48px, 5.6vw, 80px); background: {{t.bg}}; color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<div class="ct-rule dm-in" style="--i: 0; --ct-rule: {{b.rule}}; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid {{t.line}}">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase"><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; margin-right: 10px; box-sizing: border-box; border: 1px solid {{b.edge}}; background: {{b.fill}}; vertical-align: -1px"></span>Case study · {{c.idx}} / 04</span>
+<a href="{{home}}" onMouseEnter="{{backEnter}}" onMouseLeave="{{backLeave}}" onFocus="{{backEnter}}" onBlur="{{backLeave}}" style="display: inline-flex; align-items: center; gap: 6px; color: {{t.muted}}; text-decoration: none; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" style="display: block; transform: {{backMove}}; transition: {{motion}}"><path d="M20 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>All case studies</a>
+</div>
+<div style="display: grid; grid-template-columns: {{cols}}; column-gap: 24px; row-gap: 32px; padding-top: 24px; align-items: start">
+<h1 id="case-title" class="dm-in" style="--i: 1; margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">{{c.title}}</h1>
+<dl class="dm-in" style="--i: 2; margin: 0; display: grid; grid-template-columns: {{dlCols}}; column-gap: 24px; row-gap: 16px">
+<div style="display: grid; grid-template-columns: {{metaCols}}; column-gap: 16px; row-gap: 8px; align-items: baseline; min-width: 0">
+<dt style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Years</dt>
+<dd style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-variant-numeric: tabular-nums">{{c.years}}</dd>
+</div>
+<div style="display: grid; grid-template-columns: {{metaCols}}; column-gap: 16px; row-gap: 8px; align-items: baseline; min-width: 0">
+<dt style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">Type</dt>
+<dd style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">{{c.type}}</dd>
+</div>
+<div style="display: grid; grid-template-columns: {{metaCols}}; column-gap: 16px; row-gap: 8px; align-items: baseline; min-width: 0">
+<dt style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.muted}}">My part</dt>
+<dd style="margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45">{{c.part}}</dd>
+</div>
+</dl>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"which":{"editor":"enum","options":["yettel","storytel","polyglot","photo"],"default":"yettel"},"$preview":{"width":1440,"height":320}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const BRANDS = {
+yettel: { light: { fill: '#B4FF00', edge: '#002340', rule: '#002340' }, dark: { fill: '#B4FF00', edge: '#B4FF00', rule: '#B4FF00' } },
+storytel: { light: { fill: '#FF5C28', edge: '#FF5C28', rule: '#FF5C28' }, dark: { fill: '#FF5C28', edge: '#FF5C28', rule: '#FF5C28' } },
+polyglot: { light: { fill: '#D2F25F', edge: '#0E1A14', rule: '#0E1A14' }, dark: { fill: '#D2F25F', edge: '#D2F25F', rule: '#D2F25F' } },
+photo: { light: { fill: '#E2321F', edge: '#E2321F', rule: '#E2321F' }, dark: { fill: '#E2321F', edge: '#E2321F', rule: '#E2321F' } }
+};
+const CASES = {
+yettel: { idx: '01', title: 'Yettel', years: '2018–2024', type: 'In-house, creative production', part: 'Ads and campaigns, and the design process behind them' },
+storytel: { idx: '02', title: 'Storytel', years: '2024–now', type: 'In-house', part: 'Video production and automation' },
+polyglot: { idx: '03', title: 'Polyglot', years: '2026', type: 'A real extension, then a concept', part: 'Built the extension. Designed the brand and the web platform' },
+photo: { idx: '04', title: 'Photography sites', years: 'Since 2021', type: 'Independent', part: 'Web design and low-code' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const c = CASES[this.props.which] || CASES.yettel;
+const b = (BRANDS[this.props.which] || BRANDS.yettel)[theme];
+const s = this.state || {};
+const narrow = (typeof window !== 'undefined' ? window.innerWidth : 1440) < 720;
+let reduce = false;
+try {
+reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+reduce = false;
+}
+const link = (base) => base + (narrow ? '-phone' : '') + (theme === 'dark' ? '-dark' : '') + '.dc.html';
+return {
+t: T[theme],
+c,
+b,
+home: link('Home'),
+cols: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 4fr) minmax(0, 8fr)',
+dlCols: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr)',
+metaCols: narrow ? '88px minmax(0, 1fr)' : 'minmax(0, 1fr)',
+backMove: s.back ? 'translateX(-4px)' : 'none',
+backEnter: () => this.setState({ back: true }),
+backLeave: () => this.setState({ back: false }),
+motion: reduce ? 'none' : 'transform 200ms cubic-bezier(0.2, 1, 0.4, 1)'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+---
+/**
+ * PageLayout — a page of sections inside the frame.
+ *
+ * Header, Menu and Footer land here in phase 2. Until then this is the frame,
+ * the main landmark and the section rhythm, which is what every page needs from
+ * it either way.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <main id="main" class="page wrap stack" data-gap="section">
+    <slot />
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    /*
+     * The content column is the container sections size themselves against, so
+     * a component can ask about the space it actually has rather than about the
+     * viewport (CLAUDE.md §6.2: container queries first).
+     */
+    container: page / inline-size;
+    padding-block: var(--space-section-minor) var(--space-section);
+  }
+</style>

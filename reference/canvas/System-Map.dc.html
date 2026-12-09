@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System, 01 Map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sy{width:1440px;box-sizing:border-box;padding:56px 48px 64px;background:#FFFFFF;color:#161616;font-family:Satoshi,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:96px}
+.sy p,.sy h1,.sy h2{margin:0}
+.lb{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.mu{color:#6B6B6B}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-bottom:12px;border-bottom:1px solid #DADADA}
+.shead{padding-bottom:12px;border-bottom:1px solid #161616}
+.row{padding:12px 0;border-bottom:1px solid #DADADA;align-items:baseline}
+.t15{font-size:15px;line-height:1.45}
+.t18{font-size:18px;line-height:1.35;font-weight:500}
+.say{font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-0.015em;max-width:46em}
+.sq{display:inline-block;width:8px;height:8px;margin-right:8px;vertical-align:1px}
+</style>
+</helmet>
+<div class="sy">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div class="head"><p class="lb">v2 System · 01 Map</p><p class="lb mu">Pages, the parts they share, and what feeds them</p></div>
+<h1 style="max-width: 22em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance">Every page is the header, a stack of sections, and the footer.</h1>
+</div>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div class="shead" style="display: flex; justify-content: space-between; align-items: baseline"><p class="lb">Pages</p><p class="lb mu"><span class="sq" style="background: #161616"></span>Shared part<span style="display: inline-block; width: 24px"></span><span class="sq" style="outline: 1px solid #6B6B6B; outline-offset: -1px"></span>Only on this page</p></div>
+<div class="g12" style="row-gap: 64px">
+<sc-for list="{{pages}}" as="pg" hint-placeholder-count="6">
+<div style="grid-column: span 4; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #161616">
+<p style="font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">{{pg.name}}</p>
+<p class="lb mu">{{pg.addr}}</p>
+<p class="t15 mu">{{pg.file}}</p>
+</div>
+<sc-for list="{{pg.rows}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; padding: 10px 0; border-bottom: 1px solid #DADADA; align-items: baseline">
+<span class="sq" style="background: {{r.fill}}; outline: 1px solid {{r.edge}}; outline-offset: -1px"></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="t15" style="font-weight: 500">{{r.name}}</span><span class="t15 mu">{{r.feed}}</span></span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column">
+<div class="g12 shead">
+<p class="lb" style="grid-column: 1 / 3">Part</p>
+<p class="lb mu" style="grid-column: 3 / 5">File</p>
+<p class="lb mu" style="grid-column: 5 / 7">Used on</p>
+<p class="lb mu" style="grid-column: 7 / 10">Takes</p>
+<p class="lb mu" style="grid-column: 10 / 13">Fed by</p>
+</div>
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="12">
+<div class="g12 row">
+<span class="t18" style="grid-column: 1 / 3">{{p.name}}</span>
+<span class="t15 mu" style="grid-column: 3 / 5">{{p.file}}</span>
+<span class="t15" style="grid-column: 5 / 7">{{p.on}}</span>
+<span class="t15" style="grid-column: 7 / 10">{{p.takes}}</span>
+<span class="t15 mu" style="grid-column: 10 / 13">{{p.feed}}</span>
+</div>
+</sc-for>
+<p class="say" style="padding-top: 24px">Parts take content and decide nothing about it. Pages decide the order. The content itself is on the next board.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2440}}'>
+// The site as it is built today: 6 kinds of page, the parts they share, and where each part's content comes from.
+// "Fed by" names a collection, a page or the settings on the Content board.
+class Component extends DCLogic {
+renderVals() {
+const P = (name, feed) => ({ name, feed, fill: '#161616', edge: '#161616' });
+const L = (name, feed) => ({ name, feed, fill: 'transparent', edge: '#6B6B6B' });
+const pages = [
+{ name: 'Work', addr: '/', file: 'Home', rows: [P('Header', 'Settings'), P('Hero: hand and system', 'Work page'), P('Case studies, 4 cards', 'Case studies'), P('Notes, 2 rows', 'Notes'), P('Footer', 'Settings')] },
+{ name: 'Pieces', addr: '/work', file: 'Work', rows: [P('Header', 'Settings'), L('Filters by type', 'Piece types'), L('The board, 3 per row', 'Pieces'), L('Viewer, opened by a click', 'Pieces'), P('Footer', 'Settings')] },
+{ name: 'Info', addr: '/about', file: 'About', rows: [P('Header', 'Settings'), P('Found', 'Info page'), P('Three squares', 'Info page'), L('Roles', 'Roles'), L('Tools', 'Tools'), L('Outside work', 'Photographs'), P('Footer', 'Settings')] },
+{ name: 'Case study', addr: '/workflow/<name>', file: 'Yettel, Storytel, Polyglot, Photography', rows: [P('Header, in the case study’s colours', 'Settings and the case study'), P('Case top', 'The case study'), L('The case: its own hero and devices', 'The case study’s body'), P('Case end: 4 lines, then Next', 'Case studies'), P('Footer', 'Settings')] },
+{ name: 'Note', addr: '/notes/<name>', file: 'Note', rows: [P('Header', 'Settings'), L('Title, line, tags, reading time', 'The note'), L('Contents and body', 'The note'), P('Related, 1 row', 'A case study or a note'), P('Footer', 'Settings')] },
+{ name: '404', addr: 'Any missing address', file: 'NotFound', rows: [P('Header', 'Settings'), L('The message', '404 page'), P('Every page, 8 rows', 'Pages, case studies, notes'), P('Footer', 'Settings')] }
+];
+const parts = [
+['Header', 'Header', 'Every page', 'The current page; a case study’s colours', 'Settings'],
+['Footer', 'Footer', 'Every page', 'Nothing', 'Settings'],
+['Hand and system', 'SnapPanes', 'Work', 'Nothing', 'Work page'],
+['Card', 'Card', 'Work', 'Title, years, line, cover, colours, address. Empty address: listed, not linked. No cover: a slot', 'Case study'],
+['Row', 'Row', 'Work, Note, Case end, 404', 'Number, title, line, years, address, colours. Empty address: a plain row', 'Case study, note, page'],
+['Found', 'Found', 'Info', 'A paragraph with its found words marked; name and role', 'Info page'],
+['Three squares', 'ThreeSquares', 'Info', 'Where the squares are; a phrase for each overlap, the statement and its 4 lines', 'Info page'],
+['Case top', 'CaseTop', 'Every case study', 'Which case study', 'The case study'],
+['Case end', 'CaseEnd', 'Every case study', 'Which case study', 'All case studies'],
+['Lockup', 'Lockup', 'Header, Pieces', 'Latin or Cyrillic, or a line that splits the name', 'Nothing'],
+['Motion', 'Motion', 'Every page, through the header', 'Blocks marked data-rv rise in once', 'Nothing'],
+['Section head', 'Not a part yet', 'Every section', 'A label, and a note on the right', 'The page']
+].map(([name, file, on, takes, feed]) => ({ name, file, on, takes, feed }));
+return { pages, parts };
+}
+}
+</script>
+</body>
+</html>

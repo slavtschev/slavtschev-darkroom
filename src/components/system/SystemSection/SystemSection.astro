@@ -1,0 +1,64 @@
+---
+/**
+ * A section of /system: a label, a note, a hairline, and the content under it.
+ *
+ * This is the same shape as the site's SectionHead (phase 3). It is a separate
+ * component on purpose: /system is a tool for building the site, and it must
+ * keep working while the components it shows are being changed.
+ */
+interface Props {
+  id: string;
+  label: string;
+  note?: string | undefined;
+}
+
+const { id, label, note } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-label`}>
+  <header class="head">
+    <h2 class="label" id={`${id}-label`}>
+      {label}
+    </h2>
+    {note && <p class="note">{note}</p>}
+  </header>
+  <div class="body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    display: flow-root;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-gutter);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block-end: var(--space-head-gap);
+    border-block-end: var(--rule-head);
+  }
+
+  .label {
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line-height);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+    color: var(--color-ink);
+  }
+
+  .note {
+    max-width: var(--type-measure-text);
+    font-size: var(--type-size-small);
+    color: var(--color-muted);
+  }
+
+  .body {
+    padding-block-start: var(--space-block);
+  }
+</style>

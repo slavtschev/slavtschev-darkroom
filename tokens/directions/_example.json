@@ -1,0 +1,22 @@
+{
+  "color": {
+    "line": {
+      "$type": "color",
+      "$value": "{color.grey.600}"
+    },
+    "signal": {
+      "$type": "color",
+      "$value": "#FF5C28"
+    }
+  },
+  "space": {
+    "section": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.64}",
+        "max": "{space.96}",
+        "preferred": "8vw"
+      }
+    }
+  }
+}

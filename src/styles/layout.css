@@ -1,0 +1,96 @@
+/*
+ * The three layout primitives every page is built from (CLAUDE.md §6.4).
+ * They place things. They never give anything a colour or a type style.
+ */
+
+/*
+ * .wrap — the side margins and the frame.
+ *
+ * Up to the frame the margin is fluid. Past it the margin takes the slack, so
+ * the columns stop growing and the content stays where the eye expects it
+ * (reference/canvas/At1920.dc.html).
+ */
+.wrap {
+  padding-inline: var(--grid-side);
+}
+
+/* .grid — 12 columns, a 24px gutter at every width. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gutter);
+}
+
+/*
+ * Column spans come from a token, never a number typed into a page (§9).
+ * `--span` is the component's own dial, so it is set, not read, here.
+ */
+.grid > [data-span] {
+  grid-column: span min(var(--span, var(--grid-columns)), var(--grid-columns));
+}
+
+.grid > [data-span='full'] {
+  --span: var(--span-full);
+}
+
+.grid > [data-span='media'] {
+  --span: var(--span-media);
+}
+
+.grid > [data-span='text'] {
+  --span: var(--span-text);
+}
+
+.grid > [data-span='aside'] {
+  --span: var(--span-aside);
+}
+
+.grid > [data-span='third'] {
+  --span: var(--span-third);
+}
+
+.grid > [data-span='half'] {
+  --span: var(--span-half);
+}
+
+/* Below the small breakpoint everything is one column (§6.2). */
+@media (width < 700px) {
+  .grid > [data-span] {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * .stack — vertical rhythm by token. The gap is set with --stack, which is a
+ * space role; a page picks the role and the stack does the spacing.
+ */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack, var(--space-stack));
+}
+
+.stack[data-gap='tight'] {
+  --stack: var(--space-stack-tight);
+}
+
+.stack[data-gap='loose'] {
+  --stack: var(--space-stack-loose);
+}
+
+.stack[data-gap='block'] {
+  --stack: var(--space-block);
+}
+
+.stack[data-gap='section-minor'] {
+  --stack: var(--space-section-minor);
+}
+
+.stack[data-gap='section'] {
+  --stack: var(--space-section);
+}
+
+/* A read column is measured, not spanned: at most 30em whatever the grid says. */
+.measure {
+  max-width: var(--type-measure-text);
+}

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>v2 rules, interaction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.rm-a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:#161616;text-decoration:none;font-size:17px;line-height:1;font-weight:500;-webkit-tap-highlight-color:transparent}
+.rm-a:focus{outline:none}
+.rm-a:focus-visible,.rm-t:focus-visible{outline:2px solid #3B4BFF;outline-offset:4px}
+.rm-dot{position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;background:transparent;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1),background-color 200ms cubic-bezier(0.2,1,0.4,1),border-color 200ms cubic-bezier(0.2,1,0.4,1)}
+.rm-a:hover .rm-dot,.rm-a:focus-visible .rm-dot{opacity:0.5;transform:scale(1)}
+.rm-a .rm-dot[data-on="1"]{opacity:1;transform:scale(1);background:#3B4BFF;border-color:#3B4BFF}
+@keyframes rm-a{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rm-b{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rm-rp[data-p="a"] .rm-r{animation:rm-a 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+.rm-rp[data-p="b"] .rm-r{animation:rm-b 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+.rm-t{padding:0;border:0;background:none;color:#161616;font-family:inherit;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer}
+.rm-t{position:relative}.rm-t::before{content:"";position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;box-sizing:border-box;border:1px solid currentColor;opacity:0;transform:scale(0.4);pointer-events:none;transition:opacity 200ms cubic-bezier(0.2,1,0.4,1),transform 200ms cubic-bezier(0.2,1,0.4,1)}@media (hover:hover){.rm-t:hover::before{opacity:0.5;transform:scale(1)}}.rm-t:focus-visible::before{opacity:0.5;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.rm-dot{transition:none}.rm-rp .rm-r{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 56px 48px 48px; background: #FFFFFF; color: #161616; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 96px">
+<div style="display: flex; flex-direction: column; gap: 64px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #DADADA">
+<p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">v2 Rules · 03 Interaction</p>
+<p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Everything on this board works: hover it</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; max-width: 22em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em">Every case study opens by acting out its idea.</h1>
+<p style="margin: 0; max-width: 40em; font-size: 18px; line-height: 1.45">Don’t describe the system. Let people use it. Around the case studies the frame stays quiet: a page opens once, a block arrives once, and nothing moves for its own sake.</p>
+</div>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">The philosophy</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">The strongest idea on the site</p></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px">
+<li style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: #3B4BFF">01</span><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Every case study opens with an interactive hero. It acts out the idea before a word explains it.</span></li>
+<li style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: #3B4BFF">02</span><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Every case study has interactive sections. Each one shows the system behind the output.</span></li>
+<li style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: #3B4BFF">03</span><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">One gesture per section: point, pick, drag or switch. On a phone, a tap does the same.</span></li>
+</ol>
+</section>
+
+<section style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">The heroes</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">1 idea, 1 gesture</p></div>
+<div style="display: grid; grid-template-columns: 56px repeat(11, minmax(0, 1fr)); column-gap: 24px; padding: 24px 0 12px">
+<span></span>
+<span style="grid-column: 2 / 5; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Page</span>
+<span style="grid-column: 5 / 9; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">The idea it acts out</span>
+<span style="grid-column: 9 / 13; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">The gesture</span>
+</div>
+<div style="display: grid; grid-template-columns: 56px repeat(11, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid #DADADA"><span aria-hidden="true" style="position: relative; display: block; width: 48px; height: 48px; background: #002340"><span style="position: absolute; left: 8px; bottom: 8px; width: 10px; height: 10px; background: #B4FF00"></span></span><span style="grid-column: 2 / 5; font-size: 22px; line-height: 1.25; font-weight: 500">01 Yettel</span><span style="grid-column: 5 / 9; font-size: 18px; line-height: 1.45">One campaign, every ad format.</span><span style="grid-column: 9 / 13; font-size: 18px; line-height: 1.45; color: #6B6B6B">Point at the wall: every block in that format lights up.</span></div>
+<div style="display: grid; grid-template-columns: 56px repeat(11, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid #DADADA"><span aria-hidden="true" style="position: relative; display: block; width: 48px; height: 48px; background: #14110F"><span style="position: absolute; left: 8px; bottom: 8px; width: 10px; height: 10px; background: #FF5C28"></span></span><span style="grid-column: 2 / 5; font-size: 22px; line-height: 1.25; font-weight: 500">02 Storytel</span><span style="grid-column: 5 / 9; font-size: 18px; line-height: 1.45">One campaign, a version for every market.</span><span style="grid-column: 9 / 13; font-size: 18px; line-height: 1.45; color: #6B6B6B">Point at the track: each version reads out its market and format.</span></div>
+<div style="display: grid; grid-template-columns: 56px repeat(11, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid #DADADA"><span aria-hidden="true" style="position: relative; display: block; width: 48px; height: 48px; background: #0E1A14"><span style="position: absolute; left: 8px; bottom: 8px; width: 10px; height: 10px; background: #D2F25F"></span></span><span style="grid-column: 2 / 5; font-size: 22px; line-height: 1.25; font-weight: 500">03 Polyglot</span><span style="grid-column: 5 / 9; font-size: 18px; line-height: 1.45">The scripts make the versions. A person checks them.</span><span style="grid-column: 9 / 13; font-size: 18px; line-height: 1.45; color: #6B6B6B">Point at a version to see who made it. Click to check it.</span></div>
+<div style="display: grid; grid-template-columns: 56px repeat(11, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA"><span aria-hidden="true" style="position: relative; display: block; width: 48px; height: 48px; background: #0F0F0E"><span style="position: absolute; left: 8px; bottom: 8px; width: 10px; height: 10px; background: #E2321F"></span></span><span style="grid-column: 2 / 5; font-size: 22px; line-height: 1.25; font-weight: 500">04 Photography sites</span><span style="grid-column: 5 / 9; font-size: 18px; line-height: 1.45">Every site taught me the next one.</span><span style="grid-column: 9 / 13; font-size: 18px; line-height: 1.45; color: #6B6B6B">Pick a frame on the contact sheet: a loop is drawn around it, and its story opens.</span></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Interactive sections</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">After the hero, in every case study</p></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column"><p style="margin: 0 0 8px; font-size: 22px; line-height: 1.25; font-weight: 500">Yettel</p><ul style="margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6"><li style="padding: 8px 0; border-top: 1px solid #DADADA">The job: drag the cards on the desk</li><li style="padding: 8px 0; border-top: 1px solid #DADADA">Trading: pick a format, the template refits</li><li style="padding: 8px 0; border-top: 1px solid #DADADA">Yettel TV: scrub through the moments</li><li style="padding: 8px 0; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA">Design production: switch between the parts</li></ul></div>
+<div style="display: flex; flex-direction: column"><p style="margin: 0 0 8px; font-size: 22px; line-height: 1.25; font-weight: 500">Storytel</p><ul style="margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6"><li style="padding: 8px 0; border-top: 1px solid #DADADA">The job: 3 chapters, play or pick one</li><li style="padding: 8px 0; border-top: 1px solid #DADADA">Two sides: switch between the work and the system</li><li style="padding: 8px 0; border-top: 1px solid #DADADA">The twist: move the lens, find the questions</li><li style="padding: 8px 0; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA">The honest bit: 3 questions, then a verdict</li></ul></div>
+<div style="display: flex; flex-direction: column"><p style="margin: 0 0 8px; font-size: 22px; line-height: 1.25; font-weight: 500">Polyglot</p><ul style="margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6"><li style="padding: 8px 0; border-top: 1px solid #DADADA">Piece by piece: write the scripts, then join them</li><li style="padding: 8px 0; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA">Follow one campaign: 5 steps, 5 screens</li></ul></div>
+<div style="display: flex; flex-direction: column"><p style="margin: 0 0 8px; font-size: 22px; line-height: 1.25; font-weight: 500">Photography sites</p><ul style="margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6"><li style="padding: 8px 0; border-top: 1px solid #DADADA">The print: step through the 4 sites</li><li style="padding: 8px 0; border-top: 1px solid #DADADA">Outside and inside: switch to see the system</li><li style="padding: 8px 0; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA">Kit so far: grows with every frame</li></ul></div>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 64px; align-items: start">
+<section style="grid-column: 1 / 6; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">The name</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Header</p></div>
+<div style="height: 232px; box-sizing: border-box; padding: 0 32px; outline: 1px solid #DADADA; outline-offset: -1px; display: flex; align-items: center; color: #161616">
+<dc-import name="Lockup" cap="44" switchable="{{yes}}" hint-size="414px,53px"></dc-import>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6B6B6B">Hover it. Д СЛАВЧЕВ is the source, Д SLAVTSCHEV the version. The letters turn in pairs, 240 ms each and 12 ms apart, and the name holds its width, so nothing around it moves. It lives in the header; touch screens see the Latin name, and Info tells the story in one line.</p>
+</section>
+<section style="grid-column: 6 / 13; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">The cut</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Rows: notes, the 404, Next</p></div>
+<div style="display: flex; align-items: flex-start; gap: 24px">
+<ol style="flex: 1 1 0; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid #DADADA">
+<sc-for list="{{work}}" as="w" hint-placeholder-count="4">
+<li style="border-bottom: 1px solid #DADADA">
+<a href="#" onMouseEnter="{{w.enter}}" onFocus="{{w.enter}}" style="display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 18px; column-gap: 10px; align-items: baseline; padding: 14px 0; color: inherit; text-decoration: none">
+<span style="font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; color: #6B6B6B"><span aria-hidden="true" style="display: {{w.mark}}; width: 8px; height: 8px; background: #3B4BFF"></span><span style="display: {{w.num}}">{{w.idx}}</span></span>
+<span style="font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em">{{w.name}}</span>
+<span style="font-size: 14px; line-height: 1; color: #6B6B6B; font-variant-numeric: tabular-nums; white-space: nowrap">{{w.years}}</span>
+<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" style="display: block; align-self: center; transform: {{w.move}}; transition: {{motion}}"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg>
+</a>
+</li>
+</sc-for>
+</ol>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6B6B6B">Hover a row: its number becomes a Signal square and its arrow steps forward. Nothing slides or fades. Rows are for the notes, the 404 and Next, where a page is a name and a line. The case studies themselves are cards: see below. On a phone the arrow goes, and a row opens on tap.</p>
+</section>
+<section style="grid-column: 1 / 13; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Links</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">The arrow says where it goes, and steps that way</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<a href="#" onMouseEnter="{{l.enter}}" onMouseLeave="{{l.leave}}" onFocus="{{l.enter}}" onBlur="{{l.leave}}" style="display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: 26px; line-height: 1; font-weight: 500; letter-spacing: -0.02em">{{l.label}}<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter" style="display: block; transform: {{l.move}}; transition: {{motion}}"><path d="{{l.p1}}"></path><path d="{{l.p2}}"></path></svg></a>
+</sc-for>
+<span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">→ a page on this site · ↗ another site · ↓ a file</span>
+</div>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Cards</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">An image that becomes a loop</p></div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="grid-column: 1 / 5; min-width: 0"><dc-import name="Card" href="#" title="Yettel" years="2018–2024" line="Ads and campaigns, and the design process behind them." poster="/_blob/72cb4dbad665e474d670e8a6c0df4d0c" clip="/_blob/5a99a1ac3a7fa92aece7214cf462d1eb" alt="Yettel ads for phones from 7 brands, on Yettel lime" bg="#B4FF00" hint-size="432px,390px"></dc-import></div>
+<div style="grid-column: 5 / 9; min-width: 0"><dc-import name="Card" href="#" title="Storytel" years="2024–now" line="Campaign videos for many markets, and the automation behind them." poster="/_blob/318780744bfd44e10061491be126dca0" clip="/_blob/a16f501852603dad7efdbc867f2a036d" alt="Storytel placeholder: the word for story in 4 languages, each set to the same width" bg="#FF5C28" hint-size="432px,390px"></dc-import></div>
+<div style="grid-column: 9 / 13; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Point</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The image fades into its loop in 280 ms and a square arrives before the title, in the case study’s own colours. Light falls from the pointer, the edges settle back, the picture moves 1.4% closer. Keyboard focus counts as pointing.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Leave</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The loop fades out and rewinds to its first frame, which is the image.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Replace</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The loop is a plain video file: a few seconds, muted, opening on the same frame as the image. Give the card its file as clip and nothing else changes.</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6B6B6B">Hover a card to see it. On a touch screen, and with reduced motion, there is no loop: the image stays and the card opens on tap.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Pieces</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Point is quiet. Click opens.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Point</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Nothing in the grid moves. An outline square arrives before the title and the count turns into Open, so a card says what a click does.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Click</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The piece opens in a viewer that fills the window, with the page behind it locked. It grows out of the card you pressed, from 97 % to full size in 240 ms, while the sheet fades in over 140 ms. Closing is one 160 ms fade; between versions, a 200 ms crossfade.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Inside</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Around: the arrow buttons, the arrow keys, the thumbnails, a swipe. Out: Esc, Close, or a click on the empty stage. Focus goes back to the card you left.</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Navigation</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Nothing moves when you point, or when a page opens</p></div>
+<div style="display: flex; align-items: center; gap: 48px; box-sizing: border-box; min-height: 96px; padding: 0 32px 0 47px; outline: 1px solid #DADADA; outline-offset: -1px">
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="3">
+<a href="#" class="rm-a" onClick="{{n.pick}}">{{n.label}}<span class="rm-dot" data-on="{{n.on}}"></span></a>
+</sc-for>
+<span style="margin-left: auto; font-size: 15px; line-height: 1.6; color: #6B6B6B">Point at a link, then click one.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">The dot</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">A 7 px square sits in the gap before a link: an outline when you point at it, filled on the page you are in, and in the brand’s own colours inside a case study. It takes no room, so no link moves when it appears or goes. Pressing makes the outline solid; the filled dot moves only when the next page opens, so it never points at a page that did not open. No text is ever underlined: the same square answers the pointer on cards, the address and Copy. 200 ms.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Phone, open</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Under 720 px the links sit behind a button. Its two bars cross into a close mark in 200 ms. The panel fades in over 140 ms, then each word lifts out of a mask and its line draws, 45 ms apart. The square of the page you are on arrives last.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Phone, shut</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Esc, the close mark or a link: one 160 ms fade, and nothing replays. While it is open the page behind stays put and cannot be reached with the keyboard, and focus goes back to the button.</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Entrances</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Once, 12 px, in reading order</p></div>
+<div style="display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; padding: 20px 32px 32px; outline: 1px solid #DADADA; outline-offset: -1px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px"><span style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">A page opening</span><button type="button" class="rm-t" onClick="{{replay}}">Replay</button></div>
+<div class="rm-rp" data-p="{{rp}}" style="display: flex; flex-direction: column">
+<div class="rm-r" style="--i: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #DADADA"><span style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Case study · 01 / 04</span><span style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">The label</span></div>
+<p class="rm-r" style="--i: 1; margin: 0; padding-top: 32px; max-width: 18em; font-size: 56px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em">The title follows.</p>
+<p class="rm-r" style="--i: 2; margin: 0; padding-top: 20px; max-width: 34em; font-size: 18px; line-height: 1.45; color: #6B6B6B">Then the first block. Each one is 90 ms behind the one before.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Opening</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">A page opens once. Its content fades in as one, so moving between pages never flashes, and the header stays put. What is on the first screen rises 12 px over 640 ms, in reading order, 90 ms apart: the label, the title, the first block. The Home hero follows the same beat, and draws its example line when it is first seen.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Scrolling</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Below the first screen a block waits 12 px low and clear, then rises once as it comes into view: a section’s header, a card, a figure. The words of a note stay where they are. Blocks that arrive together follow 90 ms apart, 3 steps at most. Nothing is hidden in print, or with reduced motion.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Changing</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">When a choice swaps what is on the page, a filter or a role, the new blocks rise 8 px and fade in over 240 ms, 30 ms apart. The choice itself is instant, and nothing around it moves.</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Answers</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">A click gets a reply within 200 ms</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Copy</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The label rises into Copied in 200 ms and a square arrives beside it. After 1.8 s it goes back to Copy. If the browser refuses, it says Copy failed for 2.6 s, shows no square, and selects the address so it can be copied by hand.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Press</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">A card settles 1.5 % under the finger or the pointer, so the click is felt before the viewer opens from it.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em">Focus</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">The keyboard sees what the pointer sees: the same square dot, and a 2 px Signal outline, 4 px off. Reduced motion keeps the states and drops the movement.</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">6 timings for the frame</p><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B6B">Inside a case study, its brand sets the pace</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">cut · 0 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">A row’s number becoming its square. The theme.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">move · 200 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">cubic-bezier(0.2, 1, 0.4, 1), the ease-snap you already have. The square dots, the arrows, the Copy label, the crossfade between versions in the viewer.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">rise · 640 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">A softer ease-out, cubic-bezier(0.22, 0.61, 0.36, 1), 12 px and a fade. Page intros and scroll reveals, 90 ms apart, 3 steps at most. A page’s content fades in on the same curve over 520 ms.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">swap · 240 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">8 px and a fade, 30 ms apart: a filter or a role changing what is on the page. The name turns the same way, 240 ms a letter, 12 ms apart.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">open · 240 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Something opening above the page: the viewer grows out of its card from 97 % in 240 ms; the phone menu fades in over 140 ms and lifts its rows in 320. Closing is one 160 ms fade.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #DADADA"><span style="font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em">loop · 280 ms</span><span style="font-size: 15px; line-height: 1.6; color: #6B6B6B">Cards only: the image fades into its loop. The light and the 1.4% push settle more slowly, 420 and 700 ms, so they read as settling, not as motion.</span></div>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Theme and reduced motion</p></div>
+<p style="margin: 0; font-size: 18px; line-height: 1.45">Light and dark follow the visitor’s system setting, from the same 6 tokens. No toggle. With reduced motion on, every timing above drops to 0 ms: pages open as they are, nothing waits to be revealed, the menu opens at once, and a card stays an image.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="padding-bottom: 12px; border-bottom: 1px solid #161616"><p style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #161616">Removed from the frame</p></div>
+<p style="margin: 0; font-size: 18px; line-height: 1.45; color: #6B6B6B">Springs · the marquee · the typewriter · card flips · cards that grow on hover · parallax · sliding in from the side · scaling, apart from the viewer opening from its card and the square dots · image zoom, apart from the 1.4% push on a card · the 45° arrow turn. A rise is 12 px, plays once and never loops. A case study can bring one of the others back only to show how something works.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5064}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+let reduce = false;
+try {
+reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+reduce = false;
+}
+const activeIndex = typeof s.active === 'number' ? s.active : 0;
+const navIdx = typeof s.nav === 'number' ? s.nav : 0;
+const navItems = ['Work', 'Pieces', 'Info'].map((label, i) => ({
+label,
+on: i === navIdx ? '1' : '0',
+pick: (e) => {
+if (e && e.preventDefault) e.preventDefault();
+this.setState({ nav: i });
+}
+}));
+const items = [
+{ key: 'yettel', idx: '01', name: 'Yettel', years: '2018–2024' },
+{ key: 'storytel', idx: '02', name: 'Storytel', years: '2024–now' },
+{ key: 'polyglot', idx: '03', name: 'Polyglot', years: '2026' },
+{ key: 'photo', idx: '04', name: 'Photography sites', years: 'Since 2021' }
+];
+const work = items.map((it, i) => {
+const on = i === activeIndex;
+return {
+...it,
+mark: on ? 'inline-block' : 'none',
+num: on ? 'none' : 'inline',
+move: on ? 'translateX(4px)' : 'none',
+enter: () => this.setState({ active: i })
+};
+});
+const icons = [
+{ label: 'Work', p1: 'M4 12h15', p2: 'm13 6 6 6-6 6', dx: 4, dy: 0 },
+{ label: 'LinkedIn', p1: 'M8 7h9v9', p2: 'M17 7 7 17', dx: 3, dy: -3 },
+{ label: 'CV', p1: 'M12 4v15', p2: 'm6 13 6 6 6-6', dx: 0, dy: 3 }
+];
+const links = icons.map((it, i) => ({
+label: it.label,
+p1: it.p1,
+p2: it.p2,
+move: s.link === i ? 'translate(' + it.dx + 'px, ' + it.dy + 'px)' : 'none',
+enter: () => this.setState({ link: i }),
+leave: () => this.setState({ link: null })
+}));
+return {
+yes: true,
+navItems,
+rp: s.rp === 'b' ? 'b' : 'a',
+replay: () => this.setState({ rp: s.rp === 'b' ? 'a' : 'b' }),
+work,
+links,
+motion: reduce ? 'none' : 'transform 200ms cubic-bezier(0.2, 1, 0.4, 1)'
+};
+}
+}
+</script>
+</body>
+</html>

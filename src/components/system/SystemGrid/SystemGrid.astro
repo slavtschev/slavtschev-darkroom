@@ -1,0 +1,84 @@
+---
+/**
+ * The grid, drawn where it actually is.
+ *
+ * This renders the real `.wrap` and `.grid` classes from layout.css rather than a
+ * picture of them, so the side margin, the gutter and the frame are whatever the
+ * tokens currently say. Past 1600px the columns stop growing and the margins take
+ * the slack — widen the window and watch that happen.
+ */
+import { grid } from '~/lib/tokens';
+
+const columns = Array.from({ length: grid.columns }, (_, i) => i + 1);
+---
+
+<div class="demo">
+  <div class="frame-note">
+    <p>
+      <code>--grid-frame</code> stops the content. Past it, <code>--grid-side</code> takes the
+      slack.
+    </p>
+  </div>
+  <div class="grid" aria-hidden="true">
+    {columns.map((n) => (
+      <div class="column">{n}</div>
+    ))}
+  </div>
+  <div class="spans">
+    <div class="grid" aria-hidden="true">
+      <div class="span" data-span="media">
+        media · 8
+      </div>
+      <div class="span" data-span="aside">
+        aside · 4
+      </div>
+      <div class="span" data-span="text">
+        text · 7
+      </div>
+      <div class="span" data-span="half">
+        half · 6
+      </div>
+      <div class="span" data-span="third">
+        third · 4
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-loose);
+  }
+
+  .frame-note p {
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+  }
+
+  .frame-note code {
+    color: var(--color-ink);
+  }
+
+  .column {
+    padding-block: var(--space-inset);
+    font-size: var(--type-size-label);
+    color: var(--color-muted);
+    text-align: center;
+    background-color: var(--color-raised);
+  }
+
+  .span {
+    padding-block: var(--space-inset);
+    padding-inline: var(--space-inset);
+    font-size: var(--type-size-label);
+    color: var(--color-muted);
+    border: var(--border-hairline);
+    border-radius: var(--radius);
+  }
+
+  .spans .grid {
+    row-gap: var(--space-inset);
+  }
+</style>

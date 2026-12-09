@@ -1,0 +1,151 @@
+---
+/**
+ * The five named motions, each one playable.
+ *
+ * Hover or focus a row and its square runs that motion. Focus matters as much as
+ * hover here: a motion with no keyboard path is a motion that cannot be reviewed
+ * (CLAUDE.md §9, §10). Under `prefers-reduced-motion` the squares jump straight
+ * to their end state — which is what every island must also do, so this doubles
+ * as the check that base.css is doing its job.
+ */
+import { motion } from '~/lib/tokens';
+
+const MOTIONS = [
+  { name: 'quick', use: 'Hover, an arrow moving 3px, a colour change, the cursor label.' },
+  { name: 'settle', use: 'A dragged square settling onto its grid.' },
+  { name: 'swap', use: 'A phrase fading out and the next one in.' },
+  { name: 'page', use: 'Page content fading in once on arrival. The header does not move.' },
+  { name: 'rise', use: 'A [data-rv] block rising in once, on first view.' },
+] as const;
+
+const rows = MOTIONS.map((entry) => ({
+  ...entry,
+  duration: motion[entry.name].duration,
+  easing: motion[entry.name].easing,
+}));
+---
+
+<ul class="list" role="list">
+  {rows.map((row) => (
+    <li class="row" data-motion={row.name}>
+      <div class="meta">
+        {/*
+            A real link, not a tabindex on the row: the demo has to be reachable
+            by keyboard, and the thing that receives focus should be something a
+            browser already knows how to focus. :focus-within on the row does
+            the rest.
+          */}
+        <a class="name" href={`#system-motion-${row.name}`} id={`system-motion-${row.name}`}>
+          {row.name}
+        </a>
+        <p class="value">
+          {row.duration}ms · {row.easing}
+        </p>
+      </div>
+      <div class="track" aria-hidden="true">
+        <div class="mover" />
+      </div>
+      <p class="note">{row.use}</p>
+    </li>
+  ))}
+</ul>
+
+<p class="footnote">
+  Sequences step by <code>--motion-stagger</code> ({motion.stagger}ms) after a{' '}
+  <code>--motion-delay</code> of {motion.delay}ms. A rising block travels {motion.riseDistance}px; a
+  link's arrow moves {motion.nudge}px.
+</p>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-stack-tight);
+    padding-block: var(--space-row);
+    border-block-start: var(--rule-row);
+  }
+
+  .row:last-child {
+    border-block-end: var(--rule-row);
+  }
+
+  @container (width > 56rem) {
+    .row {
+      grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+      gap: var(--space-gutter);
+      align-items: center;
+    }
+  }
+
+  .name {
+    display: inline-block;
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: var(--type-label-transform);
+    color: var(--color-ink);
+  }
+
+  .value {
+    font-size: var(--type-size-chip);
+    color: var(--color-muted);
+  }
+
+  .track {
+    border-block-end: var(--border-hairline);
+  }
+
+  .mover {
+    width: var(--square-size);
+    height: var(--square-size);
+    margin-block-end: var(--space-stack-tight);
+    background-color: var(--color-signal);
+    transition-property: transform;
+  }
+
+  .row[data-motion='quick'] .mover {
+    transition-duration: var(--motion-quick-duration);
+    transition-timing-function: var(--motion-quick-easing);
+  }
+
+  .row[data-motion='settle'] .mover {
+    transition-duration: var(--motion-settle-duration);
+    transition-timing-function: var(--motion-settle-easing);
+  }
+
+  .row[data-motion='swap'] .mover {
+    transition-duration: var(--motion-swap-duration);
+    transition-timing-function: var(--motion-swap-easing);
+  }
+
+  .row[data-motion='page'] .mover {
+    transition-duration: var(--motion-page-duration);
+    transition-timing-function: var(--motion-page-easing);
+  }
+
+  .row[data-motion='rise'] .mover {
+    transition-duration: var(--motion-rise-duration);
+    transition-timing-function: var(--motion-rise-easing);
+  }
+
+  .row:hover .mover,
+  .row:focus-within .mover {
+    transform: translateX(calc(100% * 20));
+  }
+
+  .footnote {
+    padding-block-start: var(--space-stack-loose);
+    font-size: var(--type-size-chip);
+    line-height: var(--type-read-line-height);
+    color: var(--color-muted);
+  }
+
+  .footnote code {
+    color: var(--color-ink);
+  }
+</style>

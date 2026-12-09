@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Logo switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span style="display: inline-flex; align-items: flex-start; color: inherit; line-height: 0" onMouseEnter="{{over}}" onMouseLeave="{{out}}">
+<span role="img" aria-label="{{label}}" style="position: relative; display: block; width: {{w}}px; height: {{h}}px; transition: {{wtr}}">
+<svg viewBox="0 -1.8 939.7 119.8" width="{{wL}}" height="{{h}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; display: block; overflow: visible">
+<path d="{{dD}}" fill="currentColor"></path>
+<sc-for list="{{pairs}}" as="p" hint-placeholder-count="7">
+<path d="{{p.ld}}" fill="currentColor" style="opacity: {{p.lo}}; transform: {{p.lt}}; transition: {{p.ltr}}; transform-box: fill-box; transform-origin: 50% 50%"></path>
+<path d="{{p.cd}}" fill="currentColor" style="opacity: {{p.co}}; transform: {{p.ct}}; transition: {{p.ctr}}; transform-box: fill-box; transform-origin: 50% 50%"></path>
+</sc-for>
+</svg>
+</span>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cap":{"editor":"float","default":40,"min":8,"max":200,"step":1,"unit":"px"},"switchable":{"editor":"boolean","default":true},"hold":{"editor":"boolean","default":false},"script":{"editor":"enum","options":["auto","latin","cyrillic"],"default":"auto"},"split":{"editor":"text","default":""},"$preview":{"width":376,"height":48}}'>
+// The name in two scripts. D stays; every Latin letter turns into its Cyrillic one: S to C, L to L, A to A, V to V,
+// the four letters T S C H fold into the one letter Ch, then E and V. Each pair slides to the other's place while one
+// fades out and the other fades in, 12 ms apart from the left, 240 ms a pair. Reduced motion: a cut.
+// `hold` keeps the Latin width while Cyrillic shows, so a pointer resting at the end of the word stays on the word.
+// `split` (px from the left edge) cuts the name with a line instead: letters left of it are Cyrillic, letters right of it Latin,
+// set close as one word. Ч takes the place of TSCH, so crossing it pulls the rest of the name in by 3 letters.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+// Per pair: the Latin letters, the Cyrillic letter, how far the centre moves, and how much the Latin group narrows.
+this.D = "M0 79L16.7 79L42 0L64 0L64.6 1.8L89.3 79L106 79L106 118L82 118L82 100L24 100L24 118L0 118ZM39.9 79L66.1 79L53 38.1Z";
+this.PAIRS = [{"l":"M186 31Q186 19.2 175.7 19.2Q170.4 19.2 167.7 21.4Q165.4 23.3 165.4 27Q165.4 31 168.7 33.7Q171.6 36.2 181.3 40.7Q194 46.6 199.3 51.1Q210 60.1 210 73Q210 85.9 199.7 94Q190 101.8 175 101.8Q159.3 101.8 149.4 92.2Q140 83.1 140 69L164 69Q164 80.8 175 80.8Q186 80.8 186 73Q186 69 182.7 66.3Q179.7 63.8 170.1 59.3Q157.4 53.4 152 48.9Q141.4 39.9 141.4 27Q141.4 14.2 151.3 6.1Q160.9 -1.8 175.7 -1.8Q191.2 -1.8 200.9 7.9Q210 17 210 31Z","c":"M207.4 85Q196.8 101.8 178 101.8Q159.2 101.8 148.6 85Q140 71.3 140 50Q140 28.7 148.6 15Q159.2 -1.8 178 -1.8Q196.8 -1.8 207.4 15Q212.5 23.2 214.6 34L190.1 34Q188.7 28.9 186.3 25.1Q182.6 19.2 178 19.2Q173.4 19.2 169.7 25.1Q164 34.1 164 50Q164 65.9 169.7 74.9Q173.4 80.8 178 80.8Q182.6 80.8 186.3 74.9Q188.7 71.1 190.1 66L214.6 66Q212.5 76.8 207.4 85Z","dx":2.3,"sq":1},{"l":"M217.4 0L241.4 0L241.4 79L268.5 79L268.5 100L217.4 100Z","c":"M217 100L249 0L271 0L271.6 1.8L303 100L279.8 100L260 38.1L240.2 100Z","dx":17.1,"sq":1},{"l":"M276.7 100L308.7 0L330.7 0L331.3 1.8L349.6 59L356 79L362.7 100L339.5 100L332.8 79L306.6 79L299.9 100ZM313 59L326.4 59L319.7 38.1Z","c":"M311.3 100L343.3 0L365.3 0L365.8 1.8L384.1 59L390.5 79L397.3 100L374.1 100L367.3 79L341.2 79L334.4 100ZM347.6 59L361 59L354.3 38.1Z","dx":34.6,"sq":1},{"l":"M448.4 0L416.4 100L394.4 100L393.8 98.2L362.4 0L385.6 0L405.4 61.9L425.2 0Z","c":"M405.5 0L441.3 0Q455.2 0 464.1 8.4Q472.5 16.4 472.5 28.8Q472.5 38.2 467.5 45.1Q467.9 45.4 468.2 45.7Q477.5 54.6 477.5 68.3Q477.5 81.9 468.2 90.8Q458.5 100 443.2 100L429.5 100L405.5 100ZM429.5 57.5L429.5 79L443.2 79Q453.5 79 453.5 68.3Q453.5 57.5 443.2 57.5ZM429.5 21L429.5 36.5L441.3 36.5Q448.5 36.5 448.5 28.8Q448.5 21 441.3 21Z","dx":36.1,"sq":1},{"l":"M456.7 0L526.7 0L526.7 21L503.7 21L503.7 100L479.7 100L479.7 21L456.7 21ZM579.9 31Q579.9 19.2 569.6 19.2Q564.3 19.2 561.7 21.4Q559.3 23.3 559.3 27Q559.3 31 562.6 33.7Q565.6 36.2 575.2 40.7Q587.9 46.6 593.3 51.1Q603.9 60.1 603.9 73Q603.9 85.9 593.7 94Q583.9 101.8 568.9 101.8Q553.2 101.8 543.3 92.2Q533.9 83.1 533.9 69L557.9 69Q557.9 80.8 568.9 80.8Q579.9 80.8 579.9 73Q579.9 69 576.6 66.3Q573.7 63.8 564 59.3Q551.4 53.4 546 48.9Q535.3 39.9 535.3 27Q535.3 14.2 545.2 6.1Q554.8 -1.8 569.6 -1.8Q585.1 -1.8 594.8 7.9Q603.9 17 603.9 31ZM678.1 85Q667.5 101.8 648.7 101.8Q629.9 101.8 619.4 85Q610.7 71.3 610.7 50Q610.7 28.7 619.4 15Q629.9 -1.8 648.7 -1.8Q667.5 -1.8 678.1 15Q683.2 23.2 685.3 34L660.9 34Q659.5 28.9 657.1 25.1Q653.3 19.2 648.7 19.2Q644.1 19.2 640.4 25.1Q634.7 34.1 634.7 50Q634.7 65.9 640.4 74.9Q644.1 80.8 648.7 80.8Q653.3 80.8 657.1 74.9Q659.5 71.1 660.9 66L685.3 66Q683.2 76.8 678.1 85ZM693.5 0L717.5 0L717.5 38.5L747.5 38.5L747.5 0L771.5 0L771.5 100L747.5 100L747.5 59.5L717.5 59.5L717.5 100L693.5 100Z","c":"M505.5 0L505.5 38Q505.5 49.5 515.5 49.5L529.5 49.5L529.5 0L553.5 0L553.5 100L529.5 100L529.5 70.5L515.5 70.5Q500.2 70.5 490.6 60.9Q481.5 51.8 481.5 38L481.5 0Z","dx":-96.6,"sq":0.229},{"l":"M783.5 0L845.5 0L845.5 21L807.5 21L807.5 38.5L842.5 38.5L842.5 59.5L807.5 59.5L807.5 79L846.5 79L846.5 100L783.5 100Z","c":"M565.5 0L627.5 0L627.5 21L589.5 21L589.5 38.5L624.5 38.5L624.5 59.5L589.5 59.5L589.5 79L628.5 79L628.5 100L565.5 100Z","dx":-218.0,"sq":1},{"l":"M939.7 0L907.7 100L885.7 100L853.7 0L876.9 0L896.7 61.9L916.5 0Z","c":"M637 0L672.8 0Q686.7 0 695.6 8.4Q704 16.4 704 28.8Q704 38.2 699 45.1Q699.4 45.4 699.7 45.7Q709 54.6 709 68.3Q709 81.9 699.7 90.8Q690 100 674.7 100L661 100L637 100ZM661 57.5L661 79L674.7 79Q685 79 685 68.3Q685 57.5 674.7 57.5ZM661 21L661 36.5L672.8 36.5Q680 36.5 680 28.8Q680 21 672.8 21Z","dx":-223.7,"sq":1}];
+// Where each letter's ink starts and ends, in the drawing's units, read from its path.
+const xs = (d) => {
+const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+const x = n.filter((v, i) => i % 2 === 0);
+return [Math.min(...x), Math.max(...x)];
+};
+this.B = this.PAIRS.map((p) => {
+const l = xs(p.l), c = xs(p.c);
+return { l0: l[0], l1: l[1], c0: c[0], c1: c[1] };
+});
+}
+
+// The name cut by a line at `u` (drawing units). Left to right, a letter whose Latin centre is left of the line turns Cyrillic,
+// and everything after it moves up to close the gap; the hidden letter of each pair waits in the same place, so a flip is a crossfade.
+splitVals(split, k, wL, calm, E) {
+const B = this.B;
+const u = split / k;
+const n = this.PAIRS.length;
+const r = (v) => Math.round(v * 10) / 10;
+let x = B[0].l0;
+const lay = [];
+for (let i = 0; i < n; i++) {
+const b = B[i];
+const cyr = x + (b.l1 - b.l0) / 2 < u;
+lay.push({ cyr, at: x });
+if (i < n - 1) x += cyr ? B[i + 1].c0 - b.c0 : B[i + 1].l0 - b.l0;
+else x += cyr ? b.c1 - b.c0 : b.l1 - b.l0;
+}
+const tr = (ms, delay) => (calm ? 'none' : 'transform 240ms ' + E + ', opacity ' + ms + 'ms linear ' + delay + 'ms');
+const pairs = this.PAIRS.map((p, i) => {
+const b = B[i];
+const L = lay[i];
+const wl = b.l1 - b.l0;
+const wc = b.c1 - b.c0;
+const sq = p.sq !== 1 ? ' scaleX(' + p.sq + ')' : '';
+return {
+ld: p.l,
+cd: p.c,
+lo: L.cyr ? 0 : 1,
+lt: L.cyr ? 'translateX(' + r(L.at + wc / 2 - (b.l0 + b.l1) / 2) + 'px)' + sq : 'translateX(' + r(L.at - b.l0) + 'px)',
+ltr: L.cyr ? tr(100, 0) : tr(140, 70),
+co: L.cyr ? 1 : 0,
+ct: L.cyr ? 'translateX(' + r(L.at - b.c0) + 'px)' : 'translateX(' + r(L.at + wl / 2 - (b.c0 + b.c1) / 2) + 'px)',
+ctr: L.cyr ? tr(140, 70) : tr(100, 0)
+};
+});
+return {
+label: 'Д СЛАВЧЕВ and Д SLAVTSCHEV',
+dD: this.D,
+pairs,
+w: r(x * k),
+wL,
+wtr: calm ? 'none' : 'width 240ms ' + E,
+h: r(119.8 * k),
+over: () => {},
+out: () => {}
+};
+}
+
+calm() {
+try {
+return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch (e) {
+return false;
+}
+}
+
+renderVals() {
+const s = this.state || {};
+const cap = Number(this.props.cap ?? 40);
+const k = cap / 100;
+// A page can set the script from outside (the header, About); otherwise hover switches it.
+const forced = this.props.script === 'latin' || this.props.script === 'cyrillic' ? this.props.script : null;
+const on = forced ? forced === 'cyrillic' : (!!s.src && this.props.switchable !== false);
+const calm = this.calm();
+const E = 'cubic-bezier(0.2, 1, 0.4, 1)';
+const wL = Math.round(939.7 * k * 10) / 10;
+const sp = this.props.split;
+const split = sp === undefined || sp === null || sp === '' ? NaN : Number(sp);
+if (!isNaN(split)) return this.splitVals(split, k, wL, calm, E);
+const wC = Math.round(709 * k * 10) / 10;
+const pairs = this.PAIRS.map((p, i) => {
+const d = i * 12;
+const out = (ms, delay) => (calm ? 'none' : 'transform 240ms ' + E + ' ' + d + 'ms, opacity ' + ms + 'ms linear ' + delay + 'ms');
+const gone = out(100, d);
+const come = out(140, d + 70);
+const sq = p.sq !== 1 ? ' scaleX(' + p.sq + ')' : '';
+return {
+ld: p.l,
+cd: p.c,
+lo: on ? 0 : 1,
+lt: on ? 'translateX(' + p.dx + 'px)' + sq : 'none',
+ltr: on ? gone : come,
+co: on ? 1 : 0,
+ct: on ? 'none' : 'translateX(' + -p.dx + 'px)',
+ctr: on ? come : gone
+};
+});
+return {
+label: on ? 'Д СЛАВЧЕВ' : 'Д SLAVTSCHEV',
+dD: this.D,
+pairs,
+w: on && !this.props.hold ? wC : wL,
+wL,
+wtr: calm ? 'none' : 'width 240ms ' + E,
+h: Math.round(119.8 * k * 10) / 10,
+over: () => this.setState({ src: true }),
+out: () => this.setState({ src: false })
+};
+}
+}
+</script>
+</body>
+</html>

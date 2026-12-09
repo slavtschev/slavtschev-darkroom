@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Found, the line inside the brief</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Satoshi";src:url("/_blob/6be80a4e49fd31f8946bef9a412eca68") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+body{margin:0}
+.sc-placeholder{background:transparent!important;border-color:transparent!important}
+/* The brief arrives faint, with the page. Then the words of the line are found in it, one after another, and stay in ink. */
+@keyframes fd-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fd-find{from{color:var(--fd-faint)}to{color:var(--fd-ink)}}
+.fd-in{animation:fd-rise 640ms cubic-bezier(0.22,0.61,0.36,1) backwards;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+.fd-w{color:var(--fd-ink);animation:fd-find 520ms cubic-bezier(0.22,0.61,0.36,1) both;animation-delay:calc(var(--k,0) * 280ms + 760ms)}
+@media (prefers-reduced-motion:reduce){.fd-in,.fd-w{animation:none}}
+</style>
+</helmet>
+<section aria-labelledby="{{headId}}" style="--fd-faint: {{faint}}; --fd-ink: {{t.fg}}; box-sizing: border-box; padding: clamp(24px, 2.5vw, 36px) 0 0; display: flex; flex-direction: column; gap: clamp(24px, 3.3vw, 48px); color: {{t.fg}}; font-family: Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased">
+<p class="fd-in" style="--i: 0; margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; color: var(--fd-faint); text-wrap: pretty"><sc-for list="{{parts}}" as="w" hint-placeholder-count="7"><span class="{{w.cls}}" style="--k: {{w.k}}">{{w.text}}</span></sc-for></p>
+<div class="fd-in" style="--i: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px">
+<h1 id="{{headId}}" style="grid-column: {{noteCol}}; margin: 0; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.45; font-weight: 400"><span style="display: block; font-weight: 500">{{name}}</span><span style="display: block; color: {{t.muted}}">{{role}}</span></h1>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1344,"height":340}}'>
+// The Info hero. A real brief, set faint, with the site's one line found inside it in ink: the claim is made of the work it describes.
+// The paragraph is content: a list of parts, each either brief or found. Mark different words and a different line is found.
+// The name and role sit on the right, just under the brief, where the eye ends up after reading.
+// The section is as tall as its words, so what follows starts on the first screen.
+class Component extends DCLogic {
+constructor(...args) {
+super(...args);
+this._uid = 'fd' + Math.random().toString(36).slice(2, 8);
+this.PARTS = [
+['A new campaign is approved: one key visual, one line of copy. ', false],
+['I design', true],
+[' the template before the first file: what stays fixed, what varies, where a person checks. Then 20 markets and 9 formats. Captions re-timed, prices that drop below 50 px, files named campaign_market_format. Scripts run the ', false],
+['workflows,', true],
+[' the parts that repeat. ', false],
+['Not just visuals.', true],
+[' The 180 files they turn into, each one checked before it leaves.', false]
+];
+}
+
+componentDidMount() {
+this._onResize = () => this.forceUpdate();
+window.addEventListener('resize', this._onResize);
+}
+
+componentWillUnmount() {
+window.removeEventListener('resize', this._onResize);
+}
+
+renderVals() {
+const T = {
+light: { bg: '#FFFFFF', raised: '#F5F5F5', line: '#DADADA', muted: '#6B6B6B', fg: '#161616', signal: '#3B4BFF' },
+dark: { bg: '#161616', raised: '#1F1F1F', line: '#333333', muted: '#8F8F8F', fg: '#EEEEEE', signal: '#727DFF' }
+};
+const theme = this.props.theme === 'dark' ? 'dark' : 'light';
+const vw = typeof window !== 'undefined' ? ((document.documentElement && document.documentElement.clientWidth) || window.innerWidth) : 1440;
+let k = 0;
+return {
+t: T[theme],
+// The brief is meant to be seen more than read: lighter than Muted, the same distance from the ground in both themes.
+faint: theme === 'dark' ? '#444444' : '#C9C9C9',
+headId: this._uid + '-h',
+noteCol: vw >= 960 ? '10 / -1' : vw >= 720 ? '7 / -1' : '1 / -1',
+name: 'Dimitar Slavchev',
+role: 'Designer in Sofia.',
+parts: this.PARTS.map(([text, found]) => ({ text, cls: found ? 'fd-w' : '', k: found ? k++ : 0 }))
+};
+}
+}
+</script>
+</body>
+</html>
