@@ -64,6 +64,7 @@ export default {
           'initial',
           'unset',
           'currentColor',
+          'currentcolor',
           'transparent',
           'normal',
           // Line styles are a shape, not a measurement.
@@ -77,6 +78,16 @@ export default {
           '/^-?\\d+(\\.\\d+)?%$/',
           '/^1px solid/',
           '/^2px solid/',
+          /*
+           * A calc() is only as raw as what goes into it. This accepts a value
+           * that reads at least one custom property and contains no literal
+           * length of its own, so `calc(var(--square-size) / -2)` and
+           * `calc(var(--i) * var(--menu-stagger))` pass while
+           * `calc(24px + var(--x))` still fails. Bare numbers are ratios, not
+           * measurements, so they are not lengths. Percentages are already
+           * allowed above.
+           */
+          '/^(?!.*\\d\\s*(px|rem|em|vw|vh|vmin|vmax|ch|ex|pt|cm|mm|in))(?=.*var\\(--).+$/',
         ],
         ignoreFunctions: false,
         disableFix: true,

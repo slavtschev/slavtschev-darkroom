@@ -1,0 +1,72 @@
+---
+/**
+ * One component on /system: its name, what it is for, and each variant or
+ * state rendered live under its own caption.
+ *
+ * The captions are the point. A row of marks tells you nothing unless it says
+ * which one is "selected" and which one is "answering a pointer".
+ */
+interface Props {
+  name: string;
+  line: string;
+  /** Where its README is, relative to the repo. */
+  path: string;
+}
+
+const { name, line, path } = Astro.props;
+---
+
+<article class="specimen">
+  <div class="head">
+    <h3 class="name">{name}</h3>
+    <p class="line">{line}</p>
+    <p class="path">{path}</p>
+  </div>
+  <div class="cases">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .specimen {
+    padding-block: var(--space-row);
+    border-block-end: var(--rule-row);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-inline) var(--space-gutter);
+    align-items: baseline;
+  }
+
+  .name {
+    margin: 0;
+    font-family: var(--type-small-family);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-small-weight);
+    line-height: var(--type-small-line-height);
+  }
+
+  .line {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: var(--type-chip-size);
+    line-height: var(--type-text-line-height);
+    color: var(--color-muted);
+  }
+
+  .path {
+    margin: 0;
+    font-family: var(--type-family-mono);
+    font-size: var(--type-size-label);
+    color: var(--color-muted);
+  }
+
+  .cases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-stack-loose) var(--space-block);
+    margin-block-start: var(--space-stack-loose);
+  }
+</style>

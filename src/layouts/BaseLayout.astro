@@ -1,14 +1,21 @@
 ---
 /**
- * BaseLayout — the document itself: head, theme, skip link, and the one place
- * the stylesheet enters the site.
+ * BaseLayout — the document itself: head, theme, chrome, and the one place the
+ * stylesheet enters the site.
  *
- * Chrome (Header, Menu, Footer, Lockup) arrives in phase 2 and goes in
- * PageLayout and ArticleLayout, not here. This layout stays the shell.
+ * Every page gets the same shell: skip link, header, the page's own content,
+ * footer. PageLayout and ArticleLayout differ only in what they put between
+ * the header and the footer.
  */
 import '~/styles/index.css';
 import { themeScript } from '~/lib/theme';
 import { directionFor, directionPreviewScript } from '~/lib/direction';
+import { getSettings } from '~/lib/settings';
+import { navStateFor } from '~/lib/nav';
+import SkipLink from '~/components/chrome/SkipLink/SkipLink.astro';
+import Header from '~/components/chrome/Header/Header.astro';
+import Footer from '~/components/chrome/Footer/Footer.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -17,12 +24,24 @@ interface Props {
   noindex?: boolean;
   /** Set when the document itself should carry a different direction. */
   direction?: string | undefined;
+  /** A case study's colours, so its mark in the header is its own. */
+  accent?: { fill: string; edge: string } | undefined;
+  /** Home is the site title alone; every other page goes through the pattern. */
+  bareTitle?: boolean;
 }
 
-const { title, description, noindex = false, direction } = Astro.props;
+const { title, description, noindex = false, direction, accent, bareTitle = false } = Astro.props;
 
-const resolvedDirection = direction ?? directionFor();
+const settings = await getSettings();
+const { current, deep } = navStateFor(Astro.url.pathname, settings.nav);
+
+const resolvedDirection = direction ?? directionFor(settings.defaultDirection);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const documentTitle = bareTitle ? title : settings.seo.titlePattern.replace('%s', title);
+const metaDescription = description ?? settings.seo.description;
+const shareImage = settings.seo.shareImage
+  ? new URL(settings.seo.shareImage, Astro.site).href
+  : undefined;
 ---
 
 <!doctype html>
@@ -35,49 +54,42 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <script is:inline set:html={themeScript} />
     {/* Development only: ?direction=<name> previews a direction. Never built. */}
     {import.meta.env.DEV && <script is:inline set:html={directionPreviewScript} />}
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+
+    <title>{documentTitle}</title>
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
+
+    {/*
+      Vercel Web Analytics (CLAUDE.md §2). Cookie-free, so there is no consent
+      banner to build — which is the reason it was chosen. It no-ops off
+      Vercel, so local runs and the test suite are unaffected.
+    */}
+    <Analytics />
   </head>
 
   <body>
-    <a class="skip" href="#main">
-      Skip to content
-    </a>
-    <slot />
+    <SkipLink />
+    <Header settings={settings} current={current} deep={deep} accent={accent} />
+    <div class="page-in">
+      <slot />
+      <Footer settings={settings} />
+    </div>
   </body>
 </html>
 
-<style>
-  /*
-   * The skip link: the first thing in the tab order, invisible until it has
-   * focus. It is in this layout rather than a component because it belongs to
-   * the document, not to a page.
-   */
-  .skip {
-    position: fixed;
-    z-index: var(--z-skip);
-    inset-block-start: var(--space-stack);
-    inset-inline-start: var(--space-stack);
-    padding-block: var(--space-stack-tight);
-    padding-inline: var(--space-inset);
-    font-family: var(--type-small-family);
-    font-size: var(--type-small-size);
-    font-weight: var(--type-small-weight);
-    line-height: var(--type-small-line-height);
-    color: var(--color-on-signal);
-    background-color: var(--color-signal);
-    border-radius: var(--radius);
-    transform: translateY(-200%);
-    transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
-  }
+<script>
+  import { startReveals } from '~/lib/reveal';
 
-  .skip:focus-visible {
-    outline-offset: var(--focus-offset);
-    transform: translateY(0);
-  }
-</style>
+  startReveals();
+</script>

@@ -1,0 +1,54 @@
+/*
+ * Reveals, for the whole site (CLAUDE.md §7.4, §10.3).
+ *
+ * A block opts in with `data-rv` in its markup. Note what is NOT here: there
+ * is no rule hiding `[data-rv]`. The hidden state is `[data-rv='pre']`, and
+ * only src/lib/reveal.ts ever sets it, only for a block below the fold. With
+ * no script, with reduced motion, or on paper, every block is simply there.
+ */
+
+[data-rv='pre'] {
+  opacity: 0;
+  transform: translateY(var(--motion-rise-distance));
+}
+
+[data-rv='in'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-rise-duration) var(--motion-rise-easing),
+    transform var(--motion-rise-duration) var(--motion-rise-easing);
+  transition-delay: var(--local-rv-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  [data-rv] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * The page itself arrives once. The header is outside this, so it stays put
+ * while the content under it fades in (§6.2, motion.page).
+ */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.page-in {
+  animation: page-in var(--motion-page-duration) var(--motion-page-easing) backwards;
+}

@@ -1,21 +1,19 @@
 ---
-/**
- * Home — a placeholder until phase 5.
- *
- * It exists so every route in the sitemap resolves and the build is honest
- * about what is finished. Hero, case-study grid and notes list are phase 5,
- * and the HeroPad island is phase 6.
- */
 import PageLayout from '~/layouts/PageLayout.astro';
-import SystemList from '~/components/system/SystemList/SystemList.astro';
+import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+import { getSettings } from '~/lib/settings';
 
-const next = [
-  'Phase 2 — layouts and chrome: Header, Menu, Footer, Lockup, motion controller.',
-  'Phase 3 — primitives and patterns: Text, Link, Square, Rule, Media, Slot, Card, Row, Chip.',
-  'Phase 5 — this page: hero, case-study grid, notes list.',
-] as const;
+const settings = await getSettings();
 ---
 
-<PageLayout title="Д Slavtschev" description="Design, identity, motion and creative systems.">
-  <SystemList items={next} />
+<PageLayout title={settings.seo.siteTitle} bareTitle>
+  <Placeholder
+    title="Work"
+    line="The hero, the case-study grid and the notes list. The chrome around this page is real; the page is not."
+    parts={[
+      'HeroPad — the drawing pad, hand and system (phase 6)',
+      'CardGrid — lead, feature and compact case-study cards (phases 3 and 5)',
+      'RowList — the notes, as numbered rows (phases 3 and 5)',
+    ]}
+  />
 </PageLayout>

@@ -6,8 +6,9 @@
  * a page of it. Everything on it is rendered from the tokens themselves, so it
  * cannot describe a system the site does not have.
  *
- * Phase 1 shows the tokens. Components join as they are built (phase 3), each
- * with every variant and every empty state (CLAUDE.md §7.2).
+ * Phase 1 shows the tokens; phase 2 adds the chrome and the two primitives it
+ * needed. Each component appears with every variant and every empty state
+ * (CLAUDE.md §7.2).
  *
  * This file composes and does not style — there is no <style> here by design
  * (CLAUDE.md §3.3). Anything that needs CSS is a component under
@@ -24,12 +25,20 @@ import SystemBorder from '~/components/system/SystemBorder/SystemBorder.astro';
 import SystemMotion from '~/components/system/SystemMotion/SystemMotion.astro';
 import SystemList from '~/components/system/SystemList/SystemList.astro';
 import TokenTable from '~/components/system/TokenTable/TokenTable.astro';
+import SystemSpecimen from '~/components/system/SystemSpecimen/SystemSpecimen.astro';
+import SystemCase from '~/components/system/SystemSpecimen/SystemCase.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import Link from '~/components/primitives/Link/Link.astro';
+import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
-  'Chrome — Header, Menu, Footer, Lockup, SkipLink: phase 2.',
-  'Primitives, patterns and sections, every variant and every empty state: phase 3.',
+  'The rest of the primitives — Text, Rule, Media, Icon, VisuallyHidden: phase 3.',
+  'Patterns and sections — SectionHead, Card, Row, Chip, Meta, Slot: phase 3.',
   'Islands with their static fallbacks and keyboard paths: phase 6.',
 ] as const;
+
+/* A case study's colours, to show the mark taking them (CLAUDE.md §6.2). */
+const yettel = { fill: '#B4FF00', edge: '#002340' };
 ---
 
 <PageLayout
@@ -119,6 +128,86 @@ const pending = [
     note="One value a single component needs. Only that component may read it."
   >
     <TokenTable tier="component" caption="Component tier" />
+  </SystemSection>
+
+  <SystemSection
+    id="system-chrome"
+    label="Chrome and primitives"
+    note="Every variant and every state. The chrome itself is around this page."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSpecimen
+        name="Square"
+        line="The mark that means “this one”. Never decoration, never twice in view."
+        path="src/components/primitives/Square/README.md"
+      >
+        <SystemCase caption="mark · on">
+          <Square size="mark" />
+        </SystemCase>
+        <SystemCase caption="mark · quiet">
+          <Square size="mark" state="quiet" />
+        </SystemCase>
+        <SystemCase caption="mark · off">
+          <Square size="mark" state="off" />
+        </SystemCase>
+        <SystemCase caption="dot · on">
+          <Square size="dot" />
+        </SystemCase>
+        <SystemCase caption="dot · quiet">
+          <Square size="dot" state="quiet" />
+        </SystemCase>
+        <SystemCase caption="mark · accent (Yettel)">
+          <Square size="mark" accent={yettel} />
+        </SystemCase>
+        <SystemCase caption="inline · in place of a number">
+          <Square size="mark" place="inline" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Link"
+        line="Words with an arrow. The arrow moves 3px on hover or focus."
+        path="src/components/primitives/Link/README.md"
+      >
+        <SystemCase caption="internal →">
+          <Link href="/pieces">Pieces</Link>
+        </SystemCase>
+        <SystemCase caption="external ↗">
+          <Link href="https://example.com" kind="external">
+            Elsewhere
+          </Link>
+        </SystemCase>
+        <SystemCase caption="file ↓">
+          <Link href="/cv.pdf" kind="file">
+            CV
+          </Link>
+        </SystemCase>
+        <SystemCase caption="bare · no arrow">
+          <Link href="/info" bare>
+            Info
+          </Link>
+        </SystemCase>
+        <SystemCase caption="empty · no href, no arrow, no focus">
+          <Link>Not linked</Link>
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Lockup"
+        line="The name in two scripts. The switch is one custom property, no script."
+        path="src/components/chrome/Lockup/README.md"
+      >
+        <SystemCase caption="latin">
+          <Lockup label="Dimitar Slavchev" script="latin" />
+        </SystemCase>
+        <SystemCase caption="cyrillic">
+          <Lockup label="Dimitar Slavchev" script="cyrillic" />
+        </SystemCase>
+        <SystemCase caption="cyrillic · not held, narrows to its own width">
+          <Lockup label="Dimitar Slavchev" script="cyrillic" hold={false} />
+        </SystemCase>
+      </SystemSpecimen>
+    </div>
   </SystemSection>
 
   <SystemSection id="system-pending" label="Not here yet" note="What this page is still missing.">

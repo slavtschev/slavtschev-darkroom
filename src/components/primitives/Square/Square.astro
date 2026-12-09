@@ -1,0 +1,100 @@
+---
+/**
+ * Square — the mark that means "this one".
+ *
+ * It marks the page you are on, the open tab, the selected thing. It is never
+ * decoration, and there is never more than one of it in view (CLAUDE.md §10.2).
+ *
+ * It sits out of the flow, in the gap before whatever it marks, so nothing
+ * moves when it appears. Its parent must be positioned.
+ */
+interface Props {
+  /** `mark` is the 10px square; `dot` is the 7px one nav links use. */
+  size?: 'mark' | 'dot';
+  /**
+   * `on` is the filled, present state. `quiet` is the hollow outline that
+   * answers a pointer or a focus ring. `off` is drawn but not shown, which is
+   * what lets it arrive without a reflow.
+   */
+  state?: 'on' | 'quiet' | 'off';
+  /**
+   * `before` puts it in the gap ahead of a label — a nav link, an address.
+   * `inline` puts it at the start of its own box, where it takes the place of
+   * something else: a menu row's number, a list row's index.
+   */
+  place?: 'before' | 'inline';
+  /** Set by a case study so its own colours mark its page. */
+  accent?: { fill: string; edge: string } | undefined;
+}
+
+const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
+---
+
+<i
+  class="square"
+  data-size={size}
+  data-state={state}
+  data-place={place}
+  aria-hidden="true"
+  style={accent ? { '--local-fill': accent.fill, '--local-edge': accent.edge } : undefined}
+></i>
+
+<style>
+  @layer components {
+    .square {
+      position: absolute;
+      inset-block-start: 50%;
+      display: block;
+      box-sizing: border-box;
+      inline-size: var(--square-size);
+      block-size: var(--square-size);
+      margin-block-start: calc(var(--square-size) / -2);
+      pointer-events: none;
+      background-color: var(--local-fill, var(--color-signal));
+      border: var(--border-width) solid var(--local-edge, var(--color-signal));
+      transition:
+        opacity var(--motion-quick-duration) var(--motion-quick-easing),
+        transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .square[data-size='dot'] {
+      --square-size: var(--square-dot-size);
+    }
+
+    /* Out of the flow either way, so nothing moves when it arrives. */
+    .square[data-place='before'] {
+      inset-inline-start: calc(-1 * var(--square-offset));
+    }
+
+    .square[data-place='inline'] {
+      inset-inline-start: 0;
+    }
+
+    /*
+     * Off and quiet are the same mark at a different weight, so the one that
+     * answers a pointer and the one that means "you are here" cannot be
+     * confused: quiet is hollow, on is filled.
+     */
+
+    /*
+     * A square that is drawn but not selected answers the pointer instead:
+     * whoever owns the hover — the link around it — raises --square-show to 1,
+     * and the mark arrives hollow. It is never filled unless it is the one
+     * selected thing.
+     */
+    .square[data-state='off'],
+    .square[data-state='quiet'] {
+      background-color: transparent;
+      border-color: currentcolor;
+    }
+
+    .square[data-state='off'] {
+      opacity: calc(var(--square-show) * 0.5);
+      transform: scale(calc(0.4 + var(--square-show) * 0.6));
+    }
+
+    .square[data-state='quiet'] {
+      opacity: 0.5;
+    }
+  }
+</style>

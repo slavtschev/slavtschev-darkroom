@@ -1,0 +1,144 @@
+---
+/**
+ * Lockup — the name, drawn, in two scripts.
+ *
+ * Д stays put. Every Latin letter turns into its Cyrillic one: S→С, L→Л, A→А,
+ * V→В, the four letters TSCH fold into the single Ч, then E→Е and V→В. Each
+ * pair slides to the other's place while one fades out and the other fades in,
+ * a letter at a time from the left.
+ *
+ * The canvas drives this from JavaScript. Here it is one number, `--lockup-on`:
+ * 0 is Latin, 1 is Cyrillic, and every position and opacity is derived from it
+ * with calc(). Whoever owns the state — the Header, on hover and focus — sets
+ * that one property, and the name switches with no script at all.
+ */
+import { D, PAIRS, VIEW_BOX, CAP_UNITS, HEIGHT_UNITS, LATIN_UNITS, CYRILLIC_UNITS } from './paths';
+
+interface Props {
+  /** The spoken name, for anyone who cannot see it drawn. */
+  label: string;
+  /** Cap height. A length, from a token — this is the one size the mark has. */
+  cap?: string;
+  /**
+   * `hold` keeps the Latin width while the Cyrillic name shows, so a pointer
+   * resting at the end of the word stays on the word. The header holds; a
+   * lockup standing on its own need not.
+   */
+  hold?: boolean;
+  /** Fixed to one script, for places that do not switch. */
+  script?: 'latin' | 'cyrillic' | 'switch';
+}
+
+const { label, cap = 'var(--lockup-cap)', hold = true, script = 'switch' } = Astro.props;
+
+/* The drawing is 100 units tall at the cap line, so every unit is cap/100. */
+const scale = `calc(${cap} / ${CAP_UNITS})`;
+const latinWidth = `calc(${LATIN_UNITS} * ${scale})`;
+const cyrillicWidth = `calc(${CYRILLIC_UNITS} * ${scale})`;
+const height = `calc(${HEIGHT_UNITS} * ${scale})`;
+---
+
+<span
+  class="lockup"
+  data-script={script}
+  role="img"
+  aria-label={label}
+  style={{
+    '--local-latin-width': latinWidth,
+    '--local-cyrillic-width': cyrillicWidth,
+    '--local-height': height,
+    '--local-scale': scale,
+    ...(hold ? { '--local-hold': '1' } : {}),
+  }}
+>
+  <svg viewBox={VIEW_BOX} aria-hidden="true" focusable="false">
+    <path d={D} fill="currentColor"></path>
+    {PAIRS.map((pair, i) => (
+      <Fragment>
+        <path
+          class="latin"
+          d={pair.latin}
+          fill="currentColor"
+          style={{
+            '--local-i': String(i),
+            '--local-dx': `${pair.dx}`,
+            '--local-squeeze': `${pair.squeeze}`,
+          }}
+        />
+        <path
+          class="cyrillic"
+          d={pair.cyrillic}
+          fill="currentColor"
+          style={{ '--local-i': String(i), '--local-dx': `${pair.dx}` }}
+        />
+      </Fragment>
+    ))}
+  </svg>
+</span>
+
+<style>
+  @layer components {
+    .lockup {
+      position: relative;
+      display: block;
+      block-size: var(--local-height);
+
+      /*
+       * Held, the box keeps the Latin width whatever the name says, so the
+       * pointer never falls off the word mid-switch. Unheld, the box narrows
+       * with the Cyrillic name, which is the shorter of the two.
+       */
+      inline-size: calc(
+        var(--local-latin-width) - (1 - var(--local-hold, 0)) * var(--lockup-on) *
+          (var(--local-latin-width) - var(--local-cyrillic-width))
+      );
+      color: inherit;
+      transition: inline-size var(--motion-swap-duration) var(--motion-swap-easing);
+    }
+
+    .lockup[data-script='latin'] {
+      --lockup-on: 0;
+    }
+
+    .lockup[data-script='cyrillic'] {
+      --lockup-on: 1;
+    }
+
+    svg {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      display: block;
+
+      /* The drawing never scales to the box: the box is what changes width. */
+      inline-size: var(--local-latin-width);
+      block-size: var(--local-height);
+      overflow: visible;
+    }
+
+    /*
+     * Both letters of a pair are always drawn, in the same place, one of them
+     * invisible. Switching is a crossfade plus a slide, never a reflow.
+     */
+    .latin,
+    .cyrillic {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      transition:
+        opacity var(--motion-swap-duration) linear,
+        transform var(--motion-swap-duration) var(--motion-swap-easing);
+      transition-delay: calc(var(--local-i) * var(--lockup-stagger));
+    }
+
+    .latin {
+      opacity: calc(1 - var(--lockup-on));
+      transform: translateX(calc(var(--lockup-on) * var(--local-dx) * 1px))
+        scaleX(calc(1 - var(--lockup-on) * (1 - var(--local-squeeze))));
+    }
+
+    .cyrillic {
+      opacity: var(--lockup-on);
+      transform: translateX(calc((var(--lockup-on) - 1) * var(--local-dx) * 1px));
+    }
+  }
+</style>

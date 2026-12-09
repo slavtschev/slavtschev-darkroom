@@ -1,0 +1,85 @@
+---
+/**
+ * Link — words with an arrow. Never an underline, never a box (CLAUDE.md §10.6).
+ *
+ * The arrow says where the link goes: → another page here, ↗ off the site,
+ * ↓ a file. It moves `motion.nudge` in its own direction on hover or focus.
+ *
+ * With no `href` the words render plain and unlinked, with no arrow, so a page
+ * never has to ask whether a link exists (CLAUDE.md §7.2).
+ */
+interface Props {
+  href?: string | undefined;
+  /** → stays here, ↗ leaves the site, ↓ downloads. */
+  kind?: 'internal' | 'external' | 'file';
+  /** Drop the arrow on a link whose words are the whole point, like an address. */
+  bare?: boolean;
+  label?: string | undefined;
+}
+
+const { href, kind = 'internal', bare = false, label } = Astro.props;
+
+/*
+ * Two strokes each, drawn on the same 24-unit grid as every other mark: a
+ * shaft and a head. `dx`/`dy` are where the arrow goes when pointed at.
+ */
+const ARROWS = {
+  internal: { shaft: 'M4 12h15', head: 'm13 6 6 6-6 6', dx: 1, dy: 0 },
+  external: { shaft: 'M8 7h9v9', head: 'M17 7 7 17', dx: 1, dy: -1 },
+  file: { shaft: 'M12 4v15', head: 'm6 13 6 6 6-6', dx: 0, dy: 1 },
+} as const;
+
+const arrow = ARROWS[kind];
+const external = kind === 'external';
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  class="link"
+  href={href}
+  rel={external ? 'noreferrer' : undefined}
+  target={external ? '_blank' : undefined}
+  aria-label={label}
+  style={{ '--local-dx': String(arrow.dx), '--local-dy': String(arrow.dy) }}
+>
+  <slot />
+  {href && !bare && (
+    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={arrow.shaft} />
+      <path d={arrow.head} />
+    </svg>
+  )}
+  {external && <span class="visually-hidden">(opens in a new tab)</span>}
+</Tag>
+
+<style>
+  @layer components {
+    .link {
+      display: inline-flex;
+      gap: var(--link-arrow-gap);
+      align-items: center;
+      color: inherit;
+    }
+
+    .arrow {
+      display: block;
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2;
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    a.link:hover .arrow,
+    a.link:focus-visible .arrow {
+      transform: translate(
+        calc(var(--local-dx) * var(--motion-nudge)),
+        calc(var(--local-dy) * var(--motion-nudge))
+      );
+    }
+  }
+</style>

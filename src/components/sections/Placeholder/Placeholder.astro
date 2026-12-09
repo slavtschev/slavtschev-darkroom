@@ -1,0 +1,104 @@
+---
+/**
+ * Placeholder — a page that has its shell but not its content yet.
+ *
+ * Phase 2 builds the chrome and the layouts, so every route has to render
+ * something between the header and the footer. This says plainly what is
+ * missing and which phase fills it, rather than pretending to be the page.
+ *
+ * TEMPORARY. Phase 5 replaces every use of this with the real sections and
+ * this folder goes.
+ */
+import Link from '~/components/primitives/Link/Link.astro';
+
+interface Props {
+  title: string;
+  /** What this page will be, in one line. */
+  line: string;
+  /** The sections phase 5 will stack here. */
+  parts?: string[];
+  /** Where to go from a page that is a dead end, like the 404. */
+  back?: { href: string; label: string } | undefined;
+}
+
+const { title, line, parts = [], back } = Astro.props;
+---
+
+<section class="placeholder">
+  <h1 class="title">{title}</h1>
+  <p class="line">{line}</p>
+
+  {parts.length > 0 && (
+    <div class="parts" data-rv>
+      <h2 class="label">Still to come</h2>
+      <ul class="list" role="list">
+        {parts.map((part) => (
+          <li class="item">{part}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {back && (
+    <p class="back">
+      <Link href={back.href}>{back.label}</Link>
+    </p>
+  )}
+</section>
+
+<style>
+  @layer components {
+    .title {
+      margin: 0;
+      font-family: var(--type-title-family);
+      font-size: var(--type-title-size);
+      font-weight: var(--type-title-weight);
+      line-height: var(--type-title-line-height);
+      letter-spacing: var(--type-title-tracking);
+    }
+
+    .line {
+      max-inline-size: var(--type-measure-text);
+      margin-block: var(--space-stack-loose) 0;
+      font-size: var(--type-lead-size);
+      font-weight: var(--type-lead-weight);
+      line-height: var(--type-lead-line-height);
+      color: var(--color-muted);
+    }
+
+    .parts {
+      margin-block-start: var(--space-section-minor);
+    }
+
+    .label {
+      margin: 0;
+      padding-block-end: var(--space-head-gap);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+      text-transform: var(--type-label-transform);
+      border-block-end: var(--rule-head);
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      padding-block: var(--space-row);
+      border-block-end: var(--rule-row);
+    }
+
+    .back {
+      margin-block: var(--space-section-minor) 0;
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+    }
+  }
+</style>

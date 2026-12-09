@@ -1,0 +1,32 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "name": {
+    "latin": "Д SLAVTSCHEV",
+    "cyrillic": "Д СЛАВЧЕВ",
+    "spoken": "Dimitar Slavchev"
+  },
+  "role": "Designer across digital design, identity, motion and creative systems.",
+  "nav": [
+    { "label": "Work", "route": "/", "order": 1, "key": "work" },
+    { "label": "Pieces", "route": "/pieces", "order": 2, "key": "pieces" },
+    { "label": "Info", "route": "/info", "order": 3, "key": "info" }
+  ],
+  "email": "slavchev.dimitar@yahoo.com",
+  "profiles": [
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/slavtschev/", "kind": "external" },
+    { "label": "Dribbble", "url": "https://dribbble.com/slavtschev", "kind": "external" },
+    { "label": "GitHub", "url": "https://github.com/slavtschev", "kind": "external" },
+    { "label": "Instagram", "url": "https://www.instagram.com/slavtschev/", "kind": "external" }
+  ],
+  "cv": { "label": "CV", "href": "/cv.pdf" },
+  "place": "Sofia",
+  "timeZone": "Europe/Sofia",
+  "defaultTheme": "system",
+  "defaultDirection": "default",
+  "seo": {
+    "titlePattern": "%s — Д Slavtschev",
+    "siteTitle": "Д Slavtschev — designer, Sofia",
+    "description": "[One line about the site, to be written.]"
+  }
+}

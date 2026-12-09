@@ -1,0 +1,13 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+---
+
+<PageLayout title="Not found" noindex>
+  <Placeholder
+    title="Not found"
+    line="That page is not here. It may have moved, or it may never have existed."
+    parts={['NotFoundMessage, listing every page there is (phases 4 and 5)']}
+    back={{ href: '/', label: 'Work' }}
+  />
+</PageLayout>

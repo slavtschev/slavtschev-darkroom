@@ -1,0 +1,16 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+---
+
+<PageLayout title="Pieces" description="Design pieces: identity, motion, type and the rest.">
+  <Placeholder
+    title="Pieces"
+    line="The board of pieces, filtered by type, with the viewer opening over it."
+    parts={[
+      'Filters — one link per piece type, working without script (phases 3 and 5)',
+      'Board — the pieces at their own ratios (phases 3 and 5)',
+      'Viewer — opens over the board, steps through slides (phase 6)',
+    ]}
+  />
+</PageLayout>

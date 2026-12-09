@@ -1,0 +1,123 @@
+---
+/**
+ * Header — the name, and the three places to go.
+ *
+ * The square before a label marks the page you are on, and nothing else. It is
+ * out of the flow, so a link never moves when its mark arrives; pointing at a
+ * link brings the mark in hollow, and only the current page's is filled. On a
+ * case study the mark takes the case's own colours.
+ *
+ * Both navigations are rendered: the row of links, and the phone menu. CSS
+ * picks one at `bp.sm`, so the choice survives with JavaScript off and never
+ * waits for a measurement.
+ */
+import Square from '~/components/primitives/Square/Square.astro';
+import Lockup from '~/components/chrome/Lockup/Lockup.astro';
+import Menu from '~/components/chrome/Menu/Menu.astro';
+import { sortedNav } from '~/lib/nav';
+import type { Settings } from '~/lib/settings';
+
+interface Props {
+  settings: Settings;
+  /** The `key` of the nav item this page sits under, or null. */
+  current: string | null;
+  /** True on a page below a section's index: the link stays a link. */
+  deep?: boolean;
+  /** A case study's colours, for its mark. */
+  accent?: { fill: string; edge: string } | undefined;
+}
+
+const { settings, current, deep = false, accent } = Astro.props;
+const nav = sortedNav(settings.nav);
+---
+
+<header class="header">
+  <a class="home" href="/" aria-label={`${settings.name.spoken}, home`}>
+    <Lockup label={settings.name.spoken} />
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    {nav.map((item) => {
+      const here = item.key === current;
+      return (
+        <a
+          class="link"
+          href={item.route}
+          aria-current={here ? (deep ? 'true' : 'page') : undefined}
+        >
+          <Square size="dot" state={here ? 'on' : 'off'} accent={here ? accent : undefined} />
+          {item.label}
+        </a>
+      );
+    })}
+  </nav>
+
+  <Menu nav={nav} settings={settings} current={current} deep={deep} accent={accent} />
+</header>
+
+<style>
+  @layer components {
+    .header {
+      display: flex;
+      gap: var(--space-stack);
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+      block-size: var(--header-height);
+      padding-inline: var(--grid-side);
+    }
+
+    .home {
+      display: flex;
+      align-items: center;
+      color: inherit;
+    }
+
+    /*
+     * Pointing at the name turns it from Latin into Cyrillic. The Lockup reads
+     * this one number and derives every letter's place from it — no script.
+     */
+    .home:hover,
+    .home:focus-visible {
+      --lockup-on: 1;
+    }
+
+    .nav {
+      display: none;
+      gap: var(--header-gap);
+      align-items: center;
+    }
+
+    @media (width >= 700px) {
+      .nav {
+        display: flex;
+      }
+    }
+
+    .link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-small-line-height);
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /*
+     * Only where there is a pointer, so a tap does not leave a mark behind on
+     * a link that is not the page you ended up on.
+     */
+    @media (hover: hover) {
+      .link:hover {
+        --square-show: 1;
+      }
+    }
+
+    .link:focus-visible {
+      --square-show: 1;
+    }
+  }
+</style>

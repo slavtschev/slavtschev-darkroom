@@ -1,0 +1,12 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+---
+
+<PageLayout title="Notes" description="Written down while making the work.">
+  <Placeholder
+    title="Notes"
+    line="Every note, newest first, as numbered rows."
+    parts={['RowList, fed by the notes collection (phases 3, 4 and 5)']}
+  />
+</PageLayout>

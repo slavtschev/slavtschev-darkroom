@@ -19,6 +19,11 @@
       "$value": 20,
       "$description": "The phone menu, over the header."
     },
+    "menu-control": {
+      "$type": "number",
+      "$value": 25,
+      "$description": "The menu's own button, over its panel: the control that opened the menu is the one that closes it, so there is no second button to keep in step."
+    },
     "overlay": {
       "$type": "number",
       "$value": 30,

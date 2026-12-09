@@ -1,0 +1,159 @@
+---
+/**
+ * Footer — the way to reach him, on every page.
+ *
+ * The address is the page's last statement, so it is set as one. The local
+ * time stands beside the Contact label and is filled in by `clock.element.ts`:
+ * the site is built once and served for months, so a time rendered at build
+ * would be wrong by the time anyone read it. With no script the label reads
+ * "Sofia", which is never wrong.
+ *
+ * The Copy button is the `CopyEmail` island, in phase 6. Until then the
+ * address is a mailto link, which is the part that has to work anyway.
+ */
+import Link from '~/components/primitives/Link/Link.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import type { Settings } from '~/lib/settings';
+
+interface Props {
+  settings: Settings;
+}
+
+const { settings } = Astro.props;
+const year = new Date().getFullYear();
+/*
+ * The CV is a file rather than a profile, but it sits in the same row and
+ * reads the same way, so it is normalised into the same shape here. The
+ * Footer then has one list, not two.
+ */
+const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'file' }> = [
+  ...settings.profiles,
+  ...(settings.cv
+    ? [{ label: settings.cv.label, url: settings.cv.href, kind: 'file' as const }]
+    : []),
+];
+---
+
+<footer class="footer" id="contact">
+  <div class="head" data-rv>
+    <h2 class="label">Contact</h2>
+    <dm-clock class="clock" data-zone={settings.timeZone} data-place={settings.place}>
+      <span class="label clock-label">{settings.place}</span>
+    </dm-clock>
+  </div>
+
+  <div class="address" data-rv>
+    <a class="email" href={`mailto:${settings.email}`}>
+      <Square size="dot" state="off" />
+      {settings.email}
+    </a>
+  </div>
+
+  <div class="end" data-rv>
+    <nav class="links" aria-label="Elsewhere">
+      {links.map((item) => (
+        <Link href={item.url} kind={item.kind}>
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+    <span class="copyright">
+      © {year} {settings.name.spoken}
+    </span>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .footer {
+      box-sizing: border-box;
+      padding-block: var(--space-section) var(--footer-pad-end);
+      padding-inline: var(--grid-side);
+    }
+
+    .head {
+      display: flex;
+      gap: var(--space-gutter);
+      align-items: baseline;
+      justify-content: space-between;
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    .label {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    .clock-label {
+      color: var(--color-muted);
+
+      /* So the minutes do not shuffle the label sideways every half minute. */
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock {
+      display: block;
+    }
+
+    .address {
+      padding-block-start: var(--space-stack-loose);
+    }
+
+    .email {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+      color: inherit;
+
+      /* The address is one word too long to break; on the narrowest phones it
+         is set to the line rather than past it. */
+      overflow-wrap: anywhere;
+    }
+
+    .email:hover,
+    .email:focus-visible {
+      --square-show: 1;
+    }
+
+    .end {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-stack) var(--space-block);
+      align-items: baseline;
+      justify-content: space-between;
+      margin-block-start: var(--space-section-minor);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inset) var(--footer-links-gap);
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-small-line-height);
+    }
+
+    .copyright {
+      font-family: var(--type-chip-family);
+      font-size: var(--type-chip-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+  }
+</style>
+
+<script>
+  import '~/components/chrome/Footer/clock.element';
+</script>

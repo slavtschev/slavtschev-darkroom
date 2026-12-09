@@ -1,0 +1,347 @@
+---
+/**
+ * Menu — the navigation on a phone: a full-screen list under a two-line button.
+ *
+ * It is a `<details>`, so it opens and closes with no script at all. The
+ * canvas builds it from a button and a dialog, which renders nothing at all
+ * without JavaScript; the rule that every page works with JavaScript off
+ * (CLAUDE.md §3.5) wins, and `menu.element.ts` adds what a disclosure cannot
+ * do on its own — Escape, the scroll lock, and making the page behind it
+ * unreachable.
+ */
+import Square from '~/components/primitives/Square/Square.astro';
+import Lockup from '~/components/chrome/Lockup/Lockup.astro';
+import type { NavItem, Settings } from '~/lib/settings';
+
+interface Props {
+  nav: readonly NavItem[];
+  settings: Settings;
+  current: string | null;
+  deep: boolean;
+  accent?: { fill: string; edge: string } | undefined;
+}
+
+const { nav, settings, current, deep, accent } = Astro.props;
+---
+
+<dm-menu class="host">
+  <details class="menu">
+    <summary class="button" aria-label="Menu">
+      <span class="bars" aria-hidden="true">
+        <i></i>
+        <i></i>
+      </span>
+    </summary>
+
+    <div class="panel">
+      <div class="bar">
+        <a class="home" href="/" aria-label={`${settings.name.spoken}, home`}>
+          <Lockup label={settings.name.spoken} cap="var(--lockup-cap-phone)" script="latin" />
+        </a>
+      </div>
+
+      <nav aria-label="Main">
+        <ol class="list">
+          {nav.map((item, i) => {
+            const here = item.key === current;
+            return (
+              <li class="row" style={{ '--local-i': String(i) }}>
+                <a
+                  class="link"
+                  href={item.route}
+                  aria-current={here ? (deep ? 'true' : 'page') : undefined}
+                >
+                  <span class="mark">
+                    <Square
+                      size="mark"
+                      place="inline"
+                      state={here ? 'on' : 'off'}
+                      accent={here ? accent : undefined}
+                    />
+                    <span class="index">{String(i + 1).padStart(2, '0')}</span>
+                  </span>
+                  <span class="label">
+                    <span class="label-inner">{item.label}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div class="contact">
+        <span class="contact-label">Contact</span>
+        <a class="email" href={`mailto:${settings.email}`}>
+          <Square size="dot" state="off" />
+          {settings.email}
+        </a>
+      </div>
+    </div>
+  </details>
+</dm-menu>
+
+<style>
+  @layer components {
+    /* The element is only a place to hang behaviour; it is not a box. */
+    .host {
+      display: contents;
+    }
+
+    .menu {
+      display: none;
+    }
+
+    @media (width < 700px) {
+      .menu {
+        display: block;
+      }
+    }
+
+    /* The marker is the browser's; the two bars are ours. */
+    .button::-webkit-details-marker {
+      display: none;
+    }
+
+    .button {
+      position: relative;
+      display: grid;
+      flex: none;
+      place-items: center;
+      inline-size: var(--menu-target);
+      block-size: var(--menu-target);
+      margin-inline-end: calc(var(--menu-target) / -4);
+      color: inherit;
+      list-style: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /*
+     * Open, the button is lifted over its own panel, so the control that
+     * opened the menu is the one that closes it — in the same place, now
+     * showing a close mark. A second button in the panel would be one more
+     * thing to keep in step, and would leave the first one unreachable
+     * underneath.
+     */
+    .menu[open] > .button {
+      position: relative;
+      z-index: var(--z-menu-control);
+    }
+
+    .bars {
+      position: relative;
+      display: block;
+      inline-size: var(--menu-bar-width);
+      block-size: var(--border-width);
+    }
+
+    .bars i {
+      position: absolute;
+      inset-inline: 0;
+      display: block;
+      block-size: var(--border-width);
+      background-color: currentcolor;
+      transform-origin: 50% 50%;
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .bars i:first-child {
+      transform: translateY(calc(-1 * var(--menu-bar-gap)));
+    }
+
+    .bars i:last-child {
+      transform: translateY(var(--menu-bar-gap));
+    }
+
+    /* Open, the two bars cross into a close mark. */
+    .menu[open] > .button .bars i:first-child {
+      transform: rotate(45deg);
+    }
+
+    .menu[open] > .button .bars i:last-child {
+      transform: rotate(-45deg);
+    }
+
+    .panel {
+      position: fixed;
+      z-index: var(--z-menu);
+      display: flex;
+      flex-direction: column;
+      inset: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+    }
+
+    .bar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-sticky);
+      display: flex;
+      flex: none;
+      gap: var(--space-stack);
+      align-items: center;
+      block-size: var(--header-height);
+      padding-inline: var(--grid-side);
+      background-color: var(--color-surface);
+    }
+
+    .home {
+      display: flex;
+      align-items: center;
+      color: inherit;
+    }
+
+    nav {
+      flex: none;
+      padding-inline: var(--grid-side);
+    }
+
+    .list {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /*
+     * Each row is ruled top and bottom by one hairline, drawn from the left as
+     * the row arrives. The lines belong to the list, not to the link, so the
+     * rule stays put while the word moves.
+     */
+    .list::before,
+    .row::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      block-size: var(--border-width);
+      background-color: var(--color-line);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--menu-draw) var(--motion-quick-easing);
+      transition-delay: calc(var(--local-i, 0) * var(--menu-stagger));
+    }
+
+    .list::before {
+      inset-block-start: calc(-1 * var(--border-width));
+    }
+
+    .row {
+      position: relative;
+    }
+
+    .row::after {
+      inset-block-end: calc(-1 * var(--border-width));
+    }
+
+    .menu[open] .list::before,
+    .menu[open] .row::after {
+      transform: scaleX(1);
+    }
+
+    .link {
+      display: grid;
+      grid-template-columns: var(--menu-index-column) minmax(0, 1fr);
+      align-items: baseline;
+      box-sizing: border-box;
+      min-block-size: var(--menu-row-height);
+      padding-block: var(--space-stack-tight) var(--space-inset);
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .link:hover,
+    .link:focus-visible {
+      --square-show: 1;
+    }
+
+    /* The number and the square share one place: one fades as the other arrives. */
+    .mark {
+      position: relative;
+      display: block;
+      block-size: var(--type-label-line-height);
+    }
+
+    .index {
+      display: block;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+      text-transform: var(--type-label-transform);
+      transition: opacity var(--motion-quick-duration) linear;
+    }
+
+    .link[aria-current] .index,
+    .link:hover .index,
+    .link:focus-visible .index {
+      opacity: 0;
+    }
+
+    .label {
+      display: block;
+      overflow: hidden;
+      font-family: var(--type-title-family);
+      font-size: var(--type-title-size);
+      font-weight: var(--type-title-weight);
+      line-height: var(--type-title-line-height);
+      letter-spacing: var(--type-title-tracking);
+    }
+
+    /* The word lifts out of the line's mask as the row arrives. */
+    .label-inner {
+      display: block;
+      transform: translateY(110%);
+      transition: transform var(--motion-settle-duration) var(--motion-quick-easing);
+      transition-delay: calc(var(--local-i) * var(--menu-stagger));
+    }
+
+    .menu[open] .label-inner {
+      transform: none;
+    }
+
+    .contact {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack-tight);
+      align-items: flex-start;
+      margin-block-start: auto;
+      padding-block: var(--space-stack-loose) var(--footer-pad-end);
+      padding-inline: var(--grid-side);
+    }
+
+    .contact-label {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+      text-transform: var(--type-label-transform);
+    }
+
+    .email {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-text-line-height);
+      color: inherit;
+    }
+
+    .email:hover,
+    .email:focus-visible {
+      --square-show: 1;
+    }
+  }
+</style>
+
+<script>
+  import '~/components/chrome/Menu/menu.element';
+</script>

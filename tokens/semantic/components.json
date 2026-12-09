@@ -20,7 +20,22 @@
     "size": {
       "$type": "dimension",
       "$value": "{size.10}",
-      "$description": "The mark that means \"selected\": before the current nav item, in place of a row's number."
+      "$description": "The mark that means \"selected\": in place of a row's number, before a menu item."
+    },
+    "dot-size": {
+      "$type": "dimension",
+      "$value": "{size.7}",
+      "$description": "The same mark at nav scale, before a header or footer link."
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": "{size.15}",
+      "$description": "How far before its label the mark sits. It is out of the flow, so nothing moves when it appears."
+    },
+    "show": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "0 hides a square that is drawn but not selected; 1 brings it in hollow. A link raises it to 1 while it is hovered or focused, so the mark answers the pointer without a script and without moving the label."
     }
   },
   "chip": {
@@ -118,11 +133,12 @@
   "header": {
     "height": {
       "$type": "dimension",
-      "$value": "{size.48}"
+      "$value": "{size.72}",
+      "$description": "The header band, at every width."
     },
     "gap": {
       "$type": "dimension",
-      "$value": "{space.24}",
+      "$value": "{space.28}",
       "$description": "Between nav items."
     }
   },
@@ -138,7 +154,7 @@
       "width": {
         "$type": "dimension",
         "$value": "{size.24}",
-        "$description": "One half of a /system colour swatch — the pair shows light and dark."
+        "$description": "One half of a /system colour swatch \u2014 the pair shows light and dark."
       },
       "height": {
         "$type": "dimension",
@@ -158,6 +174,82 @@
         "$value": "{size.48}",
         "$description": "The square /system shows a border or a corner radius on."
       }
+    }
+  },
+  "menu": {
+    "row-height": {
+      "$type": "dimension",
+      "$value": "{size.76}",
+      "$description": "One row of the phone menu."
+    },
+    "index-column": {
+      "$type": "dimension",
+      "$value": "{size.40}",
+      "$description": "The column holding a row's number, or its square."
+    },
+    "bar-width": {
+      "$type": "dimension",
+      "$value": "{size.22}",
+      "$description": "One bar of the menu button's two-line mark."
+    },
+    "bar-gap": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "How far each bar sits from the centre line it rotates onto."
+    },
+    "target": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "The menu button's hit area, square."
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "{duration.45}",
+      "$description": "Between one menu row arriving and the next."
+    },
+    "draw": {
+      "$type": "duration",
+      "$value": "{duration.300}",
+      "$description": "A row's hairline drawing itself from the left."
+    },
+    "fade": {
+      "$type": "duration",
+      "$value": "{duration.140}",
+      "$description": "The panel itself arriving, before any row moves."
+    }
+  },
+  "footer": {
+    "pad-end": {
+      "$type": "dimension",
+      "$value": "{space.40}",
+      "$description": "Below the last row, to the bottom of the page."
+    },
+    "links-gap": {
+      "$type": "dimension",
+      "$value": "{space.28}",
+      "$description": "Between the profile links."
+    }
+  },
+  "lockup": {
+    "cap": {
+      "$type": "dimension",
+      "$value": "{size.16}",
+      "$description": "Cap height of the name in the header."
+    },
+    "cap-phone": {
+      "$type": "dimension",
+      "$value": "{size.12}",
+      "$description": "Cap height on a phone, and inside the menu."
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "{duration.12}",
+      "$description": "Between one letter's turn and the next, left to right, as the name changes script."
+    },
+    "on": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "0 shows the name in Latin, 1 in Cyrillic. The header raises it to 1 while the home link is hovered or focused; everything between is interpolated, so the switch needs no script."
     }
   }
 }

@@ -328,6 +328,16 @@ export const breakpoint = {
 
 export const grid = { columns: ${num('grid-columns')} } as const;
 
+/** The phone menu's own staging, in milliseconds. */
+export const menu = {
+  /** The panel arriving, before any row moves. */
+  fade: ${ms('menu-fade')},
+  /** Between one row arriving and the next. */
+  stagger: ${ms('menu-stagger')},
+  /** A row's hairline drawing itself from the left. */
+  draw: ${ms('menu-draw')},
+} as const;
+
 /** Sizes an island computes geometry from, in px. */
 export const size = {
   /** The mark that means "selected". */

@@ -20,6 +20,10 @@
       "$type": "dimension",
       "$value": "4px"
     },
+    "7": {
+      "$type": "dimension",
+      "$value": "7px"
+    },
     "8": {
       "$type": "dimension",
       "$value": "8px"
@@ -64,6 +68,10 @@
       "$type": "dimension",
       "$value": "26px"
     },
+    "28": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
     "32": {
       "$type": "dimension",
       "$value": "32px"
@@ -83,6 +91,14 @@
     "48": {
       "$type": "dimension",
       "$value": "48px"
+    },
+    "72": {
+      "$type": "dimension",
+      "$value": "72px"
+    },
+    "76": {
+      "$type": "dimension",
+      "$value": "76px"
     },
     "88": {
       "$type": "dimension",

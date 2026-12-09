@@ -1,0 +1,50 @@
+---
+/**
+ * One variant or state inside a SystemSpecimen, with the caption that says
+ * which it is.
+ */
+interface Props {
+  caption: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<div class="case">
+  <div class="stage">
+    <slot />
+  </div>
+  <p class="caption">{caption}</p>
+</div>
+
+<style>
+  .case {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-inline);
+    align-items: flex-start;
+  }
+
+  /*
+   * Positioned, because a Square places itself against its parent — and this
+   * is the same thing a nav link does for it.
+   */
+  .stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--chip-height);
+    padding-inline-start: var(--square-offset);
+  }
+
+  .caption {
+    margin: 0;
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line-height);
+    letter-spacing: var(--type-label-tracking);
+    color: var(--color-muted);
+    text-transform: var(--type-label-transform);
+  }
+</style>

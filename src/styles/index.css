@@ -11,4 +11,5 @@
 @import url('./tokens.css');
 @import url('./base.css') layer(base);
 @import url('./layout.css') layer(layout);
+@import url('./motion.css') layer(components);
 @import url('./utilities.css') layer(utilities);

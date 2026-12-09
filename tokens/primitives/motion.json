@@ -4,6 +4,14 @@
       "$type": "duration",
       "$value": "0ms"
     },
+    "12": {
+      "$type": "duration",
+      "$value": "12ms"
+    },
+    "45": {
+      "$type": "duration",
+      "$value": "45ms"
+    },
     "80": {
       "$type": "duration",
       "$value": "80ms"
@@ -11,6 +19,10 @@
     "90": {
       "$type": "duration",
       "$value": "90ms"
+    },
+    "140": {
+      "$type": "duration",
+      "$value": "140ms"
     },
     "160": {
       "$type": "duration",
@@ -27,6 +39,10 @@
     "240": {
       "$type": "duration",
       "$value": "240ms"
+    },
+    "300": {
+      "$type": "duration",
+      "$value": "300ms"
     },
     "520": {
       "$type": "duration",

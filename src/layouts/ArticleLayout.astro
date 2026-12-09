@@ -1,0 +1,54 @@
+---
+/**
+ * ArticleLayout — one piece of writing inside the shared frame: a case study
+ * or a note.
+ *
+ * The frame is what every article has in common. What goes before the body
+ * (CaseTop, NoteTop) and after it (CaseEnd, Related) is a section the page
+ * stacks in, not something this layout decides — a case study's body is
+ * free-form, and the layout must not constrain it (CLAUDE.md §2).
+ *
+ * The measure lives on the body slot alone, so a figure or a gallery can still
+ * break out of it to the full column.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  noindex?: boolean;
+  accent?: { fill: string; edge: string } | undefined;
+}
+
+const { title, description, noindex = false, accent } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex} accent={accent}>
+  <main id="main" class="article">
+    <article>
+      <slot name="top" />
+      <div class="body">
+        <slot />
+      </div>
+      <slot name="end" />
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer layout {
+    .article {
+      container: page / inline-size;
+      padding-block: var(--space-section-minor) var(--space-section);
+    }
+
+    /*
+     * Long reading gets the looser leading, and stops at the measure. Anything
+     * that should run wider says so for itself.
+     */
+    .body {
+      font-size: var(--type-read-size);
+      line-height: var(--type-read-line-height);
+    }
+  }
+</style>
