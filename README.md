@@ -8,9 +8,21 @@ this site is built; read it before changing anything.
 **Node 26.15.0** (`.nvmrc`). Astro 7 needs at least 22.23.4 and will refuse to start
 on anything older.
 
+This machine has 22.17.0 and no version manager, so install one. `fnm` reads
+`.nvmrc`, so it picks the right version on its own:
+
 ```bash
-nvm install && nvm use
+brew install fnm
 ```
+
+Then add it to `~/.zshrc` and open a new terminal:
+
+```bash
+echo 'eval "$(fnm env --use-on-cd --shell zsh)"' >> ~/.zshrc
+```
+
+In the project folder, `fnm use --install-if-missing` installs and selects 26.15.0;
+after that, entering the folder switches to it automatically.
 
 ## Getting started
 

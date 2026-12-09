@@ -14,11 +14,20 @@ start on. `.nvmrc` pins **26.15.0**: it is the current LTS and the default for n
 Vercel projects, so local and production agree.
 
 **Dimitar needs to install it.** Until then `npm run dev` and `npm run build` fail
-with a version message. Easiest route is nvm:
+with a version message. The machine has no version manager (no nvm, fnm, volta,
+mise or asdf) and Node came from the nodejs.org installer, so the `nvm install`
+line this file first carried would not have worked. Homebrew is present, so:
 
 ```
-nvm install && nvm use
+brew install fnm
+echo 'eval "$(fnm env --use-on-cd --shell zsh)"' >> ~/.zshrc
+fnm use --install-if-missing
 ```
+
+`fnm` reads `.nvmrc`, so the pinned version is picked up without naming it.
+
+Replaces: the original `nvm install && nvm use` instruction, written before the
+machine was checked.
 
 Replaces: nothing. This was the first thing the build hit.
 
