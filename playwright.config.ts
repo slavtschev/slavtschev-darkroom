@@ -35,10 +35,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
     },
   ],
+  /*
+   * Tests run against the production build, not the dev server: that is what
+   * visitors get, and it is the only place where dev-only behaviour (the
+   * ?direction= preview) is correctly absent.
+   *
+   * --ignore-lock because Astro 7 keeps a lock file for its background servers,
+   * and a dev server that was killed rather than stopped leaves one behind. A
+   * stale lock would make preview exit immediately and the whole run fail with
+   * "webServer exited early".
+   */
   webServer: {
-    command: `npm run build && npx astro preview --port ${PORT}`,
+    command: `npm run build && npx astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env['CI'],
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

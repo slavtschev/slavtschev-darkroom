@@ -87,6 +87,39 @@ once with no script, and it is a fair test that the theme attribute composes bot
 Hand-writing a `modes/light.json` was the first attempt and was thrown away: it
 duplicated every semantic colour and would have drifted the first time one changed.
 
+### The `?direction=` preview runs in the browser, not on the server
+
+§6.3 says a direction can be previewed with `?direction=<name>` in development. The
+first attempt read it from `Astro.url` and silently did nothing: with
+`output: 'static'` Astro drops the query string from `Astro.url`, in dev as well as in
+the build, because a prerendered page must not depend on one. Reading it server-side
+would have worked nowhere.
+
+It is now a tiny inline script in `<head>`, beside the theme script, so it applies
+before first paint and the page never shows the default and then corrects itself.
+`BaseLayout` includes it only under `import.meta.env.DEV`, so it is not in the built
+site and no link can change how the site looks for a visitor. `tests/interaction`
+covers both the preview and an unknown name.
+
+### Tests run against the production build
+
+`playwright.config.ts` builds the site and serves `dist/`, rather than testing the
+dev server. Two things only come out right that way: the dev-only `?direction=`
+script is correctly absent, and the CSS is minified exactly as a visitor gets it.
+
+Two consequences worth knowing before writing a test:
+
+- **Never compare a colour as a string.** Minification lowercases and shortens hex,
+  so `#FFFFFF` arrives as `#fff`. `colorOf()` in the interaction spec asks the
+  browser to resolve the token and returns `rgb(r, g, b)`, which is stable.
+- **`--ignore-lock` is on the preview command.** Astro 7 keeps a lock file for its
+  background servers, and a dev server that was killed rather than stopped leaves one
+  behind; without the flag the whole run fails with "webServer exited early".
+
+`reuseExistingServer` is off for the same reason: a dev server left running on 4321
+would silently be tested instead of the build, and the baselines would be captured
+from dev output.
+
 ### `/system`'s own parts live in `src/components/system/`
 
 §5 lists `primitives/`, `patterns/`, `sections/`, `islands/` and `chrome/` — the site's
