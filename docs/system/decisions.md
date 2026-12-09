@@ -290,6 +290,122 @@ own — so `calc(var(--i) * var(--menu-stagger))` passes while
 free, so there is no consent banner — which is why §2 chose it. It no-ops off
 Vercel, so local runs and the test suite are unaffected.
 
+## 2026-12-09 — Phase 3: primitives and patterns
+
+### Slot is a primitive, not a pattern
+
+CLAUDE.md §7.1 lists `Slot` under patterns (layer 2) and also says `Media` — a
+primitive, layer 1 — shows a Slot when its picture is missing. A layer may only
+use the layers below it, so as written those two cannot both hold.
+
+Slot depends on nothing at all, which is what layer 1 means, so it moved there.
+The alternative was for Media to draw its own empty state from the same `slot.*`
+tokens, which is the same pixels and twice the CSS.
+
+**Dimitar:** this is a correction to §7.1's table, not a new component.
+
+### The light and depth gradients on a card are gone
+
+`Card.dc.html` lays two radial gradients over the cover: a soft highlight that
+follows the pointer (`mix-blend-mode: soft-light`) and a vignette, both fading
+in over 420ms, plus a 1.014 scale on the whole stage over 700ms.
+
+§3.8 says no gradients and no gratuitous motion, and §13 says this file wins. So
+the card keeps the one thing the gradients were decorating — the poster
+crossfading into its loop — and drops the rest. Stylelint would have refused the
+gradients anyway.
+
+**Dimitar:** this is the largest single thing dropped from the canvas so far.
+Worth a look at a card on Home in phase 5 to see whether the cover feels flat
+without it. If it does, the honest fix is a different crop or a better still,
+not a gradient.
+
+### Off-scale values from the canvas snapped to the scale
+
+The canvas uses a 20px gap between a lead card's cover and its name, and 6px
+between a name and its line. §6.2's space scale is 8, 12, 16, 24, 48, 64, 96, 160. Rather than add 20 and 6 as primitives and break the scale, those became
+24 and 8. Same for the row's asymmetric 24/26 padding, which is now 24 both
+ways, and the row arrow's 4px travel, which is `motion.nudge` (3px) like every
+other arrow on the site.
+
+### Card has one viewport query, and it is not a mistake
+
+§9 asks components to prefer container queries. The lead card's crop is the one
+exception: it follows the page, not the card. At full width the lead is a row of
+its own and takes 3:2; from 1200px up it sits in eight columns and takes 4:3.
+The card's own width cannot distinguish those, because a full row at 1199px is
+_wider_ than eight columns at 1440px. The page has to say.
+
+Row, by contrast, is a true container query — it drops its arrow when it is
+narrow — and it renders its own container host to do it, since an element
+cannot query itself and a list cannot be trusted to remember.
+
+### The lead card's title is Statement, and that is one token away from the canvas
+
+§7.3's table says the lead shows "Title (Statement)". The canvas sets it from
+32px to 64px — larger than Statement (26–40) and smaller than Title (36–88), a
+size that is not one of the nine named styles.
+
+The brief wins, so `card.title-lead` points at `type.size.statement` today. It
+exists as its own dial precisely so the canvas's intent is one value away.
+
+**Dimitar:** as it stands the lead and the feature cards are set identically and
+the lead reads as the lead only through its area and its crop. If you want the
+canvas's hierarchy back, say so and it is one line — but it would mean a tenth
+type size, or a card that is allowed its own.
+
+### Meta holds values, not name-value pairs
+
+A first pass built it as a `<dl>`, because "Client: Yettel" is a pair. But
+nothing in the design ever shows the names, and `CardData.meta` is a list of
+strings — the adapter has already decided what to show. It is now a `<ul>` with
+an optional `names` array that is announced and not shown.
+
+### Fixtures for /system are not content placeholders
+
+`scripts/system-fixtures.mjs` writes three grey fields at 4:3, 3:2 and 16:10
+into `src/assets/system/`, so Card and Media can be shown with a real picture.
+They are style-guide furniture. The content placeholders §8 asks for — a
+`scripts/placeholders.mjs` writing into the collections — are phase 4.
+
+### Text's second prop is `variant`, not `style`
+
+§7.1 describes Text as "renders a named type style: `as`, `style`". A prop
+literally named `style` is parsed as an inline style by every HTML-aware tool:
+Stylelint reads `style="statement"` in an `.astro` file as CSS and fails with a
+syntax error, and an editor will highlight it the same way.
+
+It is `variant` — §3.4's own word for a closed union — and the component says
+why at the top of the file.
+
+**Dimitar:** a wording change to §7.1, not a change to what the component does.
+
+### /system's baseline is shot section by section
+
+/system is 47,000px tall. A full-page screenshot of it came out with every
+Media and Card cover as an empty box, and no amount of scrolling, eager
+loading or forced decoding fixed it — Chromium will not paint an image that
+far outside the viewport. The baseline therefore *matched an empty box*, and
+would have gone on matching on the day a picture broke.
+
+Each `section[id]` is now its own baseline, taken as an element screenshot,
+which scrolls to what it is shooting and so paints. A failure now names the
+part of the system that moved rather than invalidating one 2MB stitch of all
+of it. The other five routes are short enough to stay whole-page.
+
+The spec also loads every lazy image and asserts that none is broken before
+any shutter opens — the check that would have caught this in the first place.
+
+### Bugs the specimens caught
+
+- A `Row` with no `index` slid its title into the 48px number column and wrapped
+  one character per line. The index cell is now always rendered, empty or not —
+  which a half-numbered list needs anyway.
+- `/system` had two sections with `id="system-primitives"`: the token tier and
+  the new gallery. Invalid HTML, and the second was unreachable by anchor.
+- `Link` was carrying its own copy of the arrow paths. Both it and `Row` now
+  read from `Icon`'s table, so there is one arrow.
+
 ---
 
 ## Still open
@@ -304,6 +420,13 @@ Vercel, so local runs and the test suite are unaffected.
   proposal. Delete it once a real direction exists.
 - **`src/components/sections/Placeholder/`** is temporary. Every use of it goes in
   phase 5, and so does the folder.
+- **The lead card's title size** — Statement per §7.3, or the canvas's larger
+  setting. One token either way. See above.
+- **The card cover without its gradients.** Worth judging on a real Home page in
+  phase 5, not on /system. See above.
+- **`ThemeToggle` and `NextLink`** are in §7.1's pattern layer but not in §11's
+  phase 3 list. ThemeToggle needs the theme module and NextLink needs `order`
+  from the collections, so both wait for phases 4 and 5.
 - **The phone breakpoint** — 700px for the menu against §7.3's 720px for the Home
   grid. See above.
 - **The dynamic routes** — `/work/[slug]`, `/notes/[slug]`, `/pieces/[slug]` — need

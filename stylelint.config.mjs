@@ -53,6 +53,13 @@ export default {
   ],
   ignoreFiles: ['dist/**', '.astro/**', 'node_modules/**', 'reference/**', 'src/styles/tokens.css'],
   rules: {
+    /*
+     * Astro's own escape hatch. Scoped styles cannot reach content injected
+     * with `set:html` (a tool's SVG mark) or rendered from MDX, so `:global`
+     * is the only way to style it — and the only way.
+     */
+    'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
+
     'scale-unlimited/declaration-strict-value': [
       tokenOnly,
       {

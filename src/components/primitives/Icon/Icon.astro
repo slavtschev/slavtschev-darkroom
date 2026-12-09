@@ -1,0 +1,49 @@
+---
+/**
+ * Icon — one of the site's few marks, drawn in strokes.
+ *
+ * It sizes itself to the text around it (1em) unless told otherwise, and it is
+ * always `aria-hidden`: an icon here never carries meaning on its own, it
+ * pictures something already said in words.
+ */
+import { ICONS, VIEW_BOX, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  /** A length, from a token. Defaults to the size of the text around it. */
+  size?: string;
+}
+
+const { name, size = '1em' } = Astro.props;
+const icon = ICONS[name];
+---
+
+<svg
+  class="icon"
+  viewBox={VIEW_BOX}
+  aria-hidden="true"
+  focusable="false"
+  style={{ '--local-size': size }}
+>
+  {icon.paths.map((d) => (
+    <path d={d} />
+  ))}
+</svg>
+
+<style>
+  @layer components {
+    .icon {
+      display: block;
+      flex: none;
+      inline-size: var(--local-size);
+      block-size: var(--local-size);
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2;
+
+      /* Square ends and corners, like everything else here (§3.8). */
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+    }
+  }
+</style>

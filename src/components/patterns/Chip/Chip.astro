@@ -1,0 +1,87 @@
+---
+/**
+ * Chip — one hairline box holding a name: a tool, a format, a tag.
+ *
+ * It is a label on a thing, never a button. When it is given an `href` it
+ * becomes a link, and still looks the same — the words are the thing, the box
+ * is only there to say where one ends and the next begins.
+ */
+import Icon from '~/components/primitives/Icon/Icon.astro';
+
+interface Props {
+  href?: string | undefined;
+  /** Its own mark, as inline SVG: a tool's logo. */
+  mark?: string | undefined;
+  /** Marks the one chip that is on, in a set that can be chosen from. */
+  selected?: boolean;
+  external?: boolean;
+}
+
+const { href, mark, selected = false, external = false } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  class="chip"
+  href={href}
+  data-selected={selected ? '' : undefined}
+  aria-current={selected && href ? 'true' : undefined}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noreferrer' : undefined}
+>
+  {mark && <span class="mark" aria-hidden="true" set:html={mark} />}
+  <span class="label">
+    <slot />
+  </span>
+  {external && <Icon name="arrow-out" />}
+</Tag>
+
+<style>
+  @layer components {
+    .chip {
+      display: inline-flex;
+      gap: var(--space-inline);
+      align-items: center;
+      block-size: var(--chip-height);
+      padding-inline: var(--chip-inset);
+      font-family: var(--type-chip-family);
+      font-size: var(--type-chip-size);
+      font-weight: var(--type-chip-weight);
+      line-height: var(--type-chip-line-height);
+      color: inherit;
+      white-space: nowrap;
+      border: var(--chip-border);
+    }
+
+    /* The selected one is the only one marked, and it is marked by ink. */
+    .chip[data-selected] {
+      color: var(--color-surface);
+      background-color: var(--color-ink);
+      border-color: var(--color-ink);
+    }
+
+    @media (hover: hover) {
+      a.chip:hover {
+        border-color: var(--color-ink);
+      }
+
+      a.chip[data-selected]:hover {
+        border-color: var(--color-ink);
+      }
+    }
+
+    .mark {
+      display: flex;
+      flex: none;
+      align-items: center;
+      inline-size: var(--type-chip-size);
+      block-size: var(--type-chip-size);
+    }
+
+    .mark :global(svg) {
+      inline-size: 100%;
+      block-size: 100%;
+      fill: currentcolor;
+    }
+  }
+</style>

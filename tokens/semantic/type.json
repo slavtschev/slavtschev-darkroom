@@ -4,7 +4,7 @@
       "sans": {
         "$type": "fontFamily",
         "$value": "Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif",
-        "$description": "The self-hosting licence for Satoshi is unconfirmed (CLAUDE.md §2). Until it is, the stack falls through to system-ui on its own. Dropping Satoshi is an edit to this one line."
+        "$description": "The self-hosting licence for Satoshi is unconfirmed (CLAUDE.md \u00a72). Until it is, the stack falls through to system-ui on its own. Dropping Satoshi is an edit to this one line."
       },
       "mono": {
         "$type": "fontFamily",
@@ -158,7 +158,7 @@
     },
     "small": {
       "$type": "typography",
-      "$description": "Navigation, links, years. Set solid — it is always a single line.",
+      "$description": "Navigation, links, years. Set solid \u2014 it is always a single line.",
       "$value": {
         "family": "{type.family.sans}",
         "size": "{type.size.small}",
@@ -195,6 +195,16 @@
         "$type": "dimension",
         "$value": "30em",
         "$description": "The widest a read line may be."
+      },
+      "lead": {
+        "$type": "dimension",
+        "$value": "36em",
+        "$description": "A lead card's line, which is set larger and may run wider."
+      },
+      "title": {
+        "$type": "dimension",
+        "$value": "22em",
+        "$description": "The widest a set title may be before it is broken."
       }
     }
   }

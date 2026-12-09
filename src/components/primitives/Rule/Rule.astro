@@ -1,0 +1,29 @@
+---
+/**
+ * Rule — a hairline. The layout is carried by these (CLAUDE.md §3.8).
+ *
+ * It is a line, not a separator with meaning, so it is presentational: an
+ * `<hr>` would announce a thematic break that is usually not there.
+ */
+interface Props {
+  /** `hairline` is the usual line; `strong` is ink, for an edge that matters. */
+  tone?: 'hairline' | 'strong';
+}
+
+const { tone = 'hairline' } = Astro.props;
+---
+
+<div class="rule" data-tone={tone} role="presentation"></div>
+
+<style>
+  @layer components {
+    .rule {
+      block-size: 0;
+      border-block-start: var(--rule-row);
+    }
+
+    .rule[data-tone='strong'] {
+      border-block-start: var(--border-strong);
+    }
+  }
+</style>

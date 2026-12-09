@@ -1,0 +1,53 @@
+---
+/**
+ * Slot — the shape of something that is not there yet.
+ *
+ * A raised fill at the right ratio with its name in brackets, so a page that
+ * is still being written has the same proportions as the finished one and
+ * nothing moves when the real thing arrives.
+ *
+ * §7.1 lists this under patterns, but Media needs it and Media is a primitive,
+ * so it lives here instead. It depends on nothing, which is what layer 1 means.
+ * Logged in docs/system/decisions.md.
+ */
+interface Props {
+  /** What is missing, without the brackets: "Cover image and loop". */
+  label: string;
+  /** The shape it will have: '16 / 10', '4 / 3'. */
+  ratio?: string | undefined;
+}
+
+const { label, ratio } = Astro.props;
+---
+
+<div class="slot" style={ratio ? { '--local-ratio': ratio } : undefined} aria-hidden="true">
+  <span class="label">[{label}]</span>
+</div>
+
+<style>
+  @layer components {
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 100%;
+
+      /* No ratio: it fills whatever box it was given. */
+      aspect-ratio: var(--local-ratio, auto);
+      padding: var(--space-inset);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--slot-label);
+      text-align: center;
+      text-transform: var(--type-label-transform);
+      background-color: var(--slot-fill);
+    }
+
+    .label {
+      display: block;
+    }
+  }
+</style>

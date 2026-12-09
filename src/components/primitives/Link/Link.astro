@@ -8,6 +8,8 @@
  * With no `href` the words render plain and unlinked, with no arrow, so a page
  * never has to ask whether a link exists (CLAUDE.md §7.2).
  */
+import { ICONS, VIEW_BOX, type IconName } from '~/components/primitives/Icon/icons';
+
 interface Props {
   href?: string | undefined;
   /** → stays here, ↗ leaves the site, ↓ downloads. */
@@ -19,17 +21,14 @@ interface Props {
 
 const { href, kind = 'internal', bare = false, label } = Astro.props;
 
-/*
- * Two strokes each, drawn on the same 24-unit grid as every other mark: a
- * shaft and a head. `dx`/`dy` are where the arrow goes when pointed at.
- */
+/* One arrow per kind, from the one place the site keeps its marks. */
 const ARROWS = {
-  internal: { shaft: 'M4 12h15', head: 'm13 6 6 6-6 6', dx: 1, dy: 0 },
-  external: { shaft: 'M8 7h9v9', head: 'M17 7 7 17', dx: 1, dy: -1 },
-  file: { shaft: 'M12 4v15', head: 'm6 13 6 6 6-6', dx: 0, dy: 1 },
-} as const;
+  internal: 'arrow-right',
+  external: 'arrow-out',
+  file: 'arrow-down',
+} as const satisfies Record<typeof kind, IconName>;
 
-const arrow = ARROWS[kind];
+const arrow = ICONS[ARROWS[kind]];
 const external = kind === 'external';
 const Tag = href ? 'a' : 'span';
 ---
@@ -40,13 +39,14 @@ const Tag = href ? 'a' : 'span';
   rel={external ? 'noreferrer' : undefined}
   target={external ? '_blank' : undefined}
   aria-label={label}
-  style={{ '--local-dx': String(arrow.dx), '--local-dy': String(arrow.dy) }}
+  style={{ '--local-dx': String(arrow.travel.x), '--local-dy': String(arrow.travel.y) }}
 >
   <slot />
   {href && !bare && (
-    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d={arrow.shaft} />
-      <path d={arrow.head} />
+    <svg class="arrow" viewBox={VIEW_BOX} aria-hidden="true" focusable="false">
+      {arrow.paths.map((d) => (
+        <path d={d} />
+      ))}
     </svg>
   )}
   {external && <span class="visually-hidden">(opens in a new tab)</span>}

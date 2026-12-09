@@ -1,0 +1,63 @@
+---
+/**
+ * Meta — the short facts beside a name: a span of years, a client, a type.
+ *
+ * A list, because that is what it is, and because a list of one reads as a
+ * single fact without any special case. Values only: "2018–2024" and "Yettel"
+ * say what they are, and a visible "YEAR" label above a year is noise.
+ *
+ * Give it `names` when the values genuinely need them. They are announced but
+ * not shown, so the eye reads the row the way the canvas draws it.
+ */
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+
+interface Props {
+  items: readonly string[];
+  /** What each value is, in the same order. For a screen reader only. */
+  names?: readonly string[] | undefined;
+  /** `inline` runs along one line; `stack` puts each on its own. */
+  layout?: 'inline' | 'stack';
+}
+
+const { items, names, layout = 'inline' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <ul class="meta" data-layout={layout}>
+    {items.map((value, i) => (
+      <li class="item">
+        {names?.[i] && <VisuallyHidden>{names[i]}: </VisuallyHidden>}
+        {value}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  @layer components {
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--meta-gap);
+      padding: 0;
+      margin: 0;
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--meta-weight);
+      line-height: var(--type-small-line-height);
+      color: var(--color-muted);
+      list-style: none;
+
+      /* Years in a column of cards line up under one another. */
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta[data-layout='stack'] {
+      flex-direction: column;
+    }
+
+    .item {
+      white-space: nowrap;
+    }
+  }
+</style>

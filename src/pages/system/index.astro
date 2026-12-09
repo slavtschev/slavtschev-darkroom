@@ -27,6 +27,47 @@ import SystemList from '~/components/system/SystemList/SystemList.astro';
 import TokenTable from '~/components/system/TokenTable/TokenTable.astro';
 import SystemSpecimen from '~/components/system/SystemSpecimen/SystemSpecimen.astro';
 import SystemCase from '~/components/system/SystemSpecimen/SystemCase.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import Rule from '~/components/primitives/Rule/Rule.astro';
+import Icon from '~/components/primitives/Icon/Icon.astro';
+import Slot from '~/components/primitives/Slot/Slot.astro';
+import Media from '~/components/primitives/Media/Media.astro';
+import SectionHead from '~/components/patterns/SectionHead/SectionHead.astro';
+import Chip from '~/components/patterns/Chip/Chip.astro';
+import Meta from '~/components/patterns/Meta/Meta.astro';
+import Card from '~/components/patterns/Card/Card.astro';
+import Row from '~/components/patterns/Row/Row.astro';
+import type { CardData } from '~/lib/card';
+import ratio43 from '~/assets/system/ratio-4-3.png';
+import ratio32 from '~/assets/system/ratio-3-2.png';
+import ratio1610 from '~/assets/system/ratio-16-10.png';
+
+/*
+ * One made-up entry, shown as every variant. It is deliberately the same data
+ * each time: the variants differ in how they are set, never in what they know.
+ */
+const SPECIMEN: CardData = {
+  title: '[Case study one]',
+  line: '[One line about it, no more than twelve words.]',
+  meta: ['2018–2024'],
+  href: '/work/case-one',
+  accent: { fill: '#B4FF00', edge: '#002340' },
+  media: { poster: ratio1610, alt: '', clip: undefined },
+  index: 2,
+};
+
+const TYPE_STYLES = [
+  'display',
+  'title',
+  'statement',
+  'heading',
+  'lead',
+  'text',
+  'read',
+  'small',
+  'chip',
+  'label',
+] as const;
 import Square from '~/components/primitives/Square/Square.astro';
 import Link from '~/components/primitives/Link/Link.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
@@ -131,9 +172,9 @@ const yettel = { fill: '#B4FF00', edge: '#002340' };
   </SystemSection>
 
   <SystemSection
-    id="system-chrome"
-    label="Chrome and primitives"
-    note="Every variant and every state. The chrome itself is around this page."
+    id="system-primitive-parts"
+    label="Primitives"
+    note="Layer 1: the pieces everything else is built from."
   >
     <div class="stack" data-gap="block">
       <SystemSpecimen
@@ -205,6 +246,235 @@ const yettel = { fill: '#B4FF00', edge: '#002340' };
         </SystemCase>
         <SystemCase caption="cyrillic · not held, narrows to its own width">
           <Lockup label="Dimitar Slavchev" script="cyrillic" hold={false} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Text"
+        line="A named type style, on whatever element the document needs."
+        path="src/components/primitives/Text/README.md"
+      >
+        {TYPE_STYLES.map((style) => (
+          <SystemCase caption={style} wide>
+            <Text as="p" variant={style}>
+              Hand and system
+            </Text>
+          </SystemCase>
+        ))}
+        <SystemCase caption="muted · a line under a name" wide>
+          <Text as="p" variant="text" tone="muted">
+            Ads and campaigns, and the design process behind them.
+          </Text>
+        </SystemCase>
+        <SystemCase caption="measure · stops at 30em" wide>
+          <Text as="p" variant="text" measure wrap="pretty">
+            Everything read stops at thirty ems, because a line any longer than that makes the eye
+            lose its place on the way back to the left.
+          </Text>
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Rule"
+        line="A hairline. These carry the layout; there are no boxes."
+        path="src/components/primitives/Rule/README.md"
+      >
+        <SystemCase caption="hairline" wide span={0.5}>
+          <Rule />
+        </SystemCase>
+        <SystemCase caption="strong · ink" wide span={0.5}>
+          <Rule tone="strong" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Icon"
+        line="Every mark the site draws, on one 24-unit grid. Always hidden from a reader."
+        path="src/components/primitives/Icon/README.md"
+      >
+        <SystemCase caption="arrow-right">
+          <Icon name="arrow-right" size="var(--row-arrow)" />
+        </SystemCase>
+        <SystemCase caption="arrow-out">
+          <Icon name="arrow-out" size="var(--row-arrow)" />
+        </SystemCase>
+        <SystemCase caption="arrow-down">
+          <Icon name="arrow-down" size="var(--row-arrow)" />
+        </SystemCase>
+        <SystemCase caption="close">
+          <Icon name="close" size="var(--row-arrow)" />
+        </SystemCase>
+        <SystemCase caption="sized to the text around it">
+          <Text as="span" variant="statement">
+            <Icon name="arrow-right" />
+          </Text>
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Slot"
+        line="The shape of something not written yet, so nothing moves when it arrives."
+        path="src/components/primitives/Slot/README.md"
+      >
+        <SystemCase caption="16 / 10" wide span={0.45}>
+          <Slot label="Cover image and loop" ratio="16 / 10" />
+        </SystemCase>
+        <SystemCase caption="4 / 3" wide span={0.45}>
+          <Slot label="Cover image" ratio="4 / 3" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Media"
+        line="A picture, or a picture that becomes a loop. It decides what a missing image looks like."
+        path="src/components/primitives/Media/README.md"
+      >
+        <SystemCase caption="16 / 10" wide span={0.45}>
+          <Media poster={ratio1610} alt="" ratio="16 / 10" sizes="45vw" />
+        </SystemCase>
+        <SystemCase caption="4 / 3 · contain, on a case colour" wide span={0.45}>
+          <Media
+            poster={ratio43}
+            alt=""
+            ratio="4 / 3"
+            fit="contain"
+            backdrop="#002340"
+            sizes="45vw"
+          />
+        </SystemCase>
+        <SystemCase caption="empty · no poster, so a Slot" wide span={0.45}>
+          <Media alt="" ratio="3 / 2" slotLabel="Cover image and loop" />
+        </SystemCase>
+      </SystemSpecimen>
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-patterns"
+    label="Patterns"
+    note="Layer 2: the pieces a page is actually stacked from."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSpecimen
+        name="SectionHead"
+        line="A label left, a muted note right, a hairline under. Every section opens with one."
+        path="src/components/patterns/SectionHead/README.md"
+      >
+        <SystemCase caption="label and note" wide>
+          <SectionHead label="Case studies" note="Four, 2018 to now" />
+        </SystemCase>
+        <SystemCase caption="label alone" wide>
+          <SectionHead label="Notes" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Chip"
+        line="One hairline box holding a name: a tool, a format, a tag. Never a button."
+        path="src/components/patterns/Chip/README.md"
+      >
+        <SystemCase caption="plain">
+          <Chip>After Effects</Chip>
+        </SystemCase>
+        <SystemCase caption="link">
+          <Chip href="/pieces?type=identity">Identity</Chip>
+        </SystemCase>
+        <SystemCase caption="selected">
+          <Chip href="/pieces?type=motion" selected>
+            Motion
+          </Chip>
+        </SystemCase>
+        <SystemCase caption="external ↗">
+          <Chip href="https://example.com" external>
+            Dribbble
+          </Chip>
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Meta"
+        line="The short facts beside a name. Values only; the names are announced, not shown."
+        path="src/components/patterns/Meta/README.md"
+      >
+        <SystemCase caption="one fact">
+          <Meta items={['2024–now']} />
+        </SystemCase>
+        <SystemCase caption="three, with names for a reader">
+          <Meta items={['Yettel', 'Campaign', '2024']} names={['Client', 'Type', 'Year']} />
+        </SystemCase>
+        <SystemCase caption="stacked" wide span={0.25}>
+          <Meta items={['Yettel', 'Campaign', '2024']} layout="stack" />
+        </SystemCase>
+        <SystemCase caption="empty · renders nothing at all">
+          <Meta items={[]} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Card"
+        line="One component, five weights. Nothing is added to a lead; it is the same card set larger."
+        path="src/components/patterns/Card/README.md"
+      >
+        <SystemCase caption="lead · 4:3 here, 3:2 under 1200px" wide span={0.66}>
+          <Card
+            data={{ ...SPECIMEN, media: { poster: ratio43, alt: '' } }}
+            variant="lead"
+            sizes="66vw"
+          />
+        </SystemCase>
+        <SystemCase caption="feature · 16:10" wide span={0.45}>
+          <Card data={SPECIMEN} variant="feature" sizes="45vw" />
+        </SystemCase>
+        <SystemCase caption="compact · related work" wide span={0.3}>
+          <Card
+            data={{ ...SPECIMEN, media: { poster: ratio32, alt: '' }, meta: [] }}
+            variant="compact"
+            sizes="30vw"
+          />
+        </SystemCase>
+        <SystemCase caption="piece · its own ratio, opens the viewer" wide span={0.3}>
+          <Card
+            data={{
+              ...SPECIMEN,
+              title: '[Yettel]',
+              line: undefined,
+              meta: ['Identity', '2024'],
+              media: { poster: ratio32, alt: '', ratio: '3 / 2' },
+              href: '/pieces/piece-one',
+            }}
+            variant="piece"
+            sizes="30vw"
+          />
+        </SystemCase>
+        <SystemCase caption="text · a note as a card, no cover" wide span={0.3}>
+          <Card
+            data={{
+              title: '[Note one]',
+              line: '[What the note is about.]',
+              meta: ['4 min'],
+              href: '/notes/note-one',
+            }}
+            variant="text"
+          />
+        </SystemCase>
+        <SystemCase caption="empty · no media, no href: a Slot, and not a link" wide span={0.45}>
+          <Card data={{ title: '[Case study four]', line: '[Not written yet.]', meta: ['2025'] }} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Row"
+        line="The same CardData as a line in a list. The number becomes the square on hover."
+        path="src/components/patterns/Row/README.md"
+      >
+        <SystemCase caption="linked · number, title, line, years, arrow" wide>
+          <Row data={SPECIMEN} />
+        </SystemCase>
+        <SystemCase caption="no href · plain, no arrow, nothing answers a pointer" wide>
+          <Row data={{ ...SPECIMEN, href: undefined, index: 3, title: '[Case study three]' }} />
+        </SystemCase>
+        <SystemCase caption="no index and no line" wide>
+          <Row data={{ title: '[Case study four]', meta: ['2025'], href: '/work/case-four' }} />
         </SystemCase>
       </SystemSpecimen>
     </div>

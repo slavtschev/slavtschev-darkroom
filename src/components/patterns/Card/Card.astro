@@ -1,0 +1,187 @@
+---
+/**
+ * Card — one thing in a list, shown as a picture and a name.
+ *
+ * There is one Card. The five variants are the same anatomy at different
+ * weights, not five components: nothing is added to a lead, it is the same
+ * card set larger (CLAUDE.md §7.3).
+ *
+ * Two empty states, both handled here so no page has to ask:
+ *   · no media  → Media renders a Slot at the right ratio
+ *   · no href   → it is not a link, and does not answer a pointer
+ */
+import Media from '~/components/primitives/Media/Media.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import Meta from '~/components/patterns/Meta/Meta.astro';
+import type { CardData } from '~/lib/card';
+
+export type CardVariant = 'lead' | 'feature' | 'compact' | 'piece' | 'text';
+
+interface Props {
+  data: CardData;
+  variant?: CardVariant;
+  /** The heading level this title is. A grid of cards is usually h3 under its h2. */
+  as?: 'h2' | 'h3' | 'h4' | 'span';
+  /** The first card on a page: its cover should not wait to load. */
+  priority?: boolean;
+  /** What the browser should assume this is shown at. From the column span. */
+  sizes?: string | undefined;
+}
+
+const { data, variant = 'feature', as = 'h3', priority = false, sizes } = Astro.props;
+const { title, line, meta = [], href, media, accent } = data;
+
+/* `text` is a note shown as a card: words only, never a cover. */
+const showsMedia = variant !== 'text';
+
+/*
+ * Everywhere else the facts sit on the title's baseline, at the far right —
+ * years against a name. A note's fact is its reading time, which belongs
+ * after the sentence it tells you how long it is, so it drops below.
+ */
+const metaBelow = variant === 'text';
+
+/*
+ * Each variant's default crop. A piece keeps whatever shape it actually is,
+ * so it falls back to its own ratio and only then to the compact one.
+ */
+const RATIO: Record<CardVariant, string | undefined> = {
+  /* Set in CSS below: the lead's crop depends on the page, not on the card. */
+  lead: 'var(--local-cover-ratio)',
+  feature: 'var(--card-ratio-feature)',
+  compact: 'var(--card-ratio-compact)',
+  piece: media?.ratio ?? 'var(--card-ratio-compact)',
+  text: undefined,
+};
+
+const Tag = href ? 'a' : 'div';
+const Title = as;
+---
+
+<Tag class="card" data-variant={variant} href={href} data-media-trigger>
+  {showsMedia && (
+    <div class="cover">
+      <Media
+        {...(media ?? { alt: '' })}
+        ratio={RATIO[variant]}
+        slotLabel={media?.clip ? 'Cover image and loop' : 'Cover image'}
+        sizes={sizes}
+        priority={priority}
+      />
+    </div>
+  )}
+
+  <div class="words">
+    <div class="line-one">
+      <Text as={Title} variant="statement" wrap="balance" class="title">
+        <Square size="dot" state="off" place="before" accent={accent} />
+        {title}
+      </Text>
+      {!metaBelow && <Meta items={meta} />}
+    </div>
+    {line && (
+      <Text as="p" variant="text" tone="muted" wrap="pretty" class="line">
+        {line}
+      </Text>
+    )}
+    {metaBelow && <Meta items={meta} />}
+  </div>
+</Tag>
+
+<style>
+  @layer components {
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-media-gap);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* The cover takes the height its neighbours leave, so a row of cards lines up. */
+    .cover {
+      display: block;
+      min-block-size: 0;
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-stack);
+      min-inline-size: 0;
+    }
+
+    .line-one {
+      display: flex;
+      gap: var(--space-stack);
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .title {
+      position: relative;
+      font-size: var(--card-title);
+    }
+
+    .line {
+      max-inline-size: var(--card-measure);
+      font-size: var(--card-line);
+    }
+
+    /*
+     * The mark answers the pointer without a script and without moving the
+     * title: Square is already drawn, and this only raises it into view.
+     */
+    @media (hover: hover) {
+      a.card:hover {
+        --square-show: 1;
+      }
+    }
+
+    a.card:focus-visible {
+      --square-show: 1;
+    }
+
+    /* — lead ———————————————————————————————————————————————— */
+
+    .card[data-variant='lead'] {
+      gap: var(--card-media-gap-lead);
+    }
+
+    .card[data-variant='lead'] .title {
+      font-size: var(--card-title-lead);
+    }
+
+    .card[data-variant='lead'] .line {
+      max-inline-size: var(--card-measure-lead);
+      font-size: var(--card-line-lead);
+    }
+
+    /*
+     * The one viewport query in a component (§9 prefers container queries).
+     * The lead's crop follows the page, not the card: at full width it is a
+     * row of its own and takes the wider 3:2, and from 1200px up it sits in
+     * eight columns beside two others and takes the taller 4:3. The card's
+     * own width does not distinguish those two cases — a full row at 1199px
+     * is wider than eight columns at 1440px — so the page has to say.
+     */
+    .card[data-variant='lead'] .cover {
+      --local-cover-ratio: var(--card-ratio-lead-mid);
+    }
+
+    @media (width >= 1200px) {
+      .card[data-variant='lead'] .cover {
+        --local-cover-ratio: var(--card-ratio-lead);
+      }
+    }
+
+    /* — text ———————————————————————————————————————————————— */
+
+    /* Nothing is to its right, so the title takes the whole line. */
+    .card[data-variant='text'] .line-one {
+      display: block;
+    }
+  }
+</style>

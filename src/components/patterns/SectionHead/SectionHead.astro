@@ -1,0 +1,50 @@
+---
+/**
+ * SectionHead — a label on the left, a muted note on the right, a hairline under.
+ *
+ * It is how every section of the site announces itself. The label is a Label:
+ * two or three words, never a sentence (§6.2). The note is the aside — a
+ * count, a span of years, where the rest of it is.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  label: string;
+  note?: string | undefined;
+  /** The heading level this is in the document. `div` when it heads nothing. */
+  as?: 'h1' | 'h2' | 'h3' | 'div';
+  /** Lets a section point its `aria-labelledby` at this label. */
+  id?: string | undefined;
+}
+
+const { label, note, as = 'h2', id } = Astro.props;
+---
+
+<div class="head">
+  <Text as={as} variant="label" id={id}>
+    {label}
+  </Text>
+  {note && (
+    <Text as="span" variant="label" tone="muted" class="note">
+      {note}
+    </Text>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-stack);
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    .note {
+      text-align: end;
+      text-wrap: balance;
+    }
+  }
+</style>

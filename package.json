@@ -24,7 +24,8 @@
     "test:visual": "playwright test tests/visual",
     "test:interaction": "playwright test tests/interaction",
     "test": "playwright test",
-    "report:placeholders": "node scripts/report-placeholders.mjs"
+    "report:placeholders": "node scripts/report-placeholders.mjs",
+    "fixtures:system": "node scripts/system-fixtures.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

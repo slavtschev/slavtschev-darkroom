@@ -5,12 +5,24 @@
  */
 interface Props {
   caption: string;
+  /**
+   * For something that is only itself at full width — a card, a row, a
+   * section head. Without it the stage shrinks to its contents, which is what
+   * a mark or a link wants.
+   */
+  wide?: boolean;
+  /** How much of the width it gets, as a fraction: 1 is all of it. */
+  span?: number;
 }
 
-const { caption } = Astro.props;
+const { caption, wide = false, span } = Astro.props;
 ---
 
-<div class="case">
+<div
+  class="case"
+  data-wide={wide ? '' : undefined}
+  style={span ? { '--local-span': String(span) } : undefined}
+>
   <div class="stage">
     <slot />
   </div>
@@ -35,6 +47,17 @@ const { caption } = Astro.props;
     align-items: center;
     min-block-size: var(--chip-height);
     padding-inline-start: var(--square-offset);
+  }
+
+  /* A card or a row is only itself at the width it will really have. */
+  .case[data-wide] {
+    flex: 1 1 100%;
+  }
+
+  .case[data-wide] .stage {
+    display: block;
+    inline-size: calc(100% * var(--local-span, 1));
+    padding-inline-start: 0;
   }
 
   .caption {

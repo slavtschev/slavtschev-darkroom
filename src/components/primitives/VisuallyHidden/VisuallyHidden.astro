@@ -1,0 +1,19 @@
+---
+/**
+ * VisuallyHidden — words for a screen reader that the page says another way.
+ *
+ * Use it when something is clear by sight but not by name: "(opens in a new
+ * tab)" beside an arrow, a heading that structures a list the eye already
+ * reads as a list. Never use it to hide something nobody needs.
+ */
+interface Props {
+  /** Render as something other than a span — a heading, usually. */
+  as?: 'span' | 'div' | 'h1' | 'h2' | 'h3' | 'h4';
+}
+
+const { as: Tag = 'span' } = Astro.props;
+---
+
+<Tag class="visually-hidden">
+  <slot />
+</Tag>

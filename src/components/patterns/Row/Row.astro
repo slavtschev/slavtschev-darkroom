@@ -1,0 +1,161 @@
+---
+/**
+ * Row — the same thing a Card shows, as a line in a list.
+ *
+ * It takes the same CardData, so any collection can be shown as cards or as
+ * rows without new code (CLAUDE.md §7.3). Number, title and line, years, and
+ * an arrow; no picture.
+ *
+ * Pointing at it turns the number into the Signal square — the same mark that
+ * means "this one" everywhere else — and moves the arrow `motion.nudge`.
+ * A row with no `href` is a plain row: no arrow, and nothing answers a pointer.
+ */
+import Icon from '~/components/primitives/Icon/Icon.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import Meta from '~/components/patterns/Meta/Meta.astro';
+import { indexLabel, type CardData } from '~/lib/card';
+
+interface Props {
+  data: CardData;
+  /** The heading level this title is, inside the list's own heading. */
+  as?: 'h2' | 'h3' | 'h4' | 'span';
+}
+
+const { data, as = 'h3' } = Astro.props;
+const { title, line, meta = [], href, accent, index } = data;
+
+const Tag = href ? 'a' : 'div';
+const Title = as;
+---
+
+<div class="host">
+  <Tag class="row" href={href}>
+    {/*
+      Always a cell, even with no number in it: the columns are fixed, so a
+      row that skips it would slide its title into the number's place — and a
+      list where only some entries are numbered still has to line up.
+    */}
+    <span class="index" aria-hidden="true">
+      {index !== undefined && (
+        <Fragment>
+          <Square size="mark" state="off" place="inline" accent={accent} />
+          <span class="number">{indexLabel(index)}</span>
+        </Fragment>
+      )}
+    </span>
+
+    <span class="words">
+      <Text as={Title} variant="statement" wrap="balance" class="title">
+        {title}
+      </Text>
+      {line && (
+        <Text as="span" variant="text" tone="muted" wrap="pretty">
+          {line}
+        </Text>
+      )}
+    </span>
+
+    <Meta items={meta} />
+
+    {href && (
+      <span class="arrow" aria-hidden="true">
+        <Icon name="arrow-right" size="var(--row-arrow)" />
+      </span>
+    )}
+  </Tag>
+</div>
+
+<style>
+  @layer components {
+    /*
+     * Row asks about its own width, and an element cannot query itself, so it
+     * brings the container with it rather than trusting the list around it.
+     */
+    .host {
+      container-type: inline-size;
+      display: block;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: var(--row-index) minmax(0, 1fr) auto var(--row-arrow);
+      column-gap: var(--row-gap);
+      align-items: baseline;
+      padding-block: var(--row-pad);
+      color: inherit;
+      text-decoration: none;
+      border-block-end: var(--rule-row);
+    }
+
+    .index {
+      position: relative;
+      display: block;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+    }
+
+    /*
+     * The square is already drawn, out of the flow, where the number is. On
+     * hover they trade places — the number fades out as the square comes up —
+     * and because neither one is ever removed, nothing in the row moves.
+     */
+    .number {
+      opacity: calc(1 - var(--square-show));
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack-tight);
+      min-inline-size: 0;
+    }
+
+    .title {
+      max-inline-size: var(--row-measure);
+    }
+
+    .arrow {
+      display: block;
+      align-self: center;
+      transform: translateX(calc(var(--square-show) * var(--motion-nudge)));
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    @media (hover: hover) {
+      a.row:hover {
+        --square-show: 1;
+      }
+    }
+
+    a.row:focus-visible {
+      --square-show: 1;
+    }
+
+    /*
+     * On a phone the arrow goes: there is no pointer to answer it, the row is
+     * a tap target in its own right, and the width is better spent on words.
+     */
+    @container (width < 700px) {
+      .row {
+        grid-template-columns: var(--row-index-narrow) minmax(0, 1fr) auto;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .number,
+      .arrow {
+        transition: none;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+/**
+ * Text — a named type style, on the element you choose.
+ *
+ * The two choices are separate on purpose. `as` is what the thing *is* — a
+ * heading, a paragraph, a span — and belongs to the document. `variant` is
+ * what it *looks like*, and is one of the ten named styles in §6.2, never a
+ * size. A page can therefore set a Title in an `<h2>` without the markup and
+ * the type having to agree about importance.
+ *
+ * §7.1 calls that second prop `style`. It is `variant` here — the word §3.4
+ * uses for a closed union — because a prop literally named `style` reads as an
+ * inline style to every HTML-aware tool, Stylelint included, which parses
+ * `style="statement"` as CSS and fails. Logged in docs/system/decisions.md.
+ */
+export type TypeStyle =
+  | 'display'
+  | 'title'
+  | 'statement'
+  | 'heading'
+  | 'lead'
+  | 'text'
+  | 'read'
+  | 'small'
+  | 'chip'
+  | 'label';
+
+interface Props {
+  as?: 'p' | 'span' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'li' | 'dt' | 'dd';
+  variant?: TypeStyle;
+  /** Secondary text: a note beside a label, a year, a line under a name. */
+  tone?: 'ink' | 'muted';
+  /** Stop the line at the measure for its variant. Off by default. */
+  measure?: boolean;
+  /** Balance a short set line, or let a long one break prettily. */
+  wrap?: 'normal' | 'balance' | 'pretty';
+  id?: string | undefined;
+  class?: string | undefined;
+}
+
+const {
+  as: Tag = 'p',
+  variant = 'text',
+  tone = 'ink',
+  measure = false,
+  wrap = 'normal',
+  id,
+  class: className,
+} = Astro.props;
+---
+
+<Tag
+  class:list={['text', className]}
+  data-variant={variant}
+  data-tone={tone}
+  data-measure={measure ? '' : undefined}
+  data-wrap={wrap}
+  id={id}
+>
+  <slot />
+</Tag>
+
+<style>
+  @layer components {
+    .text {
+      margin: 0;
+      font-family: var(--local-family);
+      font-size: var(--local-size);
+      font-weight: var(--local-weight);
+      line-height: var(--local-line-height);
+      letter-spacing: var(--local-tracking);
+      text-transform: var(--local-transform, none);
+    }
+
+    /*
+     * One block per named style. They are written out rather than composed
+     * from a `--type-{name}-*` pattern because CSS cannot build a custom
+     * property name from a value — and writing them out means an unknown
+     * style is visible here rather than silently inheriting.
+     */
+    .text[data-variant='display'] {
+      --local-family: var(--type-display-family);
+      --local-size: var(--type-display-size);
+      --local-weight: var(--type-display-weight);
+      --local-line-height: var(--type-display-line-height);
+      --local-tracking: var(--type-display-tracking);
+    }
+
+    .text[data-variant='title'] {
+      --local-family: var(--type-title-family);
+      --local-size: var(--type-title-size);
+      --local-weight: var(--type-title-weight);
+      --local-line-height: var(--type-title-line-height);
+      --local-tracking: var(--type-title-tracking);
+    }
+
+    .text[data-variant='statement'] {
+      --local-family: var(--type-statement-family);
+      --local-size: var(--type-statement-size);
+      --local-weight: var(--type-statement-weight);
+      --local-line-height: var(--type-statement-line-height);
+      --local-tracking: var(--type-statement-tracking);
+    }
+
+    .text[data-variant='heading'] {
+      --local-family: var(--type-heading-family);
+      --local-size: var(--type-heading-size);
+      --local-weight: var(--type-heading-weight);
+      --local-line-height: var(--type-heading-line-height);
+      --local-tracking: var(--type-heading-tracking);
+    }
+
+    .text[data-variant='lead'] {
+      --local-family: var(--type-lead-family);
+      --local-size: var(--type-lead-size);
+      --local-weight: var(--type-lead-weight);
+      --local-line-height: var(--type-lead-line-height);
+      --local-tracking: var(--type-lead-tracking);
+    }
+
+    .text[data-variant='text'] {
+      --local-family: var(--type-text-family);
+      --local-size: var(--type-text-size);
+      --local-weight: var(--type-text-weight);
+      --local-line-height: var(--type-text-line-height);
+      --local-tracking: var(--type-text-tracking);
+    }
+
+    .text[data-variant='read'] {
+      --local-family: var(--type-read-family);
+      --local-size: var(--type-read-size);
+      --local-weight: var(--type-read-weight);
+      --local-line-height: var(--type-read-line-height);
+      --local-tracking: var(--type-read-tracking);
+    }
+
+    .text[data-variant='small'] {
+      --local-family: var(--type-small-family);
+      --local-size: var(--type-small-size);
+      --local-weight: var(--type-small-weight);
+      --local-line-height: var(--type-small-line-height);
+      --local-tracking: var(--type-small-tracking);
+    }
+
+    .text[data-variant='chip'] {
+      --local-family: var(--type-chip-family);
+      --local-size: var(--type-chip-size);
+      --local-weight: var(--type-chip-weight);
+      --local-line-height: var(--type-chip-line-height);
+      --local-tracking: var(--type-chip-tracking);
+    }
+
+    .text[data-variant='label'] {
+      --local-family: var(--type-label-family);
+      --local-size: var(--type-label-size);
+      --local-weight: var(--type-label-weight);
+      --local-line-height: var(--type-label-line-height);
+      --local-tracking: var(--type-label-tracking);
+      --local-transform: var(--type-label-transform);
+    }
+
+    .text[data-tone='muted'] {
+      color: var(--color-muted);
+    }
+
+    .text[data-measure] {
+      max-inline-size: var(--type-measure-text);
+    }
+
+    /* A set line stops sooner than a read one. */
+    .text[data-measure][data-variant='statement'],
+    .text[data-measure][data-variant='title'],
+    .text[data-measure][data-variant='display'] {
+      max-inline-size: var(--type-measure-title);
+    }
+
+    .text[data-measure][data-variant='lead'] {
+      max-inline-size: var(--type-measure-lead);
+    }
+
+    .text[data-wrap='balance'] {
+      text-wrap: balance;
+    }
+
+    .text[data-wrap='pretty'] {
+      text-wrap: pretty;
+    }
+  }
+</style>

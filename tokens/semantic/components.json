@@ -14,6 +14,65 @@
       "$type": "dimension",
       "$value": "{space.stack}",
       "$description": "A card's cover to its name."
+    },
+    "media-gap-lead": {
+      "$type": "dimension",
+      "$value": "{space.stack-loose}",
+      "$description": "The lead card, which is given more room."
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": "{space.stack-tight}",
+      "$description": "A card's name to its line."
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": "{type.size.statement}",
+      "$description": "A card's name. Statement, per CLAUDE.md \u00a77.3."
+    },
+    "title-lead": {
+      "$type": "dimension",
+      "$value": "{type.size.statement}",
+      "$description": "The lead card's name. The brief says Statement (\u00a77.3); the canvas sets it larger, up to 64px. Change this one value to follow the canvas instead \u2014 nothing in the component has to move."
+    },
+    "line": {
+      "$type": "dimension",
+      "$value": "{type.size.text}",
+      "$description": "A card's line."
+    },
+    "line-lead": {
+      "$type": "dimension",
+      "$value": "{type.size.lead}",
+      "$description": "The lead card's line, set a step up."
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": "{type.measure.text}",
+      "$description": "How wide a card's line may run."
+    },
+    "measure-lead": {
+      "$type": "dimension",
+      "$value": "{type.measure.lead}"
+    },
+    "ratio-lead": {
+      "$type": "raw",
+      "$value": "4 / 3",
+      "$description": "The lead card at 1200px and over."
+    },
+    "ratio-lead-mid": {
+      "$type": "raw",
+      "$value": "3 / 2",
+      "$description": "The lead card between 720 and 1200px, where it is a full row."
+    },
+    "ratio-feature": {
+      "$type": "raw",
+      "$value": "16 / 10",
+      "$description": "Every other case-study card."
+    },
+    "ratio-compact": {
+      "$type": "raw",
+      "$value": "3 / 2",
+      "$description": "Related work at the end of a case or a note."
     }
   },
   "square": {
@@ -250,6 +309,57 @@
       "$type": "number",
       "$value": 0,
       "$description": "0 shows the name in Latin, 1 in Cyrillic. The header raises it to 1 while the home link is hovered or focused; everything between is interpolated, so the switch needs no script."
+    }
+  },
+  "row": {
+    "index": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "The column holding a row's number, or its square."
+    },
+    "index-narrow": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "The same column on a phone."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.stack}",
+      "$description": "Between a row's columns."
+    },
+    "pad": {
+      "$type": "dimension",
+      "$value": "{space.row}",
+      "$description": "Above and below a row, inside its rules."
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": "{type.measure.title}",
+      "$description": "How wide a row's title may run."
+    },
+    "arrow": {
+      "$type": "dimension",
+      "$value": "{size.22}",
+      "$description": "The arrow at a row's end."
+    }
+  },
+  "meta": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.inset}",
+      "$description": "Between one fact and the next."
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{type.weight.regular}",
+      "$description": "Small is set at 500 for links and 400 for years (CLAUDE.md \u00a76.2). Meta is the years half, so it takes the lighter one."
+    }
+  },
+  "media": {
+    "fill": {
+      "$type": "color",
+      "$value": "{color.raised}",
+      "$description": "Behind an image while it loads, and under a transparent one."
     }
   }
 }

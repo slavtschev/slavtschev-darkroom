@@ -1,0 +1,166 @@
+---
+/**
+ * Media — a picture, or a picture that becomes a short loop.
+ *
+ * It is the only place the site decides what to do when an image is missing:
+ * no poster gives a Slot at the same ratio, so a page being written has the
+ * shape of the finished one. A caller never asks whether media is there.
+ *
+ * Images go through Astro's pipeline when they are imported (AVIF and WebP,
+ * width and height written in, so nothing shifts as they load). A plain string
+ * src — a generated placeholder, a file in public/ — is rendered as given.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Slot from '../Slot/Slot.astro';
+
+export type MediaSource = {
+  poster?: ImageMetadata | string | undefined;
+  /** A muted loop that replaces the poster while the card is pointed at. */
+  clip?: string | undefined;
+  alt: string;
+  ratio?: string | undefined;
+  /** Where the crop is anchored: '50% 50%', 'left top'. */
+  focal?: string | undefined;
+  /** A case study's own colour, behind a picture that does not fill the box. */
+  backdrop?: string | undefined;
+};
+
+interface Props extends MediaSource {
+  /** What the Slot says when there is no poster. */
+  slotLabel?: string;
+  /** The widths this will be shown at, for the browser to choose between. */
+  sizes?: string | undefined;
+  /** The first image on a page should not wait. */
+  priority?: boolean;
+  /** `cover` crops to fill; `contain` fits the whole picture in. */
+  fit?: 'cover' | 'contain';
+}
+
+const {
+  poster,
+  clip,
+  alt,
+  ratio,
+  focal = '50% 50%',
+  backdrop,
+  slotLabel = 'Image',
+  sizes,
+  priority = false,
+  fit = 'cover',
+} = Astro.props;
+
+/* An imported image carries its own dimensions; a string is just a path. */
+const isImported = typeof poster === 'object' && poster !== null;
+const Wrapper = clip ? 'dm-media' : 'div';
+---
+
+<Wrapper
+  class="media"
+  data-fit={fit}
+  style={{
+    '--local-ratio': ratio,
+    '--local-focal': focal,
+    '--local-backdrop': backdrop,
+  }}
+>
+  {poster ? (
+    <Fragment>
+      {isImported ? (
+        <Image
+          class="poster"
+          src={poster}
+          alt={alt}
+          sizes={sizes}
+          widths={[400, 800, 1200, 1600, 2000]}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          fetchpriority={priority ? 'high' : 'auto'}
+        />
+      ) : (
+        <img
+          class="poster"
+          src={poster as string}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+        />
+      )}
+      {clip && (
+        /*
+         * Not in the accessibility tree and not focusable: it shows exactly
+         * what the poster above it shows, and the poster already has the
+         * alt text. `preload="none"` until the script decides otherwise.
+         */
+        <video
+          class="clip"
+          src={clip}
+          muted
+          loop
+          playsinline
+          preload="none"
+          tabindex="-1"
+          aria-hidden="true"
+        />
+      )}
+    </Fragment>
+  ) : (
+    <Slot label={slotLabel} ratio={ratio} />
+  )}
+</Wrapper>
+
+<style>
+  @layer components {
+    .media {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      inline-size: 100%;
+      aspect-ratio: var(--local-ratio, auto);
+      background-color: var(--local-backdrop, var(--media-fill));
+    }
+
+    .poster,
+    .clip {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: var(--local-fit);
+      object-position: var(--local-focal);
+    }
+
+    .media[data-fit='cover'] {
+      --local-fit: cover;
+    }
+
+    .media[data-fit='contain'] {
+      --local-fit: contain;
+    }
+
+    /*
+     * The loop sits exactly over the poster and starts on the same frame, so
+     * the cut is only ever felt as motion beginning. The script adds
+     * `data-playing` once the file is actually running.
+     */
+    .clip {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--motion-swap-duration) var(--motion-swap-easing);
+    }
+
+    .media[data-playing] .clip {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clip {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/primitives/Media/media.element';
+</script>
