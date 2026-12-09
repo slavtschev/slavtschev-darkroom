@@ -1,0 +1,24 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "slug": "piece-four",
+  "title": "[Piece four]",
+  "order": 4,
+  "client": "[Client three]",
+  "type": "identity",
+  "year": "[2022]",
+  "line": "[One line about the piece.]",
+  "formats": ["[Format]"],
+  "tools": ["illustrator"],
+  "slides": [
+    {
+      "media": "./media/piece-four-01.png",
+      "alt": "[What slide 1 shows.]",
+      "ratio": "1 / 1"
+    }
+  ],
+  "seo": {
+    "description": "[What this piece is.]"
+  },
+  "caseStudy": "case-three"
+}

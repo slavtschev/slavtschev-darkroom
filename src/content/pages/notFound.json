@@ -1,0 +1,15 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "title": "[Not found]",
+  "message": "[A line saying the page is not here, and what to do instead.]",
+  "heads": {
+    "everything": {
+      "label": "Everything here",
+      "note": "[Every page on the site]"
+    }
+  },
+  "seo": {
+    "description": "[The page you asked for is not here.]"
+  }
+}

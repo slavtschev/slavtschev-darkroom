@@ -1,0 +1,23 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "slug": "piece-six",
+  "title": "[Piece six]",
+  "order": 6,
+  "client": "[Client four]",
+  "type": "motion",
+  "year": "[2021]",
+  "line": "[One line about the piece.]",
+  "formats": ["[Format]"],
+  "tools": ["after-effects", "code"],
+  "slides": [
+    {
+      "media": "./media/piece-six-01.png",
+      "alt": "[What slide 1 shows.]",
+      "ratio": "16 / 9"
+    }
+  ],
+  "seo": {
+    "description": "[What this piece is.]"
+  }
+}

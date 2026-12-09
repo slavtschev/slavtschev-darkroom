@@ -1,0 +1,30 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "hero": {
+    "parts": [
+      {
+        "text": "[A line about the work,",
+        "quiet": false
+      },
+      {
+        "text": "and the thinking under it.]",
+        "quiet": true
+      }
+    ],
+    "note": "[A short note beside the line.]"
+  },
+  "heads": {
+    "cases": {
+      "label": "Case studies",
+      "note": "[How many, and from when]"
+    },
+    "notes": {
+      "label": "Notes",
+      "note": "[What they are about]"
+    }
+  },
+  "seo": {
+    "description": "[What this site is, in one sentence.]"
+  }
+}

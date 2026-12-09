@@ -1,0 +1,29 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "slug": "piece-five",
+  "title": "[Piece five]",
+  "order": 5,
+  "client": "[Client three]",
+  "type": "campaign",
+  "year": "[2023]",
+  "line": "[One line about the piece.]",
+  "formats": ["[Format]"],
+  "tools": ["figma", "illustrator"],
+  "slides": [
+    {
+      "media": "./media/piece-five-01.png",
+      "alt": "[What slide 1 shows.]",
+      "ratio": "16 / 10"
+    },
+    {
+      "media": "./media/piece-five-02.png",
+      "alt": "[What slide 2 shows.]",
+      "ratio": "3 / 4"
+    }
+  ],
+  "seo": {
+    "description": "[What this piece is.]"
+  },
+  "caseStudy": "case-three"
+}

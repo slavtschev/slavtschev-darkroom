@@ -385,7 +385,7 @@ why at the top of the file.
 /system is 47,000px tall. A full-page screenshot of it came out with every
 Media and Card cover as an empty box, and no amount of scrolling, eager
 loading or forced decoding fixed it — Chromium will not paint an image that
-far outside the viewport. The baseline therefore *matched an empty box*, and
+far outside the viewport. The baseline therefore _matched an empty box_, and
 would have gone on matching on the day a picture broke.
 
 Each `section[id]` is now its own baseline, taken as an element screenshot,
@@ -405,6 +405,76 @@ any shutter opens — the check that would have caught this in the first place.
   the new gallery. Invalid HTML, and the second was unreachable by anchor.
 - `Link` was carrying its own copy of the arrow paths. Both it and `Row` now
   read from `Icon`'s table, so there is one arrow.
+
+## 2026-12-09 — Phase 4: content
+
+### The schemas are the editing interface, so they say what to do
+
+Dimitar writes these files by hand or through Claude, and there is no CMS to
+validate anything. So a field that is easy to get wrong carries its own
+message: a bad slug says what a slug looks like, a thirteen-word line says a
+line is twelve words at the outside, a piece with no slides says a piece is
+its slides. The build stops with a sentence rather than a type error.
+
+Two of those limits come from the canvas's own content rules rather than from
+§8: the twelve-word line (rule 06) and brackets marking what is missing
+(rule 05).
+
+### `line` is checked at twelve words
+
+The canvas says "one line per entry, under 12 words", and the same line shows
+on the card, the row, the 404 and Next. A line that only works in one of those
+is the common failure, so the schema counts the words.
+
+### A draft is decided once, at module scope
+
+`SHOWS_DRAFTS` is read from `import.meta.env.PREVIEW` once in
+`src/lib/content.ts`, and every list function filters on it. No page filters
+drafts itself: the one page that forgets is the one that leaks a draft, and
+the only way to be sure none forgets is to give them no way to.
+
+`npm run preview:drafts` builds with them.
+
+### Two different kinds of "unfinished", reported separately
+
+`npm run report:placeholders` distinguishes an entry that says
+`placeholder: true` — expected, a list to work through — from a bracket in a
+`live` entry that does _not_ say it is a placeholder. The second is a bug by
+the canvas's rule 05, and it is the one that would ship silently.
+
+`npm run guard` runs the report in strict mode when `VERCEL_ENV=production`,
+and `build` runs the guard. A preview deployment is left alone, because
+looking at work in progress is what previews are for. Verified both ways: a
+production build exits 1 today, a local build passes.
+
+### The adapters decide what is shown, never how
+
+`src/lib/adapters.ts` is the only place that knows a case study has `years`
+and a piece has a `client`. §7.3 says a piece card shows client, type and
+year — so the adapter puts the _client_ in `title` and the piece's own name
+nowhere. That is the adapter's call, and Card never learns there is such a
+thing as a piece.
+
+The accent takes `edgeOnLight` or `edgeOnDark` depending on the theme it will
+be drawn on, which is why both are in the entry.
+
+### /system renders the real content, not a fixture
+
+The Content section runs the seeded entries through the real adapters into the
+real components. If a schema, an adapter and a card stop agreeing, that is
+where it shows — including the three rules that fail silently: numbers coming
+off `order`, Next wrapping from the last case study to the first, and a
+reading time counted off the body. All three are asserted in
+`tests/interaction/content.spec.ts`.
+
+### A bug worth keeping
+
+`report-placeholders.mjs` read its own directory with
+`new URL(...).pathname`, which leaves a path percent-encoded — and this
+project lives under a folder with a space in it, so it could not find
+`src/content` at all. It is `fileURLToPath` now. Worth remembering for every
+script here: pass a URL object to `fs`, or convert it properly, never
+`.pathname`.
 
 ---
 
@@ -429,6 +499,8 @@ any shutter opens — the check that would have caught this in the first place.
   from the collections, so both wait for phases 4 and 5.
 - **The phone breakpoint** — 700px for the menu against §7.3's 720px for the Home
   grid. See above.
-- **The dynamic routes** — `/work/[slug]`, `/notes/[slug]`, `/pieces/[slug]` — need
-  content collections, so they are phase 4. Phase 2's "every route renders a shell"
-  covers every route that can exist yet.
+- **The dynamic routes** — `/work/[slug]`, `/notes/[slug]`, `/pieces/[slug]` — have
+  their collections now and are built in phase 5, along with the redirects
+  `redirectsFrom` is there to generate.
+- **Every seed is still a placeholder**, which is the milestone. 28 entries, all
+  `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

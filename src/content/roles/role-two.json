@@ -1,0 +1,11 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "title": "[Role two]",
+  "place": "[Place two]",
+  "years": "[2018–2024]",
+  "text": "[A paragraph about what the role was and what it involved.]",
+  "links": [],
+  "order": 2,
+  "caseStudies": ["case-one"]
+}

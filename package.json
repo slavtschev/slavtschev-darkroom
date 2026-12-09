@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "npm run tokens && astro dev",
     "start": "astro dev",
-    "build": "npm run tokens && astro build",
+    "build": "npm run tokens && npm run guard && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "tokens": "node tokens/build.mjs",
@@ -25,7 +25,10 @@
     "test:interaction": "playwright test tests/interaction",
     "test": "playwright test",
     "report:placeholders": "node scripts/report-placeholders.mjs",
-    "fixtures:system": "node scripts/system-fixtures.mjs"
+    "fixtures:system": "node scripts/system-fixtures.mjs",
+    "placeholders": "node scripts/placeholders.mjs",
+    "guard": "node scripts/guard-production.mjs",
+    "preview:drafts": "PREVIEW=true npm run build && astro preview"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "name": "[Identity]",
+    "order": 1
+  },
+  "motion": {
+    "name": "[Motion]",
+    "order": 2
+  },
+  "campaign": {
+    "name": "[Campaign]",
+    "order": 3
+  }
+}

@@ -38,6 +38,8 @@ import Meta from '~/components/patterns/Meta/Meta.astro';
 import Card from '~/components/patterns/Card/Card.astro';
 import Row from '~/components/patterns/Row/Row.astro';
 import type { CardData } from '~/lib/card';
+import { getCaseStudies, getNotes, getPieces, nextCaseStudy, SHOWS_DRAFTS } from '~/lib/content';
+import { caseStudyToCard, noteToCard, noteToRow, piecesToCards } from '~/lib/adapters';
 import ratio43 from '~/assets/system/ratio-4-3.png';
 import ratio32 from '~/assets/system/ratio-3-2.png';
 import ratio1610 from '~/assets/system/ratio-16-10.png';
@@ -55,6 +57,23 @@ const SPECIMEN: CardData = {
   media: { poster: ratio1610, alt: '', clip: undefined },
   index: 2,
 };
+
+/*
+ * The seeded content, through the adapters, in the components. Everything
+ * below this line is real: if a schema, an adapter or a card stops agreeing
+ * with the others, this section is where it shows.
+ */
+const cases = await getCaseStudies();
+const caseCards = cases.map((entry, i) => caseStudyToCard(entry, { index: i + 1 }));
+const caseRows = cases.map((entry, i) => caseStudyToCard(entry, { index: i + 1 }));
+const notes = await getNotes();
+const noteCards = notes.map((entry) => noteToCard(entry, entry.body ?? ''));
+const noteRows = notes.map((entry, i) => noteToRow(entry, i + 1));
+const pieceCards = await piecesToCards(await getPieces());
+const after = cases[0] ? await nextCaseStudy(cases[0]) : undefined;
+/* The one that proves the rule: the last wraps round to the first. */
+const last = cases.at(-1);
+const afterLast = last ? await nextCaseStudy(last) : undefined;
 
 const TYPE_STYLES = [
   'display',
@@ -476,6 +495,80 @@ const yettel = { fill: '#B4FF00', edge: '#002340' };
         <SystemCase caption="no index and no line" wide>
           <Row data={{ title: '[Case study four]', meta: ['2025'], href: '/work/case-four' }} />
         </SystemCase>
+      </SystemSpecimen>
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-content"
+    label="Content"
+    note="The seeded entries, through the adapters, in the components."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSpecimen
+        name="Case studies"
+        line={`${cases.length} entries, ordered by \`order\`. Drafts are ${SHOWS_DRAFTS ? 'shown' : 'left out'}.`}
+        path="src/lib/adapters.ts"
+      >
+        <SystemCase caption="lead · the first one" wide span={0.66}>
+          <Card data={caseCards[0]!} variant="lead" sizes="66vw" />
+        </SystemCase>
+        {caseCards.slice(1).map((data) => (
+          <SystemCase caption="feature" wide span={0.45}>
+            <Card data={data} variant="feature" sizes="45vw" />
+          </SystemCase>
+        ))}
+        {caseRows.map((data) => (
+          <SystemCase caption={`row · number ${data.index} comes from order`} wide>
+            <Row data={data} />
+          </SystemCase>
+        ))}
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Next"
+        line="What follows the first case study. The last wraps to the first; nobody types it."
+        path="src/lib/content.ts"
+      >
+        <SystemCase caption={`after ${cases[0]?.data.title ?? '—'}`} wide span={0.45}>
+          {after && <Card data={caseStudyToCard(after)} variant="compact" sizes="45vw" />}
+        </SystemCase>
+        <SystemCase
+          caption={`after the last one, ${last?.data.title ?? '—'} — it wraps`}
+          wide
+          span={0.45}
+        >
+          {afterLast && <Card data={caseStudyToCard(afterLast)} variant="compact" sizes="45vw" />}
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Notes"
+        line="Newest first. The reading time is counted off the body, never typed."
+        path="src/lib/adapters.ts"
+      >
+        {noteCards.map((data) => (
+          <SystemCase caption={`text card · ${data.meta?.[0] ?? ''}`} wide span={0.3}>
+            <Card data={data} variant="text" />
+          </SystemCase>
+        ))}
+        {noteRows.map((data) => (
+          <SystemCase caption="row · the year, not the reading time" wide>
+            <Row data={data} />
+          </SystemCase>
+        ))}
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Pieces"
+        line="Client, type and year — the adapter decides that, not the card."
+        path="src/lib/adapters.ts"
+      >
+        {pieceCards.map((data) => (
+          <SystemCase caption={data.meta?.join(' · ') ?? ''} wide span={0.3}>
+            <Card data={data} variant="piece" sizes="30vw" />
+          </SystemCase>
+        ))}
       </SystemSpecimen>
     </div>
   </SystemSection>

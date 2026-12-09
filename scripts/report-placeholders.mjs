@@ -1,0 +1,100 @@
+/**
+ * What is still placeholder, and what is wrong with it (CLAUDE.md §8).
+ *
+ *   npm run report:placeholders
+ *
+ * Two different things are reported, and the difference matters:
+ *
+ *   · `placeholder: true` — the entry says it is not finished. Expected while
+ *     the site is being built; a list to work through.
+ *   · a bracket in a `live` entry that does not say it is a placeholder —
+ *     a bug. The canvas's content rule 05: "a bracket on the live site is a
+ *     bug". This is how one gets caught before it ships.
+ *
+ * With --strict it exits non-zero if anything in the second group exists, or
+ * if any `live` entry is still marked placeholder. That is what a production
+ * build runs.
+ */
+import { readFile, readdir } from 'node:fs/promises';
+import { argv, exit } from 'node:process';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/* fileURLToPath, not .pathname: a path with a space stays percent-encoded. */
+const CONTENT = fileURLToPath(new URL('../src/content/', import.meta.url));
+const STRICT = argv.includes('--strict');
+
+/** Anything in square brackets that is not a markdown link or an empty array. */
+const BRACKET = /\[[^\]\n]+\](?!\()/;
+
+async function* walk(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) yield* walk(path);
+    else if (/\.(json|mdx?)$/.test(entry.name)) yield path;
+  }
+}
+
+/** Frontmatter or JSON, read loosely: this is a report, not a validator. */
+function readState(source) {
+  const placeholder = /(^|\n)\s*["']?placeholder["']?\s*:\s*true/.test(source);
+  const live = /(^|\n)\s*["']?status["']?\s*:\s*["']?live["']?/.test(source);
+  return { placeholder, live };
+}
+
+const marked = [];
+const brackets = [];
+
+for await (const path of walk(CONTENT)) {
+  const source = await readFile(path, 'utf8');
+  const { placeholder, live } = readState(source);
+  const where = relative(CONTENT, path);
+
+  if (placeholder) {
+    marked.push({ where, live });
+    continue;
+  }
+
+  /* Not marked, but still full of brackets: the dangerous case. */
+  if (live && BRACKET.test(source)) {
+    const lines = source.split('\n');
+    const at = lines.findIndex((text) => BRACKET.test(text));
+    brackets.push({ where, line: at + 1, text: lines[at]?.trim() ?? '' });
+  }
+}
+
+const liveAndUnfinished = marked.filter((item) => item.live);
+
+if (marked.length === 0 && brackets.length === 0) {
+  console.log('placeholders  none. Every entry is real.');
+  exit(0);
+}
+
+if (marked.length > 0) {
+  console.log(`\nplaceholder: true  —  ${marked.length} entries\n`);
+  for (const { where, live } of marked.sort((a, b) => a.where.localeCompare(b.where))) {
+    console.log(`  ${live ? 'live ' : 'draft'}  ${where}`);
+  }
+}
+
+if (brackets.length > 0) {
+  console.log(`\nbrackets in a live entry that is NOT marked placeholder  —  ${brackets.length}\n`);
+  for (const { where, line, text } of brackets) {
+    console.log(`  ${where}:${line}`);
+    console.log(`    ${text.slice(0, 96)}`);
+  }
+}
+
+console.log(
+  `\n  ${marked.length} placeholder, ${liveAndUnfinished.length} of them live` +
+    `  ·  ${brackets.length} stray bracket${brackets.length === 1 ? '' : 's'}\n`,
+);
+
+if (STRICT && (liveAndUnfinished.length > 0 || brackets.length > 0)) {
+  console.error(
+    'A production build cannot ship unfinished content.\n' +
+      'Either finish these entries and set `placeholder: false`, or set\n' +
+      '`status: draft` so they are left out of the build.\n',
+  );
+  exit(1);
+}

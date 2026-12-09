@@ -1,0 +1,34 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "slug": "piece-three",
+  "title": "[Piece three]",
+  "order": 3,
+  "client": "[Client two]",
+  "type": "motion",
+  "year": "[2025]",
+  "line": "[One line about the piece.]",
+  "formats": ["[Format]"],
+  "tools": ["after-effects"],
+  "slides": [
+    {
+      "media": "./media/piece-three-01.png",
+      "alt": "[What slide 1 shows.]",
+      "ratio": "16 / 9"
+    },
+    {
+      "media": "./media/piece-three-02.png",
+      "alt": "[What slide 2 shows.]",
+      "ratio": "16 / 9"
+    },
+    {
+      "media": "./media/piece-three-03.png",
+      "alt": "[What slide 3 shows.]",
+      "ratio": "16 / 9"
+    }
+  ],
+  "seo": {
+    "description": "[What this piece is.]"
+  },
+  "caseStudy": "case-two"
+}

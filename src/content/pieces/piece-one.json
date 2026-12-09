@@ -1,0 +1,29 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "slug": "piece-one",
+  "title": "[Piece one]",
+  "order": 1,
+  "client": "[Client one]",
+  "type": "campaign",
+  "year": "[2024]",
+  "line": "[One line about the piece.]",
+  "formats": ["[Format]"],
+  "tools": ["after-effects", "figma"],
+  "slides": [
+    {
+      "media": "./media/piece-one-01.png",
+      "alt": "[What slide 1 shows.]",
+      "ratio": "16 / 10"
+    },
+    {
+      "media": "./media/piece-one-02.png",
+      "alt": "[What slide 2 shows.]",
+      "ratio": "16 / 10"
+    }
+  ],
+  "seo": {
+    "description": "[What this piece is.]"
+  },
+  "caseStudy": "case-one"
+}

@@ -1,0 +1,8 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "image": "./media/photograph-1.png",
+  "alt": "[What photograph 1 shows.]",
+  "series": "[Series one]",
+  "order": 1
+}

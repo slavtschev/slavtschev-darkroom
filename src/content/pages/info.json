@@ -1,0 +1,62 @@
+{
+  "status": "live",
+  "placeholder": true,
+  "found": {
+    "parts": [
+      {
+        "text": "[A paragraph about how the work is ",
+        "found": false
+      },
+      {
+        "text": "found",
+        "found": true
+      },
+      {
+        "text": " rather than decided — the words that turn to ink are ",
+        "found": false
+      },
+      {
+        "text": "marked",
+        "found": true
+      },
+      {
+        "text": " here, and nowhere else.]",
+        "found": false
+      }
+    ],
+    "name": "[Dimitar Slavchev]",
+    "role": "[What he does, in a few words.]"
+  },
+  "threeSquares": {
+    "phrases": {
+      "designSystems": "[Design and systems,\nwhat that makes.]",
+      "systemsTechnology": "[Systems and technology,\nwhat that makes.]",
+      "designTechnology": "[Design and technology,\nwhat that makes.]",
+      "all": "[All three at once,\nwhat that makes.]"
+    },
+    "statement": "[The statement that is only ink when all three overlap.]",
+    "states": {
+      "apart": "[Three apart.]",
+      "pair": "[Two of them crossing.]",
+      "all": "[All three.]",
+      "dragging": "[Moving one.]"
+    }
+  },
+  "heads": {
+    "roles": {
+      "label": "Roles",
+      "note": "[Where, and when]"
+    },
+    "tools": {
+      "label": "Tools",
+      "note": "[What they are for]"
+    },
+    "outside": {
+      "label": "Outside work",
+      "note": "[What this is]"
+    }
+  },
+  "seo": {
+    "description": "[Who he is and how he works.]"
+  }
+}
