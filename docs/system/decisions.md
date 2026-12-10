@@ -584,7 +584,7 @@ for it. Worth Dimitar's decision.**
 
 ## 2026-12-10 — Phase 6: islands
 
-### A new semantic colour, `color.faint`
+### A new semantic colour, `color.faint` — **reversed in phase 7, see below**
 
 `#C9C9C9` light, `#444444` dark, between `line` and `muted`. The Info hero sets
 a whole passage below Muted so that the few words lifted out of it into Ink
@@ -653,6 +653,83 @@ would be a primitive pages could style through.
 
 ---
 
+## 2026-12-10 — Phase 7: quality
+
+### `color.faint` is gone; Found lifts Muted to Ink
+
+The axe pass measured it: `#C9C9C9` on white is **1.65:1**, and `#444444` on
+the dark ground is **1.85:1**, where 40px type needs 3:1. It was not a near
+miss, and there is no fixing it by adjusting the value — to reach 3:1 against
+white a grey has to be about `#949494`, which is so close to Muted (`#6B6B6B`)
+that the tier it was invented to occupy stops existing.
+
+So the passage on Info is **Muted**, and its found words are **Ink**. That is a
+lift from 5.3:1 to 15.3:1 — still plainly a lift, as it should be, and both
+ends of it readable. `color.faint`, `color.grey.300` and `color.grey.700` are
+deleted, and `Text` no longer has a `faint` tone.
+
+This also settles what phase 6 left open: §6.2's colour table was right not to
+have the row.
+
+### The slides are a carousel, not a list
+
+`role="group"` is what names a slide to a screen reader, and it is not a role
+an `<li>` may take — so an `<ol>` of slides was invalid twice over. The slides
+are `<div>`s now. The count a list would have announced is in the live region
+and in the counter.
+
+### A scroll container that only a mouse could reach
+
+On a phone the token tables on `/system` are wider than the screen. They were
+scrollable and not focusable, so a keyboard could not move them. They take
+`tabindex="0"` and `role="group"` with the table's caption as the name — a
+group rather than a region, because a dozen regions called almost the same
+thing is worse than none.
+
+The two checks disagree here: axe's `scrollable-region-focusable` asks for
+exactly this, and the lint rule knows only that a div is not a control. axe is
+the one testing behaviour, so the lint rule is disabled on that line, with the
+reason written beside it.
+
+### The board's cards are `h2`
+
+They were `h3` directly under the page's `h1`, with nothing between.
+
+### The analytics script is only emitted on Vercel
+
+Vercel serves `/_vercel/insights/script.js` from its own edge; nowhere else has
+it. Off Vercel it was a guaranteed 404 on every page — a console error
+Lighthouse counted against Best Practices, and noise for anyone running the
+site locally. It is now behind `process.env.VERCEL`. The comment beside it
+claimed it no-opped off Vercel; it did not.
+
+### The visual baselines were too slack to do their job
+
+`maxDiffPixelRatio` was `0.01`. At that setting the Info hero changed colour —
+40px type across the top of the page — and every baseline still passed, because
+two lines of text on a page thousands of pixels tall are under a hundredth of
+it. It is **0.001** now, which catches that change and still has room for text
+antialiasing; two consecutive clean runs confirm it is not flaky.
+
+### What is not measured, and why
+
+`/system` is left out of the Lighthouse pass and the 404 is left out of its SEO
+check. Both are `noindex` by design (§4), so an SEO score for them would be
+scoring something deliberately turned off. Both are still in the axe pass,
+which is the part that is about readers.
+
+The axe pass runs under reduced motion. Without it, axe samples the page
+during `motion.page` and reads every colour blended towards the ground — Muted
+came back as `#979797` and every page "failed" contrast. WCAG judges the
+resting state, which is what this measures.
+
+### Two packages added
+
+`@axe-core/playwright` and `lighthouse`, both dev-only, both named by §11's
+phase 7 as the checks to run.
+
+---
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
@@ -677,10 +754,11 @@ would be a primitive pages could style through.
   richer board. See above.
 - **`RolesTabs` renders a list, not tabs.** The tab behaviour is not in §11's
   phase 6 list; it needs Dimitar's word on whether it is wanted at all.
-- **`color.faint` is not in CLAUDE.md §6.2.** The table needs the row, or the
-  decision needs reversing.
 - **The pad's grid on phones** — one grid everywhere, against the canvas's two.
   See above.
 - **`ThemeToggle`** is still the only unbuilt thing in §7.1.
+- **Lighthouse is run by hand** (`npm run audit:lighthouse`), not in the test
+  suite: it needs its own browser on a debugging port, and it is slow. The axe
+  pass is in `npm test`.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

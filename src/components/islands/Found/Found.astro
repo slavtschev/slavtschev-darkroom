@@ -2,7 +2,7 @@
 /**
  * Found — the Info hero.
  *
- * A passage set faint, with a few of its words in ink. Read only the ink and
+ * A passage set muted, with a few of its words in ink. Read only the ink and
  * a sentence comes out of it: the claim is made of the work it describes,
  * which is the whole argument of the page.
  *
@@ -35,18 +35,16 @@ const found = turn;
 ---
 
 <dm-found class="found" data-count={found}>
-  <Text as="p" variant="statement" tone="faint" class="passage" wrap="pretty">
-    {
-      marked.map((part) =>
-        part.found ? (
-          <span class="part" data-found style={`--local-turn: ${part.turn}`}>
-            {part.text}
-          </span>
-        ) : (
-          <span class="part">{part.text}</span>
-        ),
-      )
-    }
+  <Text as="p" variant="statement" tone="muted" class="passage" wrap="pretty">
+    {marked.map((part) =>
+      part.found ? (
+        <span class="part" data-found style={`--local-turn: ${part.turn}`}>
+          {part.text}
+        </span>
+      ) : (
+        <span class="part">{part.text}</span>
+      ),
+    )}
   </Text>
 
   <div class="who">
@@ -85,7 +83,7 @@ const found = turn;
 
     @keyframes found-find {
       from {
-        color: var(--color-faint);
+        color: var(--color-muted);
       }
     }
 

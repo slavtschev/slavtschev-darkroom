@@ -61,32 +61,17 @@
   "ease": {
     "out-quint": {
       "$type": "cubicBezier",
-      "$value": [
-        0.2,
-        1,
-        0.4,
-        1
-      ],
+      "$value": [0.2, 1, 0.4, 1],
       "$description": "Leaves fast, lands softly. Hover, settle, cursor label."
     },
     "out-page": {
       "$type": "cubicBezier",
-      "$value": [
-        0.22,
-        0.61,
-        0.36,
-        1
-      ],
+      "$value": [0.22, 0.61, 0.36, 1],
       "$description": "Longer, calmer. Page fade and the rise-in."
     },
     "linear": {
       "$type": "cubicBezier",
-      "$value": [
-        0,
-        0,
-        1,
-        1
-      ]
+      "$value": [0, 0, 1, 1]
     }
   }
 }

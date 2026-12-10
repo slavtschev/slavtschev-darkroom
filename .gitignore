@@ -35,3 +35,4 @@ tests/**/*-diff.png
 
 # screenshots from `npm run look` — for looking at, never committed
 .look/
+.lighthouse/

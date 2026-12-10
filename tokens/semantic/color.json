@@ -20,11 +20,6 @@
       "$value": "{color.grey.600}",
       "$description": "Secondary text: years, notes beside a label, a paragraph not yet found."
     },
-    "faint": {
-      "$type": "color",
-      "$value": "{color.grey.300}",
-      "$description": "Text set below Muted: a passage there to be seen rather than read, so that the few words lifted out of it into Ink carry the meaning. The Info hero is the only use. It is not a contrast level anything important may rely on \u2014 never a label, never a link, never the only place something is said."
-    },
     "ink": {
       "$type": "color",
       "$value": "{color.grey.950}",

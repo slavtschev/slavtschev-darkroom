@@ -36,11 +36,11 @@ time by the functions in `src/lib/stroke.ts`; the island draws the visitor's
 line with those same functions, so it adds a gesture and not a second
 implementation of the idea.
 
-| How              | What happens                                             |
-| ---------------- | -------------------------------------------------------- |
-| pointer          | press and drag on the hand sheet                         |
-| keyboard         | Tab to the sheet; arrows move the pen, Shift a whole cell |
-| Enter or Space   | clears it, back to the example                           |
+| How            | What happens                                              |
+| -------------- | --------------------------------------------------------- |
+| pointer        | press and drag on the hand sheet                          |
+| keyboard       | Tab to the sheet; arrows move the pen, Shift a whole cell |
+| Enter or Space | clears it, back to the example                            |
 
 The pen and the words beside it (**Click and drag**, or **Touch and drag** on a
 touch screen) are in the markup, hidden, and shown once the island is there —

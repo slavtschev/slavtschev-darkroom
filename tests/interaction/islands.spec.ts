@@ -101,7 +101,10 @@ test.describe('HeroPad', () => {
     await page.mouse.move(box.x + 60, box.y + box.height * 0.7);
     await page.mouse.down();
     for (let i = 1; i <= 12; i += 1) {
-      await page.mouse.move(box.x + 60 + i * 40, box.y + box.height * (0.7 - 0.35 * Math.sin(i / 4)));
+      await page.mouse.move(
+        box.x + 60 + i * 40,
+        box.y + box.height * (0.7 - 0.35 * Math.sin(i / 4)),
+      );
     }
     await page.mouse.up();
 
@@ -120,7 +123,11 @@ test.describe('HeroPad', () => {
   });
 
   test('on a touch screen the pen asks for a touch', async ({ browser }) => {
-    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('[data-words]')).toHaveText('Touch and drag');
@@ -150,7 +157,9 @@ test.describe('Found', () => {
 });
 
 test.describe('ThreeSquares', () => {
-  test('a square pulled clear changes the overlaps, the line and the statement', async ({ page }) => {
+  test('a square pulled clear changes the overlaps, the line and the statement', async ({
+    page,
+  }) => {
     await page.goto('/info');
     const field = (await page.locator('[data-field]').boundingBox())!;
     const square = (await page.locator('[data-square="2"]').boundingBox())!;

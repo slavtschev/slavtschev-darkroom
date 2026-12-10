@@ -13,8 +13,8 @@ button is never shipped.
 
 ## Props
 
-| Prop    | Type     | Default | What it is                 |
-| ------- | -------- | ------- | -------------------------- |
+| Prop    | Type     | Default | What it is                          |
+| ------- | -------- | ------- | ----------------------------------- |
 | `value` | `string` | —       | The address to put on the clipboard |
 
 ## How it tries
@@ -29,11 +29,11 @@ button is never shipped.
 
 ## States
 
-| State    | Word          | Mark          | Held for |
-| -------- | ------------- | ------------- | -------- |
-| `idle`   | Copy          | hollow        | —        |
-| `ok`     | Copied        | filled Signal | 1800ms   |
-| `failed` | Copy failed   | hollow        | 2600ms   |
+| State    | Word        | Mark          | Held for |
+| -------- | ----------- | ------------- | -------- |
+| `idle`   | Copy        | hollow        | —        |
+| `ok`     | Copied      | filled Signal | 1800ms   |
+| `failed` | Copy failed | hollow        | 2600ms   |
 
 All three words are in the markup, sharing one grid cell, so the button never
 changes width as it changes its mind. The two that are not current are

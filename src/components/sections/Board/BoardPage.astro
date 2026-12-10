@@ -30,7 +30,9 @@ const title = data.type ? `Pieces · ${data.type.data.name}` : 'Pieces';
         <Text as="h1" variant="statement" id="pieces-title">
           Design Pieces
         </Text>
-        <p class="count" data-count-label>{pieceCount(data.count)}</p>
+        <p class="count" data-count-label>
+          {pieceCount(data.count)}
+        </p>
       </div>
 
       <Filters filters={data.filters} />

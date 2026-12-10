@@ -226,10 +226,7 @@ class ThreeSquaresElement extends HTMLElement {
     this.#toFront(square);
     /* Keys land on the grid as they go: there is nothing to settle after. */
     this.#spots[index] = settle(
-      hold(
-        { x: this.#spots[index]!.x + move.x, y: this.#spots[index]!.y + move.y },
-        this.#v,
-      ),
+      hold({ x: this.#spots[index]!.x + move.x, y: this.#spots[index]!.y + move.y }, this.#v),
       this.#v,
     );
     this.#render({ announce: true });

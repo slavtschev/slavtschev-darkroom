@@ -15,25 +15,25 @@ full page load would have said.
 
 ## Props
 
-| Prop    | Type     | What it is                                  |
-| ------- | -------- | ------------------------------------------- |
-| `count` | `string` | What to say for the board as it stands      |
+| Prop    | Type     | What it is                             |
+| ------- | -------- | -------------------------------------- |
+| `count` | `string` | What to say for the board as it stands |
 
 It takes the head, the bar and the board as its slot.
 
 ## What it needs in the markup
 
-| Hook                | On                               |
-| ------------------- | -------------------------------- |
-| `[data-filters]`    | the `Filters` nav                |
-| `[data-board]`      | the board, or its empty state    |
-| `[data-count-label]`| the "6 pieces" line              |
+| Hook                 | On                            |
+| -------------------- | ----------------------------- |
+| `[data-filters]`     | the `Filters` nav             |
+| `[data-board]`       | the board, or its empty state |
+| `[data-count-label]` | the "6 pieces" line           |
 
 ## States
 
-| State      | What happens                                              |
-| ---------- | --------------------------------------------------------- |
-| `data-busy`| the board on show is held back while the next one arrives |
+| State       | What happens                                              |
+| ----------- | --------------------------------------------------------- |
+| `data-busy` | the board on show is held back while the next one arrives |
 
 Held, not blanked: a board that vanished and came back would read as a page
 change, which is the thing this avoids.

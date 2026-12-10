@@ -16,10 +16,6 @@
       "$type": "color",
       "$value": "{color.grey.400}"
     },
-    "faint": {
-      "$type": "color",
-      "$value": "{color.grey.700}"
-    },
     "ink": {
       "$type": "color",
       "$value": "{color.grey.100}"

@@ -93,7 +93,10 @@ class FilterBarElement extends HTMLElement {
     this.dataset['busy'] = '';
 
     try {
-      const response = await fetch(path, { signal: abort.signal, headers: { accept: 'text/html' } });
+      const response = await fetch(path, {
+        signal: abort.signal,
+        headers: { accept: 'text/html' },
+      });
       if (!response.ok) throw new Error(String(response.status));
 
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');

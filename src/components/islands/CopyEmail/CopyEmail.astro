@@ -25,12 +25,22 @@ const { value } = Astro.props;
     <span class="mark">
       {/* Two marks, one cell: the hollow one answers a pointer, the filled one
           means the copy happened. Only ever one of them is in view (§10.2). */}
-      <span class="dot" data-when="quiet"><Square size="dot" state="off" place="inline" /></span>
-      <span class="dot" data-when="ok"><Square size="dot" state="on" place="inline" /></span>
+      <span class="dot" data-when="quiet">
+        <Square size="dot" state="off" place="inline" />
+      </span>
+      <span class="dot" data-when="ok">
+        <Square size="dot" state="on" place="inline" />
+      </span>
     </span>
-    <span class="word" data-word="idle">Copy</span>
-    <span class="word" data-word="ok">Copied</span>
-    <span class="word" data-word="failed">Copy failed</span>
+    <span class="word" data-word="idle">
+      Copy
+    </span>
+    <span class="word" data-word="ok">
+      Copied
+    </span>
+    <span class="word" data-word="failed">
+      Copy failed
+    </span>
   </button>
   <span class="visually-hidden" role="status" aria-live="polite"></span>
 </dm-copy-email>

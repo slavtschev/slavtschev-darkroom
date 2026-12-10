@@ -113,7 +113,6 @@ import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
   'The frames around a written body — CaseTop, CaseEnd, NoteTop, Prose — are shown on the pages themselves, not here: they need a whole entry to mean anything.',
-  'Visual regression baselines and the axe pass: phase 7.',
 ] as const;
 
 /* The sections, shown with the seeded entries rather than invented ones. */
@@ -256,7 +255,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
   <SystemSection
     id="system-primitives"
-    label="Primitives"
+    label="Primitive tokens"
     note="The raw material. Nothing under src/ may read these — check:tokens fails the build if it does."
   >
     <div class="stack" data-gap="block">
@@ -805,29 +804,27 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         </SystemCase>
       </SystemSpecimen>
 
-      {
-        islands.map((island) => (
-          <SystemSpecimen
-            name={island.name}
-            line={island.adds}
-            path={`src/components/islands/${island.name}/README.md`}
-          >
-            <SystemCase caption="where it runs" wide span={0.3}>
-              <Link href={island.where}>{island.where}</Link>
-            </SystemCase>
-            <SystemCase caption="by keyboard" wide span={0.3}>
-              <Text as="p" variant="small" tone="muted">
-                {island.keys}
-              </Text>
-            </SystemCase>
-            <SystemCase caption="with no script" wide span={0.3}>
-              <Text as="p" variant="small" tone="muted">
-                {island.still}
-              </Text>
-            </SystemCase>
-          </SystemSpecimen>
-        ))
-      }
+      {islands.map((island) => (
+        <SystemSpecimen
+          name={island.name}
+          line={island.adds}
+          path={`src/components/islands/${island.name}/README.md`}
+        >
+          <SystemCase caption="where it runs" wide span={0.3}>
+            <Link href={island.where}>{island.where}</Link>
+          </SystemCase>
+          <SystemCase caption="by keyboard" wide span={0.3}>
+            <Text as="p" variant="small" tone="muted">
+              {island.keys}
+            </Text>
+          </SystemCase>
+          <SystemCase caption="with no script" wide span={0.3}>
+            <Text as="p" variant="small" tone="muted">
+              {island.still}
+            </Text>
+          </SystemCase>
+        </SystemSpecimen>
+      ))}
     </div>
   </SystemSection>
 

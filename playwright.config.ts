@@ -16,7 +16,19 @@ export default defineConfig({
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : [['list']],
   expect: {
     toHaveScreenshot: {
-      maxDiffPixelRatio: 0.01,
+      /*
+       * 0.1%, not the 1% this started at.
+       *
+       * At 1% the Info hero changed colour — the passage behind the found
+       * words, 40px type across the top of the page — and every baseline
+       * still passed, because two lines of text on a page thousands of
+       * pixels tall are well under a hundredth of it. A baseline that cannot
+       * see that is not doing the one job it has.
+       *
+       * Some slack is still needed for text antialiasing between runs, which
+       * is what is left here.
+       */
+      maxDiffPixelRatio: 0.001,
       animations: 'disabled',
       caret: 'hide',
     },

@@ -4,7 +4,7 @@
  *
  * The markup already has them in ink. All this does is take that back for the
  * length of the sequence and let CSS put it right, word by word. Written the
- * other way round — faint in the markup, inked by script — a reader with no
+ * other way round — muted in the markup, inked by script — a reader with no
  * script would be left with a passage whose point had been removed.
  *
  * It happens once. Finding the same words again on every scroll past would

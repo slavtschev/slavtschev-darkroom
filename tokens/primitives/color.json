@@ -21,11 +21,6 @@
         "$value": "#DADADA",
         "$description": "Light-mode hairline."
       },
-      "300": {
-        "$type": "color",
-        "$value": "#C9C9C9",
-        "$description": "Light-mode faint text: a paragraph meant to be seen more than read."
-      },
       "400": {
         "$type": "color",
         "$value": "#8F8F8F",
@@ -40,11 +35,6 @@
         "$type": "color",
         "$value": "#333333",
         "$description": "Dark-mode hairline."
-      },
-      "700": {
-        "$type": "color",
-        "$value": "#444444",
-        "$description": "Dark-mode faint text, the same distance from the ground as grey.300 is in light."
       },
       "900": {
         "$type": "color",

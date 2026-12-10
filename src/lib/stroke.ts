@@ -45,7 +45,10 @@ const round = (n: number): number => Math.round(n * 10) / 10;
 function spline(a: number, b: number, c: number, d: number, t: number): number {
   return (
     0.5 *
-    (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+    (2 * b +
+      (c - a) * t +
+      (2 * a - 5 * b + 4 * c - d) * t * t +
+      (3 * b - a - 3 * c + d) * t * t * t)
   );
 }
 
@@ -70,10 +73,7 @@ export function handLine(anchors: readonly Point[], seed = 2.1, scale = 1): Poin
 
     for (let s = 0; s < steps; s += 1) {
       const t = s / steps;
-      dense.push([
-        spline(p0[0], p1[0], p2[0], p3[0], t),
-        spline(p0[1], p1[1], p2[1], p3[1], t),
-      ]);
+      dense.push([spline(p0[0], p1[0], p2[0], p3[0], t), spline(p0[1], p1[1], p2[1], p3[1], t)]);
     }
   }
   dense.push(anchors[anchors.length - 1]!);
@@ -103,7 +103,10 @@ export function prefix(points: readonly Point[], share: number): Point[] {
 
   const run = [0];
   for (let i = 1; i < points.length; i += 1) {
-    run.push(run[i - 1]! + Math.hypot(points[i]![0] - points[i - 1]![0], points[i]![1] - points[i - 1]![1]));
+    run.push(
+      run[i - 1]! +
+        Math.hypot(points[i]![0] - points[i - 1]![0], points[i]![1] - points[i - 1]![1]),
+    );
   }
 
   const goal = run[run.length - 1]! * Math.max(0, share);
@@ -241,7 +244,10 @@ export function snapLine(
     const a = turns[turns.length - 1]!;
     const b = walked[k]!;
     const c = walked[k + 1]!;
-    if (Math.sign(b[0] - a[0]) !== Math.sign(c[0] - b[0]) || Math.sign(b[1] - a[1]) !== Math.sign(c[1] - b[1])) {
+    if (
+      Math.sign(b[0] - a[0]) !== Math.sign(c[0] - b[0]) ||
+      Math.sign(b[1] - a[1]) !== Math.sign(c[1] - b[1])
+    ) {
       turns.push(b);
     }
   }

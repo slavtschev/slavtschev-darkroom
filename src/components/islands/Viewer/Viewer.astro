@@ -63,9 +63,16 @@ const factNames = ['Client', 'Type', 'Year'];
     </div>
 
     <div class="work" data-slides data-at="0">
-      <ol class="slides">
+      {/*
+        A div, not a list. `role="group"` is what names a slide to a screen
+        reader, and it is not a role an `<li>` may take: an `<ol>` of groups is
+        invalid on both counts. Stepped or stacked, these are the slides of one
+        piece, which is what `aria-roledescription` says. The count a list
+        would have announced is in the live region and the counter instead.
+      */}
+      <div class="slides">
         {slides.map((slide, index) => (
-          <li
+          <div
             class="slide"
             data-slide
             data-rv
@@ -83,9 +90,9 @@ const factNames = ['Client', 'Type', 'Year'];
               priority={index === 0}
               fit="contain"
             />
-          </li>
+          </div>
         ))}
-      </ol>
+      </div>
 
       {slides.length > 1 && (
         /*
@@ -191,9 +198,6 @@ const factNames = ['Client', 'Type', 'Year'];
     }
 
     .slides {
-      margin: 0;
-      padding: 0;
-      list-style: none;
       display: flex;
       flex-direction: column;
       gap: var(--card-gap-y);

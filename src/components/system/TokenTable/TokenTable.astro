@@ -24,7 +24,21 @@ const rows = manifest.tokens.filter(
 );
 ---
 
-<div class="scroll">
+{/*
+  On a phone this table is wider than the screen, and a region that can only be
+  scrolled by dragging it is closed to the keyboard — so it is focusable, and
+  the arrow keys reach it.
+
+  A focusable thing has to be something, or a reader lands on an unnamed box:
+  `group` names it without making it a landmark, which `region` would, and a
+  dozen of these on one page would be a dozen landmarks called the same thing.
+*/}
+{/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex --
+     The two checks disagree here, and axe is the one testing behaviour: its
+     scrollable-region-focusable wants exactly this, while the lint rule knows
+     only that a div is not a control. A scroll container is the documented
+     exception. */}
+<div class="scroll" role="group" tabindex="0" aria-label={caption}>
   <table class="table">
     <caption class="caption">{`${caption} — ${rows.length} tokens`}</caption>
     <thead>

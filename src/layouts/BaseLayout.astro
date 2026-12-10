@@ -18,6 +18,14 @@ import Footer from '~/components/chrome/Footer/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
 import type { Accent } from '~/lib/accent';
 
+/*
+ * Vercel serves the analytics script itself, from its own edge — nowhere else
+ * has it. Emitted off Vercel it is a guaranteed 404 on every page, which is
+ * what Lighthouse's errors-in-console audit was catching, and noise in the
+ * console of anyone running the site locally. VERCEL is set on their builders.
+ */
+const onVercel = Boolean(process.env['VERCEL']);
+
 interface Props {
   title: string;
   description?: string | undefined;
@@ -73,10 +81,10 @@ const shareImage = settings.seo.shareImage
 
     {/*
       Vercel Web Analytics (CLAUDE.md §2). Cookie-free, so there is no consent
-      banner to build — which is the reason it was chosen. It no-ops off
-      Vercel, so local runs and the test suite are unaffected.
+      banner to build — which is the reason it was chosen. Only on Vercel: see
+      the note on onVercel above.
     */}
-    <Analytics />
+    {onVercel && <Analytics />}
   </head>
 
   <body>

@@ -139,7 +139,10 @@ class ViewerLayerElement extends HTMLElement {
     this.#pending = abort;
 
     try {
-      const response = await fetch(path, { signal: abort.signal, headers: { accept: 'text/html' } });
+      const response = await fetch(path, {
+        signal: abort.signal,
+        headers: { accept: 'text/html' },
+      });
       if (!response.ok) throw new Error(String(response.status));
 
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -155,7 +158,10 @@ class ViewerLayerElement extends HTMLElement {
        * piece's own page would have had.
        */
       this.#sheet.replaceChildren(document.importNode(piece, true));
-      this.#layer.setAttribute('aria-label', page.querySelector('h1')?.textContent?.trim() ?? 'Piece');
+      this.#layer.setAttribute(
+        'aria-label',
+        page.querySelector('h1')?.textContent?.trim() ?? 'Piece',
+      );
 
       /* The board's address, remembered before the piece takes it. */
       if (!this.#open) this.#board = location.pathname + location.search;

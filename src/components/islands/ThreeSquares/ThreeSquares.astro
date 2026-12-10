@@ -53,17 +53,15 @@ const middle = made.all;
         `style` — it never makes one, because an element made in a script
         carries none of this component's styles.
       */}
-      {
-        made.pairs.map((rect, index) => (
-          <div
-            class="meet"
-            data-meet="pair"
-            data-pair={PAIRS[index]!.key}
-            data-on={rect ? '' : undefined}
-            style={rect ? styleOf(rect) : undefined}
-          />
-        ))
-      }
+      {made.pairs.map((rect, index) => (
+        <div
+          class="meet"
+          data-meet="pair"
+          data-pair={PAIRS[index]!.key}
+          data-on={rect ? '' : undefined}
+          style={rect ? styleOf(rect) : undefined}
+        />
+      ))}
 
       <div
         class="meet"
@@ -72,26 +70,22 @@ const middle = made.all;
         style={middle ? styleOf(middle) : undefined}
       />
 
-      {
-        spots.map((spot, index) => (
-          <div
-            class="square"
-            data-square={index}
-            data-name={NAMES[index]}
-            style={styleOf({ ...spot, w: 1, h: 1 })}
-          >
-            <span class="name" aria-hidden="true">
-              {NAMES[index]}
-            </span>
-          </div>
-        ))
-      }
+      {spots.map((spot, index) => (
+        <div
+          class="square"
+          data-square={index}
+          data-name={NAMES[index]}
+          style={styleOf({ ...spot, w: 1, h: 1 })}
+        >
+          <span class="name" aria-hidden="true">
+            {NAMES[index]}
+          </span>
+        </div>
+      ))}
 
-      {
-        PAIRS.map(({ key }) => (
-          <p class="phrase" data-phrase={key} aria-hidden="true" />
-        ))
-      }
+      {PAIRS.map(({ key }) => (
+        <p class="phrase" data-phrase={key} aria-hidden="true" />
+      ))}
 
       <p
         class="phrase"
@@ -116,15 +110,13 @@ const middle = made.all;
     </Text>
 
     <ul class="phrases">
-      {
-        PAIRS.map(({ key }) => (
-          <li>
-            <Text as="span" variant="small" tone="muted">
-              {phrases[key]}
-            </Text>
-          </li>
-        ))
-      }
+      {PAIRS.map(({ key }) => (
+        <li>
+          <Text as="span" variant="small" tone="muted">
+            {phrases[key]}
+          </Text>
+        </li>
+      ))}
       <li>
         <Text as="span" variant="small" tone="muted">
           {phrases['all']}

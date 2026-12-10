@@ -30,3 +30,11 @@ hand, and the count in the caption is the real one.
 
 - **Do** trust the count. It is `rows.length`.
 - **Don't** add a row by hand. Add the token.
+
+## Accessibility
+
+On a phone the table is wider than the screen, so the wrapper is focusable
+(`tabindex="0"`) and named (`role="group"`, the caption as its label): a region
+that can only be scrolled by dragging is closed to the keyboard. A group rather
+than a region, because a dozen landmarks called almost the same thing is worse
+than none.

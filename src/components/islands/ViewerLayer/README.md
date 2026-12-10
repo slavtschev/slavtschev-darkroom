@@ -35,11 +35,11 @@ earlier is undone.
 
 ## States
 
-| State             | What it looks like                                  |
-| ----------------- | ---------------------------------------------------- |
-| closed            | nothing; the cards are links                        |
-| open              | the piece over the board, full bleed, the same ground |
-| reduced motion    | it appears instead of growing into place            |
+| State          | What it looks like                                    |
+| -------------- | ----------------------------------------------------- |
+| closed         | nothing; the cards are links                          |
+| open           | the piece over the board, full bleed, the same ground |
+| reduced motion | it appears instead of growing into place              |
 
 ## Accessibility
 

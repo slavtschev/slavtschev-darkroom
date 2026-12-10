@@ -29,10 +29,10 @@ phrase, the statement and the line under it answer as you go. The geometry is
 in `src/lib/squares.ts`, which is also what renders the resting arrangement at
 build time.
 
-| How            | What happens                                        |
-| -------------- | ---------------------------------------------------- |
-| drag           | on release it settles on a grid of a thirtieth of a side, over `motion.settle` |
-| arrow keys     | a thirtieth of a side; six thirtieths with Shift, and no settling to do |
+| How        | What happens                                                                   |
+| ---------- | ------------------------------------------------------------------------------ |
+| drag       | on release it settles on a grid of a thirtieth of a side, over `motion.settle` |
+| arrow keys | a thirtieth of a side; six thirtieths with Shift, and no settling to do        |
 
 Every fill and every phrase is in the markup, whether or not it is showing.
 The island turns them on with `data-on` and moves them with `style`; it never
@@ -50,12 +50,12 @@ ever said only on the stage. The copies on it are `aria-hidden`.
 
 ## States
 
-| Arrangement | The line reads | The statement |
-| ----------- | -------------- | ------------- |
-| all three   | `states.all`   | ink           |
-| two pairs   | `states.twoPairs` | muted      |
-| one pair    | `states.onePair`  | muted      |
-| none        | `states.none`     | muted      |
+| Arrangement | The line reads    | The statement |
+| ----------- | ----------------- | ------------- |
+| all three   | `states.all`      | ink           |
+| two pairs   | `states.twoPairs` | muted         |
+| one pair    | `states.onePair`  | muted         |
+| none        | `states.none`     | muted         |
 
 ## Accessibility
 
