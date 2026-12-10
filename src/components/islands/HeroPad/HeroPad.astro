@@ -4,12 +4,30 @@
  * beside the same stroke snapped to a grid. Hand and system.
  *
  * This is the static half, and it is the whole page until the island arrives
- * (CLAUDE.md §7.4). It renders the line and a still of the two strokes; the
- * custom element in phase 6 upgrades the still into a pad that can be drawn
- * on. Nothing below needs script to mean what it means.
+ * (CLAUDE.md §7.4): the line, and a still of one stroke drawn and the same
+ * stroke snapped. The still is not a picture of the idea — it is the idea,
+ * worked out at build time by the same functions the island draws with
+ * (`src/lib/stroke.ts`), so what a visitor without script sees is the thing
+ * rather than a stand-in.
+ *
+ * The island upgrades the pad into one that can be drawn on, and nothing
+ * else: the line, the note and the captions are type, and type belongs to
+ * CSS. That keeps the fallback meaningful and the tokens in charge.
  */
 import Text from '~/components/primitives/Text/Text.astro';
-import Slot from '~/components/primitives/Slot/Slot.astro';
+import {
+  CELL,
+  COLUMNS,
+  EXAMPLE,
+  ROWS,
+  gridPath,
+  handLine,
+  handPath,
+  onPad,
+  rules,
+  snapLine,
+  sysPath,
+} from '~/lib/stroke';
 
 interface Props {
   /** The line, in two tones: the quiet half is the thought under the work. */
@@ -30,6 +48,28 @@ const { parts, note, id = 'hero-line' } = Astro.props;
  * and a short one stops at 220px rather than filling the screen.
  */
 const characters = parts.reduce((total, part) => total + part.text.length, parts.length - 1);
+
+/*
+ * The pad is drawn in cell units, so one viewBox serves every width: the SVG
+ * scales, and the grid stays exactly the grid the island will snap to.
+ */
+const w = COLUMNS * CELL;
+const h = ROWS * CELL;
+const { xs, ys } = rules(w, h);
+
+const drawn = handLine(onPad(EXAMPLE, w, h), 2.1, CELL / 90);
+const handD = handPath(drawn);
+const sysD = sysPath(snapLine(drawn, xs, ys));
+const grid = gridPath(xs, ys);
+
+/* Crop marks: the hand's sheet has no grid, so its corners say where it ends. */
+const arm = CELL * 0.4;
+const crop = [
+  `M0 ${arm}V0H${arm}`,
+  `M${w - arm} 0H${w}V${arm}`,
+  `M${w} ${h - arm}V${h}H${w - arm}`,
+  `M${arm} ${h}H0V${h - arm}`,
+].join('');
 ---
 
 <section class="hero" aria-labelledby={id} style={`--type-fit-characters: ${characters}`}>
@@ -44,9 +84,49 @@ const characters = parts.reduce((total, part) => total + part.text.length, parts
     ))}
   </Text>
 
-  <div class="pad">
-    <Slot label="Drawn and snapped, side by side" ratio="16 / 9" />
-  </div>
+  <dm-hero-pad class="pads" data-columns={COLUMNS} data-rows={ROWS}>
+    <figure class="pad" data-pad="hand">
+      <svg
+        class="sheet"
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label="A line drawn by hand."
+        data-sheet="hand"
+      >
+        <path class="crop" d={crop} />
+        <path class="stroke" data-ink="hand" d={handD} />
+
+        {/*
+          The pen and the words beside it. They are here rather than made by
+          the script so they carry this component's styles and its tokens —
+          and they are hidden until the island says otherwise, because a pen
+          that cannot be moved is a picture of a cursor.
+        */}
+        <g class="pointer" data-pointer aria-hidden="true">
+          <rect class="invite" data-plate />
+          <text class="invite-text" data-words>Click and drag</text>
+          <rect class="pen" data-pen />
+        </g>
+      </svg>
+      <figcaption class="caption">Hand</figcaption>
+    </figure>
+
+    <figure class="pad" data-pad="system">
+      <svg
+        class="sheet"
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label="The same line, snapped to the grid."
+        data-sheet="system"
+      >
+        <path class="grid" d={grid} />
+        <path class="stroke" data-ink="system" d={sysD} />
+      </svg>
+      <figcaption class="caption">System</figcaption>
+    </figure>
+
+    <p class="visually-hidden" role="status" aria-live="polite"></p>
+  </dm-hero-pad>
 
   {note && (
     <Text as="p" variant="label" tone="muted" class="note">
@@ -74,5 +154,131 @@ const characters = parts.reduce((total, part) => total + part.text.length, parts
     .hero :global(.note) {
       max-width: var(--type-measure-text);
     }
+
+    /*
+     * Two sheets, one above the other: the argument is read down the page —
+     * this line, then that same line — so side by side would make it a
+     * comparison of two things instead of one thing twice.
+     */
+    .pads {
+      display: grid;
+      gap: var(--space-block);
+    }
+
+    .pad {
+      margin: 0;
+      display: grid;
+      gap: var(--space-head-gap);
+    }
+
+    .sheet {
+      inline-size: 100%;
+      block-size: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Hairlines, like the rest of the layout: the grid is the page's grid. */
+    .grid {
+      fill: none;
+      stroke: var(--color-line);
+      stroke-width: var(--pad-hairline);
+    }
+
+    .crop {
+      fill: none;
+      stroke: var(--color-line);
+      stroke-width: var(--pad-hairline);
+    }
+
+    .stroke {
+      fill: none;
+      stroke: var(--color-ink);
+      stroke-width: var(--pad-stroke);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* The snapped line is the one the system drew, so it is marked as such. */
+    .stroke[data-ink='system'] {
+      stroke: var(--color-signal);
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+    }
+
+    .caption {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    /*
+     * Upgraded: the pad can be drawn on, so it says so with the cursor and
+     * holds the pen where the line ends.
+     */
+    .pads[data-live] [data-pad='hand'] .sheet {
+      cursor: none;
+    }
+
+    /* Nothing of the pointer exists until there is a pointer to answer. */
+    .pointer {
+      opacity: 0;
+    }
+
+    .pads[data-live][data-near] .pointer {
+      opacity: 1;
+    }
+
+    .pads[data-live][data-drawing] .invite,
+    .pads[data-live][data-drawing] .invite-text {
+      opacity: 0;
+    }
+
+    .pen {
+      width: var(--pad-pen);
+      height: var(--pad-pen);
+      fill: var(--color-signal);
+    }
+
+    .invite {
+      fill: var(--color-signal);
+    }
+
+    .invite-text {
+      fill: var(--color-surface);
+      font-family: var(--type-label-family);
+      font-size: var(--pad-invite-size);
+      font-weight: var(--type-label-weight);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    .pointer,
+    .invite,
+    .invite-text {
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    @container page (width >= 60rem) {
+      .pads {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pointer,
+      .invite,
+      .invite-text {
+        transition: none;
+      }
+    }
   }
 </style>
+
+<script>
+  import '~/components/islands/HeroPad/hero-pad.element';
+</script>

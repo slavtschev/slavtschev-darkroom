@@ -30,7 +30,7 @@ interface Props {
 const { filters, label = 'Show pieces by type' } = Astro.props;
 ---
 
-<nav class="bar" aria-label={label}>
+<nav class="bar" data-filters aria-label={label}>
   <ul class="list">
     {filters.map((filter) => (
       <li>

@@ -1,17 +1,23 @@
 ---
 /**
  * ThreeSquares — Design, Systems and Technology, as three squares that can be
- * dragged over one another. Where two overlap, that pair's phrase appears;
- * where all three do, the statement is true.
+ * moved over one another. Where two overlap, that pair's phrase; where all
+ * three do, the statement beside them is true.
  *
- * This is the static half: the squares at rest in their three-way overlap —
- * the arrangement the statement describes — with the statement in ink beside
- * them. That is the island's end state, which is what reduced motion shows
- * too (CLAUDE.md §10.4). The dragging, the snapping and the phrase fitting
- * arrive in phase 6.
+ * This is the static half, and it is the island's end state: the squares at
+ * rest in their three-way overlap, with the statement in ink. That is what
+ * reduced motion shows and what a visitor with no script gets (CLAUDE.md
+ * §10.4), and it is not a drawing of the arrangement — the positions and
+ * every overlap are worked out here by the same functions the island drags
+ * with (`src/lib/squares.ts`).
+ *
+ * The phrases are also written out as a list under the statement. That list,
+ * not the stage, is where they are read: the squares are the demonstration,
+ * so their copies on the stage are marked `aria-hidden` and nothing is said
+ * only there.
  */
 import Text from '~/components/primitives/Text/Text.astro';
-import Slot from '~/components/primitives/Slot/Slot.astro';
+import { NAMES, PAIRS, U, V, arrange, atRest, stateOf, styleOf } from '~/lib/squares';
 
 interface Props {
   statement: string;
@@ -23,33 +29,107 @@ interface Props {
 
 const { statement, phrases, states, id = 'three-squares' } = Astro.props;
 
-/* At rest all three overlap, so the line is the one for that arrangement. */
-const line = states['all'] ?? Object.values(states)[0];
+const spots = atRest();
+const made = arrange(spots);
+const line = states[stateOf(made)] ?? '';
+
+/* The phrase in the middle is the one the statement is about, so it is the
+   one shown on the stage at rest; the pairs' own phrases are underneath it. */
+const middle = made.all;
 ---
 
-<section class="three" aria-labelledby={id}>
-  <div class="stage">
-    <Slot label="Design, Systems and Technology, overlapping" ratio="4 / 3" />
-  </div>
+<section class="three" aria-labelledby={id} data-all={made.all ? '' : undefined}>
+  <dm-three-squares
+    class="stage"
+    data-u={U}
+    data-v={V}
+    data-states={JSON.stringify(states)}
+    style={`--three-u: ${U}; --three-v: ${V}`}
+  >
+    <div class="field" data-field>
+      {/*
+        Every overlap and every phrase is here, whether or not it is showing.
+        The island turns them on and off with `data-on` and moves them with
+        `style` — it never makes one, because an element made in a script
+        carries none of this component's styles.
+      */}
+      {
+        made.pairs.map((rect, index) => (
+          <div
+            class="meet"
+            data-meet="pair"
+            data-pair={PAIRS[index]!.key}
+            data-on={rect ? '' : undefined}
+            style={rect ? styleOf(rect) : undefined}
+          />
+        ))
+      }
+
+      <div
+        class="meet"
+        data-meet="all"
+        data-on={middle ? '' : undefined}
+        style={middle ? styleOf(middle) : undefined}
+      />
+
+      {
+        spots.map((spot, index) => (
+          <div
+            class="square"
+            data-square={index}
+            data-name={NAMES[index]}
+            style={styleOf({ ...spot, w: 1, h: 1 })}
+          >
+            <span class="name" aria-hidden="true">
+              {NAMES[index]}
+            </span>
+          </div>
+        ))
+      }
+
+      {
+        PAIRS.map(({ key }) => (
+          <p class="phrase" data-phrase={key} aria-hidden="true" />
+        ))
+      }
+
+      <p
+        class="phrase"
+        data-phrase="all"
+        aria-hidden="true"
+        data-on={middle ? '' : undefined}
+        style={middle ? styleOf(middle) : undefined}
+      >
+        {phrases['all']}
+      </p>
+    </div>
+
+    <p class="visually-hidden" role="status" aria-live="polite"></p>
+  </dm-three-squares>
 
   <div class="words">
-    <Text as="h2" variant="statement" id={id} measure>
+    <Text as="h2" variant="statement" id={id} measure class="statement">
       {statement}
     </Text>
-    {line && (
-      <Text as="p" variant="small" tone="muted">
-        {line}
-      </Text>
-    )}
+    <Text as="p" variant="small" tone="muted" class="line" id={`${id}-line`}>
+      {line}
+    </Text>
 
     <ul class="phrases">
-      {Object.values(phrases).map((phrase) => (
-        <li>
-          <Text as="span" variant="small" tone="muted">
-            {phrase}
-          </Text>
-        </li>
-      ))}
+      {
+        PAIRS.map(({ key }) => (
+          <li>
+            <Text as="span" variant="small" tone="muted">
+              {phrases[key]}
+            </Text>
+          </li>
+        ))
+      }
+      <li>
+        <Text as="span" variant="small" tone="muted">
+          {phrases['all']}
+        </Text>
+      </li>
     </ul>
   </div>
 </section>
@@ -63,11 +143,128 @@ const line = states['all'] ?? Object.values(states)[0];
       align-items: start;
     }
 
+    .stage {
+      display: block;
+    }
+
+    /*
+     * The stage keeps the ratio of the space the squares move in. At that
+     * ratio, and only at it, a box one unit wide and one unit tall is square
+     * — which is why every position below is a percentage and nothing here
+     * is a pixel.
+     */
+    .field {
+      position: relative;
+      aspect-ratio: var(--three-u) / var(--three-v);
+      inline-size: 100%;
+    }
+
+    .square,
+    .meet,
+    .phrase {
+      position: absolute;
+      margin: 0;
+    }
+
+    /*
+     * Only a square can be taken hold of. The fills and the phrases are what
+     * the arrangement makes, and they sit over it — left alone they would
+     * swallow the press meant for the square underneath.
+     */
+    .meet,
+    .phrase {
+      pointer-events: none;
+    }
+
+    .square {
+      border: var(--border-strong);
+
+      /* Square corners, like everything else (§3.8). */
+      touch-action: none;
+    }
+
+    .square[data-held] {
+      cursor: grabbing;
+    }
+
+    .stage[data-live] .square {
+      cursor: grab;
+    }
+
+    .name {
+      position: absolute;
+      inset-block-start: var(--three-name-inset);
+      inset-inline-start: var(--three-name-inset);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    /* Systems reads from its top right corner, Technology from the bottom. */
+    .square[data-square='1'] .name {
+      inset-inline: auto var(--three-name-inset);
+    }
+
+    .square[data-square='2'] .name {
+      inset-block: auto var(--three-name-inset);
+    }
+
+    /* What is not part of the arrangement is not in the page. */
+    .meet:not([data-on]),
+    .phrase:not([data-on]) {
+      display: none;
+    }
+
+    /* Two overlapping raises the ground. Three turns it Signal. */
+    .meet[data-meet='pair'] {
+      background: var(--color-raised);
+    }
+
+    .meet[data-meet='all'] {
+      background: var(--color-signal);
+    }
+
+    .phrase {
+      display: grid;
+      align-content: start;
+      padding: var(--three-phrase-pad);
+      font-family: var(--type-small-family);
+      font-size: var(--three-phrase-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      white-space: pre-line;
+      overflow: hidden;
+      color: var(--color-muted);
+    }
+
+    /* In the middle the ground is Signal, so the words are the surface. */
+    .phrase[data-phrase='all'] {
+      color: var(--color-surface);
+    }
+
     .words {
       display: flex;
       flex-direction: column;
       gap: var(--space-stack);
       min-width: 0;
+    }
+
+    /*
+     * The statement is ink only while all three overlap. Said any other way
+     * round it would be a claim the arrangement does not support.
+     */
+    .words :global(.statement) {
+      color: var(--color-muted);
+      transition: color var(--motion-settle-duration) var(--motion-settle-easing);
+    }
+
+    .three[data-all] .words :global(.statement) {
+      color: var(--color-ink);
     }
 
     .phrases {
@@ -93,5 +290,15 @@ const line = states['all'] ?? Object.values(states)[0];
         grid-column: span var(--span-aside);
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .words :global(.statement) {
+        transition: none;
+      }
+    }
   }
 </style>
+
+<script>
+  import '~/components/islands/ThreeSquares/three-squares.element';
+</script>

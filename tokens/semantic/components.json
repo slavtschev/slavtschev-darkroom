@@ -469,6 +469,74 @@
       "$type": "dimension",
       "$value": "{size.48}",
       "$description": "A filter is tapped on a phone, so it carries a target big enough to hit whatever its label is."
+    },
+    "busy-opacity": {
+      "$type": "number",
+      "$value": 0.4,
+      "$description": "How far the board is held back while the next one is on its way. Held, not blanked: a board that vanished would read as a page change."
+    }
+  },
+  "found": {
+    "step": {
+      "$type": "duration",
+      "$value": "{duration.280}",
+      "$description": "Between one word of the Info hero being found and the next. Slower than motion.stagger, because these are words being read, not blocks arriving."
+    }
+  },
+  "viewer": {
+    "close-size": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "The close button's box. Forty-four is the smallest thing a thumb can be asked to hit."
+    },
+    "cross-size": {
+      "$type": "dimension",
+      "$value": "{size.16}",
+      "$description": "The crossed hairlines inside it."
+    },
+    "open-from": {
+      "$type": "number",
+      "$value": 0.97,
+      "$description": "How small the piece starts when the layer opens, so it reads as arriving from the card rather than replacing the page."
+    }
+  },
+  "pad": {
+    "hairline": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "The pad's grid and crop marks, in the pad's own units. One unit is a hundredth of a cell, so this reads as a hairline at any size."
+    },
+    "stroke": {
+      "$type": "number",
+      "$value": 6,
+      "$description": "A drawn line on the pad. Thicker than a hairline, because it is a mark and not a rule."
+    },
+    "pen": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "The pen: the Signal square that follows the pointer over the pad. In pad units \u2014 one px inside the viewBox is one unit."
+    },
+    "invite-size": {
+      "$type": "dimension",
+      "$value": "30px",
+      "$description": "The words beside the pen, in pad units."
+    }
+  },
+  "three": {
+    "name-inset": {
+      "$type": "dimension",
+      "$value": "{space.12}",
+      "$description": "How far a square's name sits inside its edge."
+    },
+    "phrase-pad": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "The breathing room around a phrase inside its overlap."
+    },
+    "phrase-size": {
+      "$type": "dimension",
+      "$value": "{size.15}",
+      "$description": "A phrase on the stage. Smaller than Small: it is a caption on a diagram, and the same words are set properly in the list beside it."
     }
   }
 }

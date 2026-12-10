@@ -22,6 +22,49 @@ keyboard path and the phrase fitting arrive in phase 6 (§7.4).
 A phrase breaks after its comma, so the entry writes the break as a newline
 and the CSS keeps it (`white-space: pre-line`).
 
+## Upgraded
+
+The squares can be moved — dragged, or focused and nudged — and every overlap,
+phrase, the statement and the line under it answer as you go. The geometry is
+in `src/lib/squares.ts`, which is also what renders the resting arrangement at
+build time.
+
+| How            | What happens                                        |
+| -------------- | ---------------------------------------------------- |
+| drag           | on release it settles on a grid of a thirtieth of a side, over `motion.settle` |
+| arrow keys     | a thirtieth of a side; six thirtieths with Shift, and no settling to do |
+
+Every fill and every phrase is in the markup, whether or not it is showing.
+The island turns them on with `data-on` and moves them with `style`; it never
+makes one, because an element made in a script carries none of this
+component's styles.
+
+A phrase shows only where it fits: it goes in the largest part of its overlap
+that the three-way middle leaves, and only if every word fits the width and
+every line fits the height. The words are measured as they are actually set
+(a canvas `measureText` against the computed font) rather than from a table of
+widths for one typeface — the typeface here is not settled (§2).
+
+The same words are set properly in the list beside the stage, so nothing is
+ever said only on the stage. The copies on it are `aria-hidden`.
+
+## States
+
+| Arrangement | The line reads | The statement |
+| ----------- | -------------- | ------------- |
+| all three   | `states.all`   | ink           |
+| two pairs   | `states.twoPairs` | muted      |
+| one pair    | `states.onePair`  | muted      |
+| none        | `states.none`     | muted      |
+
+## Accessibility
+
+- Each square is its own stop, `role="application"`, named, and described by
+  the line that reads the arrangement.
+- An `aria-live` region names the pairs that overlap once a square comes to
+  rest.
+- Under reduced motion a released square lands on the grid without the tween.
+
 ## Do and don't
 
 - **Don't** put the geometry in content. The phrases and the state lines are

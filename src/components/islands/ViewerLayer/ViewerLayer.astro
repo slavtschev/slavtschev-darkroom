@@ -1,0 +1,146 @@
+---
+/**
+ * ViewerLayer — the board's way of opening a piece without leaving the board.
+ *
+ * Every card on the board is already a link to a page that renders the piece
+ * in full (CLAUDE.md §7.4), so with no script, or on a slow network, clicking
+ * one does the plain thing. What this adds is that the piece arrives over the
+ * board instead of in place of it, the board keeps its scroll, and closing
+ * puts you back on the card you came from.
+ *
+ * The layer is a real `<dialog>`. Escape, the top layer, the focus trap and
+ * making the rest of the page inert are the browser's work, not a script's —
+ * which is the whole reason to use one.
+ *
+ * It renders empty. There is nothing in it until a piece is fetched, and if
+ * the script never runs it is an empty dialog nobody can see.
+ */
+---
+
+<dm-viewer-layer class="holder">
+  <slot />
+
+  <dialog class="layer" data-layer aria-label="Piece">
+    <div class="sheet" data-sheet></div>
+    <button type="button" class="close" data-close aria-label="Close">
+      <span class="cross" aria-hidden="true"></span>
+    </button>
+  </dialog>
+</dm-viewer-layer>
+
+<style>
+  @layer components {
+    .holder {
+      display: block;
+    }
+
+    /*
+     * The layer is the page, not a card on it: full bleed, square, the same
+     * ground. A sheet floating in the middle with a shadow would be a
+     * different site (§3.8).
+     */
+    .layer {
+      inline-size: 100vw;
+      max-inline-size: 100vw;
+      block-size: 100dvh;
+      max-block-size: 100dvh;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: var(--color-surface);
+      color: var(--color-ink);
+      overflow: hidden;
+    }
+
+    .layer::backdrop {
+      background: var(--color-surface);
+    }
+
+    .layer[open] {
+      display: grid;
+      grid-template-rows: 1fr;
+    }
+
+    .sheet {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block: var(--space-block) var(--space-section-minor);
+      padding-inline: var(--grid-side);
+    }
+
+    /* The one button on the layer, where the eye starts: top right, square. */
+    .close {
+      position: absolute;
+      inset-block-start: var(--space-block);
+      inset-inline-end: var(--grid-side);
+      inline-size: var(--viewer-close-size);
+      block-size: var(--viewer-close-size);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: var(--border-hairline);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      cursor: pointer;
+      transition:
+        border-color var(--motion-quick-duration) var(--motion-quick-easing),
+        color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .close:hover,
+    .close:focus-visible {
+      border-color: var(--color-ink);
+    }
+
+    /* Two hairlines crossed, so the mark is the same weight as the layout. */
+    .cross {
+      position: relative;
+      display: block;
+      inline-size: var(--viewer-cross-size);
+      block-size: var(--viewer-cross-size);
+    }
+
+    .cross::before,
+    .cross::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline: 0;
+      border-block-start: var(--border-strong);
+    }
+
+    .cross::before {
+      transform: rotate(45deg);
+    }
+
+    .cross::after {
+      transform: rotate(-45deg);
+    }
+
+    /* It arrives from the board, so it grows the last little way into place. */
+    .layer[open] .sheet {
+      animation: layer-in var(--motion-settle-duration) var(--motion-page-easing);
+    }
+
+    @keyframes layer-in {
+      from {
+        opacity: 0;
+        transform: scale(var(--viewer-open-from));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .layer[open] .sheet {
+        animation: none;
+      }
+
+      .close {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/islands/ViewerLayer/viewer-layer.element';
+</script>

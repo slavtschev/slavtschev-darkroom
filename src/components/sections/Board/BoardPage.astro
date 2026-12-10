@@ -9,6 +9,8 @@ import PageLayout from '~/layouts/PageLayout.astro';
 import Text from '~/components/primitives/Text/Text.astro';
 import Filters from '~/components/sections/Filters/Filters.astro';
 import Board from '~/components/sections/Board/Board.astro';
+import FilterBar from '~/components/islands/FilterBar/FilterBar.astro';
+import ViewerLayer from '~/components/islands/ViewerLayer/ViewerLayer.astro';
 import { boardCards, pieceCount, type Board as BoardData } from '~/lib/pieces';
 
 interface Props {
@@ -23,20 +25,22 @@ const title = data.type ? `Pieces · ${data.type.data.name}` : 'Pieces';
 
 <PageLayout title={title} description="Design pieces, outside the case studies." bareTitle={false}>
   <section aria-labelledby="pieces-title" class="pieces">
-    <div class="head">
-      <Text as="h1" variant="statement" id="pieces-title">
-        Design Pieces
-      </Text>
-      <Text as="p" variant="label" tone="muted" class="count">
-        {pieceCount(data.count)}
-      </Text>
-    </div>
+    <FilterBar count={pieceCount(data.count)}>
+      <div class="head">
+        <Text as="h1" variant="statement" id="pieces-title">
+          Design Pieces
+        </Text>
+        <p class="count" data-count-label>{pieceCount(data.count)}</p>
+      </div>
 
-    <Filters filters={data.filters} />
+      <Filters filters={data.filters} />
 
-    <div class="board">
-      <Board items={cards} labelledBy="pieces-title" />
-    </div>
+      <ViewerLayer>
+        <div class="board">
+          <Board items={cards} labelledBy="pieces-title" />
+        </div>
+      </ViewerLayer>
+    </FilterBar>
   </section>
 </PageLayout>
 
@@ -51,7 +55,15 @@ const title = data.type ? `Pieces · ${data.type.data.name}` : 'Pieces';
       padding-block-end: var(--space-row);
     }
 
-    .pieces :global(.count) {
+    .count {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
       font-variant-numeric: tabular-nums;
     }
 

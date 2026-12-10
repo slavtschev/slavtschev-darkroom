@@ -1,0 +1,59 @@
+---
+/**
+ * FilterBar — the pieces board, filtered without a page change.
+ *
+ * `Filters` already works: every filter is a link to a page that exists, so
+ * the board can be filtered, shared and bookmarked with no script at all
+ * (CLAUDE.md §3.5, §7.4). This wraps that and makes it instant.
+ *
+ * It does not keep every piece in the page and hide some of them. Each
+ * filtered page is its own document, and it should be the truth about what is
+ * on it — for a search engine as much as for a reader. So the island fetches
+ * the page the link already points at, takes the board and the bar out of it,
+ * and puts them in place of the ones here. Nothing is duplicated, nothing is
+ * hidden, and the address bar ends up saying exactly what a full page load
+ * would have said.
+ *
+ * Anything at all going wrong — a slow network, an unexpected document, no
+ * History API — and the click is simply left to the browser.
+ */
+interface Props {
+  /** What to say for the board as it stands, e.g. "6 pieces". */
+  count: string;
+}
+
+const { count } = Astro.props;
+---
+
+<dm-filter-bar class="bar" data-count={count}>
+  <slot />
+  <p class="visually-hidden" role="status" aria-live="polite"></p>
+</dm-filter-bar>
+
+<style>
+  @layer components {
+    .bar {
+      display: block;
+    }
+
+    /*
+     * While a board is on its way in, the one going out is held back rather
+     * than blanked: a board that vanished and returned would read as a page
+     * change, which is the thing this avoids.
+     */
+    .bar[data-busy] :global(.board) {
+      opacity: var(--filter-busy-opacity);
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar[data-busy] :global(.board) {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/islands/FilterBar/filter-bar.element';
+</script>

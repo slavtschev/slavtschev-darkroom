@@ -582,6 +582,77 @@ for it. Worth Dimitar's decision.**
 
 ---
 
+## 2026-12-10 — Phase 6: islands
+
+### A new semantic colour, `color.faint`
+
+`#C9C9C9` light, `#444444` dark, between `line` and `muted`. The Info hero sets
+a whole passage below Muted so that the few words lifted out of it into Ink
+carry the meaning; at Muted the lift does not read, and at `line` the passage
+cannot be read at all.
+
+**This is a change to §6.2's colour table**, which has no such role. Added as a
+token (`tokens/semantic/color.json`, `tokens/modes/dark.json`) and as a `tone`
+on `Text`, with its limits written into the token's description: never a label,
+never a link, never the only place something is said. **§6.2 needs the row.**
+
+### ThreeSquares' state lines are the island's real states
+
+The seed had `states: {apart, pair, all, dragging}`. The island has four
+arrangements and "being dragged" is not one of them — while a square moves, the
+line says what the arrangement is at that moment. The schema is now
+`{all, twoPairs, onePair, none}`, which is still §8's "four state lines".
+
+### Phrases are measured, not tabulated
+
+The canvas carries a table of word widths in Satoshi, in em, so the part knows
+whether a phrase fits before it shows it. **The Satoshi licence is unconfirmed
+(§2)** and the fallback is `system-ui`, so a table for one family would quietly
+lie about another. The island measures the words as they are actually set, with
+a canvas `measureText` against the computed font.
+
+### The pad is sixteen cells by six at every width
+
+The canvas uses 16×6 on desktop and 12×7 on phones. One grid means the still
+rendered at build time and the live pad are the same pad, and the fallback is
+the real thing rather than an approximation of it. A phone gets a short pad.
+**Worth Dimitar's eye on a real phone.**
+
+### The viewer is a real `<dialog>`; the board fetches
+
+Escape, the top layer, the focus trap and making the rest of the page inert are
+the browser's work. The layer fetches the piece's own page and lifts the
+`<dm-viewer>` out of it, rather than rendering every piece into the board: each
+filtered or piece page stays the truth about what is on it, for a search engine
+as much as for a reader.
+
+It copies over any style block or stylesheet the fetched page has and this one
+does not, because Astro bundles styles per page and the board knows nothing
+about the viewer.
+
+### FilterBar fetches rather than hiding
+
+§7.4 allowed either static pages or a client filter. Static pages were chosen in
+phase 5 and stand: the island fetches the page each filter already links to and
+swaps the board and the bar. It acts on a history step only when the new address
+is one of its own filters — the viewer pushes and pops over the same board, and
+rebuilding it for one of those would throw away the card the viewer is about to
+put focus back on.
+
+### Two traps worth remembering
+
+**An element made in a script carries none of a component's scoped styles.** It
+cost the pen on the hero pad and the phrases on the three squares, which were
+built in JavaScript and landed unstyled at the top left of the page. Every
+island now renders what it needs in the markup and switches it with an
+attribute, which is also what §7.4 asks for.
+
+**`Text` does not forward `data-*`.** Anything an island must find inside a
+`Text` is found by class or id. A primitive that forwarded arbitrary attributes
+would be a primitive pages could style through.
+
+---
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
@@ -606,5 +677,10 @@ for it. Worth Dimitar's decision.**
   richer board. See above.
 - **`RolesTabs` renders a list, not tabs.** The tab behaviour is not in §11's
   phase 6 list; it needs Dimitar's word on whether it is wanted at all.
+- **`color.faint` is not in CLAUDE.md §6.2.** The table needs the row, or the
+  decision needs reversing.
+- **The pad's grid on phones** — one grid everywhere, against the canvas's two.
+  See above.
+- **`ThemeToggle`** is still the only unbuilt thing in §7.1.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

@@ -25,11 +25,15 @@ const { items, labelledBy, empty = 'Nothing of this type yet.' } = Astro.props;
 ---
 
 {items.length === 0 ? (
-  <Text as="p" variant="lead" tone="muted">
-    {empty}
-  </Text>
+  /* data-board on the wrapper, not the paragraph: the island swaps whatever
+     stands for the board, and an empty board is still the board. */
+  <div data-board>
+    <Text as="p" variant="lead" tone="muted">
+      {empty}
+    </Text>
+  </div>
 ) : (
-  <ul class="board" aria-labelledby={labelledBy}>
+  <ul class="board" data-board aria-labelledby={labelledBy}>
     {items.map((item, index) => (
       <li class="cell" data-rv>
         <Card

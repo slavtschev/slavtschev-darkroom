@@ -107,11 +107,11 @@ const TYPE_STYLES = [
   'label',
 ] as const;
 import Square from '~/components/primitives/Square/Square.astro';
+import CopyEmail from '~/components/islands/CopyEmail/CopyEmail.astro';
 import Link from '~/components/primitives/Link/Link.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
-  'The islands doing what they do — drawing, dragging, filtering, opening: phase 6. Their static halves are on the pages now.',
   'The frames around a written body — CaseTop, CaseEnd, NoteTop, Prose — are shown on the pages themselves, not here: they need a whole entry to mean anything.',
   'Visual regression baselines and the axe pass: phase 7.',
 ] as const;
@@ -121,6 +121,59 @@ const roles = await getRoles();
 const tools = await getTools();
 const photographs = await getPhotographs();
 const { filters } = await board();
+/*
+ * The islands. Five of the six only exist inside a page — a hero, a stage, a
+ * board — so showing them here would mean rebuilding that page around them.
+ * They are listed with what they add, how they are reached by keyboard, and
+ * what stands in their place with no script, and each links to the page it
+ * actually runs on. CopyEmail is the one that is whole on its own, so it is
+ * here for real.
+ */
+const islands = [
+  {
+    name: 'HeroPad',
+    where: '/',
+    adds: 'A pad to draw on: your line, and the same line snapped to the grid.',
+    keys: 'Tab to the pad, then the arrow keys draw; Shift moves a whole cell; Enter clears it.',
+    still: 'One line drawn and the same line snapped, worked out at build time.',
+  },
+  {
+    name: 'Found',
+    where: '/info',
+    adds: 'The found words arrive in ink one after another, once, when the passage is first seen.',
+    keys: 'Nothing to operate: it is a passage, not a control.',
+    still: 'Every found word already in ink — the sentence the passage is for.',
+  },
+  {
+    name: 'ThreeSquares',
+    where: '/info',
+    adds: 'Three squares to move. Every overlap, its phrase, the statement and the line under it answer as you go.',
+    keys: 'Each square is its own stop. Arrows move it a thirtieth of a side, Shift six.',
+    still: 'The squares at rest in the three-way overlap, with the statement in ink.',
+  },
+  {
+    name: 'Viewer',
+    where: '/pieces/piece-one',
+    adds: 'The slides stack and are stepped through one at a time.',
+    keys: 'Left and right step; Escape leaves. The arrows are real buttons as well.',
+    still: 'Every slide down the page, and a link back to the board.',
+  },
+  {
+    name: 'FilterBar',
+    where: '/pieces',
+    adds: 'A filter swaps the board in place and puts its own address in the bar.',
+    keys: 'They are links. Nothing changes about reaching them.',
+    still: 'Each filter is a page of its own, which is what the island fetches.',
+  },
+  {
+    name: 'ViewerLayer',
+    where: '/pieces',
+    adds: 'A piece opens over the board in a dialog, and closing returns you to the card.',
+    keys: 'Escape closes; the browser traps focus in the dialog; back and forward work.',
+    still: 'Each card is a link to the piece’s own page.',
+  },
+] as const;
+
 const noteHeadings = [
   { slug: 'one', text: '[The first heading]', depth: 2 },
   { slug: 'two', text: '[The second heading]', depth: 2 },
@@ -733,6 +786,48 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
           </SystemCase>
         ))}
       </SystemSpecimen>
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-islands"
+    label="Islands"
+    note="What each one adds, and what stands there without it."
+  >
+    <div class="specimens">
+      <SystemSpecimen
+        name="CopyEmail"
+        line="Says Copied only when the copy happened. It is not in the page until its script has run, because the address beside it is already a mailto link."
+        path="src/components/islands/CopyEmail/README.md"
+      >
+        <SystemCase caption="idle · the three words share one cell, so it never changes width">
+          <CopyEmail value="name@example.com" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      {
+        islands.map((island) => (
+          <SystemSpecimen
+            name={island.name}
+            line={island.adds}
+            path={`src/components/islands/${island.name}/README.md`}
+          >
+            <SystemCase caption="where it runs" wide span={0.3}>
+              <Link href={island.where}>{island.where}</Link>
+            </SystemCase>
+            <SystemCase caption="by keyboard" wide span={0.3}>
+              <Text as="p" variant="small" tone="muted">
+                {island.keys}
+              </Text>
+            </SystemCase>
+            <SystemCase caption="with no script" wide span={0.3}>
+              <Text as="p" variant="small" tone="muted">
+                {island.still}
+              </Text>
+            </SystemCase>
+          </SystemSpecimen>
+        ))
+      }
     </div>
   </SystemSection>
 

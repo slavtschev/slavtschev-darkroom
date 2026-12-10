@@ -29,6 +29,36 @@ nothing here holds a size.
 - The line is the page's `<h1>`.
 - The two tones are a `<span>` each, so the sentence reads as one sentence.
 
+## Upgraded
+
+The pad can be drawn on. The still already in the page was worked out at build
+time by the functions in `src/lib/stroke.ts`; the island draws the visitor's
+line with those same functions, so it adds a gesture and not a second
+implementation of the idea.
+
+| How              | What happens                                             |
+| ---------------- | -------------------------------------------------------- |
+| pointer          | press and drag on the hand sheet                         |
+| keyboard         | Tab to the sheet; arrows move the pen, Shift a whole cell |
+| Enter or Space   | clears it, back to the example                           |
+
+The pen and the words beside it (**Click and drag**, or **Touch and drag** on a
+touch screen) are in the markup, hidden, and shown once the island is there —
+an element made in a script carries none of this component's styles, and a pen
+that cannot be moved is a picture of a cursor.
+
+The pad is sixteen cells by six at every width, so the still and the live pad
+are the same grid. The canvas used a different grid on phones; see
+`docs/system/decisions.md`.
+
+## Accessibility
+
+- The line is the page's `<h1>`.
+- The two tones are a `<span>` each, so the sentence reads as one sentence.
+- The sheet is `role="application"`, focusable, and says what it is and how to
+  use it.
+- An `aria-live` region says what the system made of the line, in moves.
+
 ## Do and don't
 
 - **Don't** give the island a size to animate to. The size is a consequence of

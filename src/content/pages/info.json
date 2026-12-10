@@ -12,7 +12,7 @@
         "found": true
       },
       {
-        "text": " rather than decided — the words that turn to ink are ",
+        "text": " rather than decided \u2014 the words that turn to ink are ",
         "found": false
       },
       {
@@ -36,10 +36,10 @@
     },
     "statement": "[The statement that is only ink when all three overlap.]",
     "states": {
-      "apart": "[Three apart.]",
-      "pair": "[Two of them crossing.]",
-      "all": "[All three.]",
-      "dragging": "[Moving one.]"
+      "all": "[All three overlapping.]",
+      "twoPairs": "[Two pairs crossing, not all three.]",
+      "onePair": "[One pair crossing.]",
+      "none": "[Nothing overlaps. Drag them together.]"
     }
   },
   "heads": {

@@ -156,12 +156,18 @@ const pages = defineCollection({
           all: z.string(),
         }),
         statement: z.string(),
-        /* What the line under the statement reads in each arrangement. */
+        /*
+         * What the line under the statement reads, for each of the four
+         * arrangements the squares can be in. These are the island's real
+         * states, read off the overlaps — not moods, so there is no line for
+         * "being dragged": while a square moves, the line says what the
+         * arrangement is at that moment.
+         */
         states: z.object({
-          apart: z.string(),
-          pair: z.string(),
           all: z.string(),
-          dragging: z.string(),
+          twoPairs: z.string(),
+          onePair: z.string(),
+          none: z.string(),
         }),
       })
       .optional(),

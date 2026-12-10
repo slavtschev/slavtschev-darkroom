@@ -6,11 +6,9 @@ One piece, its slides, and the way back to the board.
 every slide down the page: that is what a visitor arriving from a shared link
 or a search result gets, and what anyone with no script gets (§7.4).
 
-In phase 6 the island lifts this same markup into a layer over the board,
-steps through the slides one at a time, closes on Escape and returns focus to
-the card it opened from, putting `/pieces/<slug>` in the address with the
-History API. Nothing here has to change for that: the slides are already a
-list, and the way back is already a link.
+`ViewerLayer` lifts this same markup into a layer over the board, putting
+`/pieces/<slug>` in the address with the History API. Nothing here changes for
+that: the slides are already a list, and the way back is already a link.
 
 ## Props
 
@@ -33,6 +31,35 @@ list, and the way back is already a link.
 
 - An `<article>` labelled by the piece's title.
 - A slide keeps its whole picture on the raised ground: nothing is cropped.
+
+## Upgraded
+
+The island does two things to this markup, wherever it finds it — on the
+piece's own page or lifted into the layer over the board:
+
+1. **Stacks the slides and steps through them.** One slide is in view, reachable
+   and readable; the others are `visibility: hidden`, so they leave the
+   accessibility tree as well as the page. A stepper whose screen reader still
+   walks all four slides is not a stepper.
+2. **Makes the keys work.** Left and right step and wrap; Escape raises
+   `dm-viewer:leave` for whoever opened it — the layer closes, and on the
+   piece's own page nothing happens, because the way out there is the link
+   that was always in the markup.
+
+The stepper's buttons are in the markup, `hidden` until the script runs: with
+no script every slide is already down the page, which is the honest way to
+show four pictures, and a prev/next pair that did nothing would not be.
+
+A piece with one slide is left exactly as the page has it. One slide is not a
+sequence.
+
+## Accessibility
+
+- An `<article>` labelled by the piece's title.
+- Each slide is a `role="group"` with `aria-roledescription="slide"` and its
+  place in the sequence.
+- An `aria-live` region says which slide is in view.
+- The counter is `01 / 04` for the eye; the region carries the words.
 
 ## Do and don't
 

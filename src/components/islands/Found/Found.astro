@@ -1,13 +1,15 @@
 ---
 /**
- * Found — the Info hero: a paragraph in the muted ink, with certain words in
- * the full ink. Those words are the argument; the rest is the sentence they
- * sit in.
+ * Found — the Info hero.
  *
- * Nothing here needs script. The island in phase 6 turns the marked words to
- * ink one after another as the paragraph comes into view; this is that same
- * paragraph with them already turned, which is also what reduced motion gets
- * (CLAUDE.md §10.4).
+ * A passage set faint, with a few of its words in ink. Read only the ink and
+ * a sentence comes out of it: the claim is made of the work it describes,
+ * which is the whole argument of the page.
+ *
+ * The server renders every found word already in ink, so with no script, with
+ * reduced motion, or in print, the sentence is simply there (CLAUDE.md
+ * §10.4). The island takes the ink back for a moment and then finds the words
+ * one after another, which is the only thing it adds.
  *
  * Which words are found is content, marked in the entry — never guessed from
  * the text here (§3.1).
@@ -22,50 +24,110 @@ interface Props {
 }
 
 const { parts, name, role, id = 'found' } = Astro.props;
+
+/* Each found word knows its turn, so the order is in the markup, not the script. */
+let turn = 0;
+const marked = parts.map((part) => ({
+  ...part,
+  turn: part.found ? turn++ : -1,
+}));
+const found = turn;
 ---
 
-<section class="found" aria-labelledby={id}>
-  <Text as="h1" variant="statement" id={id} class="words" measure>
-    {parts.map((part) => (
-      <span class="part" data-found={part.found ? '' : undefined}>
-        {part.text}
-      </span>
-    ))}
+<dm-found class="found" data-count={found}>
+  <Text as="p" variant="statement" tone="faint" class="passage" wrap="pretty">
+    {
+      marked.map((part) =>
+        part.found ? (
+          <span class="part" data-found style={`--local-turn: ${part.turn}`}>
+            {part.text}
+          </span>
+        ) : (
+          <span class="part">{part.text}</span>
+        ),
+      )
+    }
   </Text>
 
-  <p class="who">
-    <Text as="span" variant="text">
-      {name}
+  <div class="who">
+    <Text as="h1" variant="text" id={id} class="whose">
+      <span class="name">{name}</span>
+      <span class="role">{role}</span>
     </Text>
-    <Text as="span" variant="label" tone="muted">
-      {role}
-    </Text>
-  </p>
-</section>
+  </div>
+</dm-found>
 
 <style>
   @layer components {
     .found {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-block);
-      align-items: flex-start;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      gap: var(--space-block) var(--card-gap-x);
     }
 
-    .found :global(.words) {
-      color: var(--color-muted);
+    .found :global(.passage) {
+      grid-column: 1 / -1;
     }
 
+    /*
+     * A found word is ink. The island sets data-finding to take that back for
+     * as long as the sequence runs — so the end state is the markup's state,
+     * and anything that stops the script leaves the sentence readable.
+     */
     .part[data-found] {
       color: var(--color-ink);
-      transition: color var(--motion-swap-duration) var(--motion-quick-easing);
     }
 
+    .found[data-finding] .part[data-found] {
+      animation: found-find var(--motion-page-duration) var(--motion-page-easing) backwards;
+      animation-delay: calc(var(--local-turn) * var(--found-step));
+    }
+
+    @keyframes found-find {
+      from {
+        color: var(--color-faint);
+      }
+    }
+
+    /* Under the passage, where the eye ends up after reading it. */
     .who {
-      margin: 0;
+      grid-column: 1 / -1;
+    }
+
+    .who :global(.whose) {
       display: flex;
       flex-direction: column;
       gap: var(--space-inline);
     }
+
+    .name {
+      font-weight: var(--type-weight-medium);
+    }
+
+    .role {
+      color: var(--color-muted);
+    }
+
+    @container page (width >= 43.75rem) {
+      .who {
+        grid-column: calc(var(--span-third) + 1) / -1;
+      }
+    }
+
+    @container page (width >= 60rem) {
+      .who {
+        grid-column: calc(var(--span-media) + 2) / -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .found[data-finding] .part[data-found] {
+        animation: none;
+      }
+    }
   }
 </style>
+
+<script>
+  import '~/components/islands/Found/found.element';
+</script>

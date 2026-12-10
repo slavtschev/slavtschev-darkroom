@@ -29,7 +29,7 @@ interface Props {
   as?: 'p' | 'span' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'li' | 'dt' | 'dd';
   variant?: TypeStyle;
   /** Secondary text: a note beside a label, a year, a line under a name. */
-  tone?: 'ink' | 'muted';
+  tone?: 'ink' | 'muted' | 'faint';
   /** Stop the line at the measure for its variant. Off by default. */
   measure?: boolean;
   /** Balance a short set line, or let a long one break prettily. */
@@ -172,6 +172,15 @@ const {
       --local-line-height: var(--type-label-line-height);
       --local-tracking: var(--type-label-tracking);
       --local-transform: var(--type-label-transform);
+    }
+
+    /*
+     * Faint is below Muted: a passage set to be seen rather than read, so the
+     * few words lifted out of it into Ink carry the meaning. Never a label,
+     * never a link, never the only place something is said.
+     */
+    .text[data-tone='faint'] {
+      color: var(--color-faint);
     }
 
     .text[data-tone='muted'] {

@@ -1,0 +1,111 @@
+/**
+ * The viewer, upgraded: one slide at a time.
+ *
+ * With no script, a piece is a page with its slides down it, which is a
+ * perfectly good way to look at four pictures. What the script adds is the
+ * way the work was meant to be read — one version in front of you, the next
+ * a key away — and it adds it by stacking the slides that are already there,
+ * not by rebuilding them.
+ *
+ * Arrow keys step. Escape asks whatever opened this to close it, which on the
+ * board is the layer and on the piece's own page is nothing at all: there,
+ * the way out is the link that was always in the markup.
+ *
+ * The same element runs in both places, so there is one stepper to get right.
+ */
+import { calm, define, say } from '~/lib/island';
+
+/** Raised when Escape is pressed, for whoever opened the viewer. */
+export const LEAVE = 'dm-viewer:leave';
+
+class ViewerElement extends HTMLElement {
+  #slides: HTMLElement[] = [];
+  #region: HTMLElement | null = null;
+  #counter: HTMLElement | null = null;
+  #work: HTMLElement | null = null;
+  #at = 0;
+
+  #onClick = (event: MouseEvent) => {
+    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-go]');
+    if (!button) return;
+    this.#step(Number(button.dataset['go'] ?? 0));
+  };
+
+  #onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      /* Not handled here: the layer owns closing, and a page has nothing to close. */
+      this.dispatchEvent(new CustomEvent(LEAVE, { bubbles: true }));
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.#step(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.#step(-1);
+    }
+  };
+
+  connectedCallback(): void {
+    this.#work = this.querySelector('[data-slides]');
+    this.#slides = [...this.querySelectorAll<HTMLElement>('[data-slide]')];
+    this.#region = this.querySelector('[role="status"]');
+    this.#counter = this.querySelector('[data-at-label]');
+
+    /* One slide is not a sequence: leave it as the page has it. */
+    if (!this.#work || this.#slides.length < 2) return;
+
+    this.#work.dataset['stepped'] = '';
+    this.querySelector<HTMLElement>('[data-step]')?.removeAttribute('hidden');
+    this.addEventListener('click', this.#onClick);
+    this.addEventListener('keydown', this.#onKey);
+    this.#show(0, { quiet: true });
+  }
+
+  disconnectedCallback(): void {
+    this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('keydown', this.#onKey);
+  }
+
+  /** The slide being looked at, for whoever opened the viewer. */
+  get at(): number {
+    return this.#at;
+  }
+
+  #step(by: number): void {
+    const count = this.#slides.length;
+    if (count < 2 || by === 0) return;
+    /* It wraps: the last version leads back to the first, which is how you
+       compare the two ends of a piece without walking back through it. */
+    this.#show((this.#at + by + count) % count);
+  }
+
+  #show(index: number, { quiet = false }: { quiet?: boolean } = {}): void {
+    this.#at = index;
+    this.#slides.forEach((slide, at) => {
+      slide.toggleAttribute('data-here', at === index);
+    });
+
+    if (this.#work) this.#work.dataset['at'] = String(index);
+
+    const place = `${index + 1} of ${this.#slides.length}`;
+    if (this.#counter) this.#counter.textContent = String(index + 1).padStart(2, '0');
+    if (!quiet) say(this.#region, `Slide ${place}.`);
+
+    /*
+     * The slide that is now in front is what a keyboard should land on next,
+     * but only when the step came from a key or a button — never on arrival,
+     * which would drag the page to the viewer before anyone asked for it.
+     */
+    if (!quiet && !calm()) {
+      this.#slides[index]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  /** Used by the layer when it opens on a slide other than the first. */
+  showSlide(index: number): void {
+    if (index >= 0 && index < this.#slides.length) this.#show(index, { quiet: true });
+  }
+}
+
+define('dm-viewer', ViewerElement);

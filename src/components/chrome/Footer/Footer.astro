@@ -8,11 +8,13 @@
  * would be wrong by the time anyone read it. With no script the label reads
  * "Sofia", which is never wrong.
  *
- * The Copy button is the `CopyEmail` island, in phase 6. Until then the
- * address is a mailto link, which is the part that has to work anyway.
+ * Beside it, the `CopyEmail` island. It appears only once its script has run,
+ * because the address is already a mailto link and already selectable — the
+ * button is a convenience, never the way through.
  */
 import Link from '~/components/primitives/Link/Link.astro';
 import Square from '~/components/primitives/Square/Square.astro';
+import CopyEmail from '~/components/islands/CopyEmail/CopyEmail.astro';
 import type { Settings } from '~/lib/settings';
 
 interface Props {
@@ -42,11 +44,12 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
     </dm-clock>
   </div>
 
-  <div class="address" data-rv>
+  <div class="address" data-address data-rv>
     <a class="email" href={`mailto:${settings.email}`}>
       <Square size="dot" state="off" />
       {settings.email}
     </a>
+    <CopyEmail value={settings.email} />
   </div>
 
   <div class="end" data-rv>
@@ -102,6 +105,10 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
     }
 
     .address {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-stack) var(--space-row);
       padding-block-start: var(--space-stack-loose);
     }
 
