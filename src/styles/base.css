@@ -12,6 +12,17 @@ html[data-theme='dark'] {
   color-scheme: dark;
 }
 
+/*
+ * A dark machine where nobody has chosen otherwise — including a visitor with
+ * no JavaScript at all, for whom the inline <head> script never runs either.
+ * The attribute, where it is present, is the visitor having said so, and wins.
+ */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light'], [data-theme='dark']) {
+    color-scheme: dark;
+  }
+}
+
 body {
   font-family: var(--type-text-family);
   font-size: var(--type-text-size);

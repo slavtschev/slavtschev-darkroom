@@ -15,6 +15,7 @@
 import Link from '~/components/primitives/Link/Link.astro';
 import Square from '~/components/primitives/Square/Square.astro';
 import CopyEmail from '~/components/islands/CopyEmail/CopyEmail.astro';
+import ThemeToggle from '~/components/patterns/ThemeToggle/ThemeToggle.astro';
 import type { Settings } from '~/lib/settings';
 
 interface Props {
@@ -63,6 +64,15 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
     <span class="copyright">
       © {year} {settings.name.spoken}
     </span>
+  </div>
+
+  {/*
+    The theme, last: it is about reading the site, not about the site, so it
+    sits under everything the site has to say rather than in the header where
+    it would compete with the navigation for the one Signal mark in view.
+  */}
+  <div class="setting" data-rv>
+    <ThemeToggle />
   </div>
 </footer>
 
@@ -150,6 +160,12 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
       font-size: var(--type-small-size);
       font-weight: var(--type-small-weight);
       line-height: var(--type-small-line-height);
+    }
+
+    .setting {
+      margin-block-start: var(--space-section-minor);
+      padding-block-start: var(--space-stack-loose);
+      border-block-start: var(--border-width) solid var(--color-line);
     }
 
     .copyright {

@@ -1,0 +1,207 @@
+---
+/**
+ * ThemeToggle — System, Light, Dark, with the Signal square on the chosen one.
+ *
+ * Three choices, not two. The theme follows `prefers-color-scheme` until the
+ * visitor decides otherwise (CLAUDE.md §6.3), and a two-position switch throws
+ * that away: press it once and there is no way back to "whatever my computer
+ * says". `system` is a real choice and it is the default.
+ *
+ * A radio group, because that is what a setting among three is. The browser
+ * gives it arrow keys, a group name and the right announcement — the same
+ * reason the viewer is a real <dialog> rather than a div pretending.
+ *
+ * Not rendered until its script has run. Without one it could change the page
+ * but never remember the change, and the page is already in the system's
+ * theme: a control that forgets is worse than none (§3.5).
+ */
+import Square from '~/components/primitives/Square/Square.astro';
+import { CHOICES } from '~/lib/theme';
+
+interface Props {
+  /** Radio names must be unique in a document; two toggles would collide. */
+  name?: string;
+}
+
+const { name = 'dm-theme' } = Astro.props;
+---
+
+<dm-theme-toggle class="toggle" hidden>
+  <fieldset class="set">
+    <legend class="label">Theme</legend>
+    {CHOICES.map(({ value, label }) => (
+      <span class="choice">
+        <input
+          class="input"
+          type="radio"
+          name={name}
+          id={`${name}-${value}`}
+          value={value}
+          data-choice={value}
+        />
+        <label class="option" for={`${name}-${value}`}>
+          <span class="mark">
+            {/* Two marks, one cell, as the copy button does it: hollow answers
+                a pointer, filled means this is the one. Only ever one of them
+                is in view (§10.2). A Square's state is an attribute, so it
+                cannot be switched in CSS — hence both. */}
+            <span class="dot" data-when="quiet">
+              <Square size="dot" state="off" place="inline" />
+            </span>
+            <span class="dot" data-when="on">
+              <Square size="dot" state="on" place="inline" />
+            </span>
+          </span>
+          <span class="word">{label}</span>
+        </label>
+      </span>
+    ))}
+  </fieldset>
+  <span class="visually-hidden" role="status" aria-live="polite" data-said></span>
+</dm-theme-toggle>
+
+<style>
+  @layer components {
+    .toggle {
+      display: block;
+    }
+
+    .toggle[hidden] {
+      display: none;
+    }
+
+    .set {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-inset) var(--theme-gap);
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .label {
+      padding: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .choice {
+      display: block;
+    }
+
+    /*
+     * The input stays in the page and stays focusable — it is the control.
+     * Only its own rendering is taken away, so the label can be the thing you
+     * see while the browser keeps the keyboard behaviour.
+     *
+     * Not the .visually-hidden utility: that one reappears on :focus, which is
+     * right for a skip link and wrong here — a native radio would pop into
+     * view beside its own label the moment the arrow keys reached it.
+     */
+    .input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    /*
+     * The mark sits inside the label, not in the gap before it. A nav link can
+     * hang its square to the left because the header has a margin there; the
+     * first word here is flush with the edge of the footer, and a square
+     * outside the box is a square nobody sees.
+     */
+    .option {
+      display: inline-grid;
+      grid-template-areas: 'mark word';
+      grid-template-columns: auto auto;
+      align-items: center;
+      column-gap: var(--space-inline);
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-small-line-height);
+      color: var(--color-muted);
+      cursor: pointer;
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .mark {
+      position: relative;
+      grid-area: mark;
+      display: grid;
+      inline-size: var(--square-dot-size);
+      block-size: var(--square-dot-size);
+    }
+
+    .dot {
+      position: relative;
+      grid-area: 1 / 1;
+      display: block;
+      inline-size: var(--square-dot-size);
+      block-size: var(--square-dot-size);
+    }
+
+    .word {
+      grid-area: word;
+    }
+
+    .dot[data-when='on'] {
+      opacity: 0;
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    /* The chosen one, and only ever one of them (§10.2). */
+    .input:checked + .option {
+      color: var(--color-ink);
+    }
+
+    .input:checked + .option .dot[data-when='on'] {
+      opacity: 1;
+    }
+
+    .input:checked + .option .dot[data-when='quiet'] {
+      opacity: 0;
+    }
+
+    /* A hollow mark answers the pointer; filled still means chosen. */
+    @media (hover: hover) {
+      .input:not(:checked) + .option:hover {
+        --square-show: 1;
+
+        color: var(--color-ink);
+      }
+    }
+
+    /*
+     * The focus ring belongs on the label, since that is what is on screen.
+     * base.css puts it on :focus-visible, which here is the hidden input.
+     */
+    .input:focus-visible + .option {
+      --square-show: 1;
+
+      border-radius: var(--radius);
+      outline: var(--focus-width) solid var(--color-signal);
+      outline-offset: var(--focus-offset);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .option,
+      .dot[data-when='on'] {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/patterns/ThemeToggle/theme-toggle.element';
+</script>

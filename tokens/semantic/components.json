@@ -299,6 +299,13 @@
       "$description": "The panel itself arriving, before any row moves."
     }
   },
+  "theme": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.28}",
+      "$description": "Between the three theme choices. It has to beat the gap inside one, or the mark belonging to the next word reads as part of the last one."
+    }
+  },
   "footer": {
     "pad-end": {
       "$type": "dimension",

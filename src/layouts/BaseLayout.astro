@@ -54,7 +54,13 @@ const shareImage = settings.seo.shareImage
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light" data-direction={resolvedDirection}>
+{/*
+  No data-theme here. The attribute means "the visitor chose this", so stating
+  it on every page would be the server answering a question only the browser
+  can — and with JavaScript off it would be a light page on a dark machine.
+  Absent, the tokens follow prefers-color-scheme in CSS alone (§3.5, §6.3).
+*/}
+<html lang="en" data-direction={resolvedDirection}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

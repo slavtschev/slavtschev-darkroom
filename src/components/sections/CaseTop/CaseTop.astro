@@ -111,15 +111,11 @@ const facts = [
       inset-inline-start: 0;
       inline-size: var(--rule-accent-width);
       block-size: var(--rule-accent-height);
-      background: var(--local-edge-light);
+      background: var(--color-accent-edge);
       transform-origin: left center;
       transform: scaleX(var(--local-drawn, 1));
       transition: transform var(--motion-rise-duration) var(--motion-rise-easing)
         var(--rule-accent-delay);
-    }
-
-    :global([data-theme='dark']) .head-wrap::after {
-      background: var(--local-edge-dark);
     }
 
     .head-wrap[data-rv='pre']::after {

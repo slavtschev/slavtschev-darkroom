@@ -20,6 +20,11 @@
       "$value": "{color.grey.600}",
       "$description": "Secondary text: years, notes beside a label, a paragraph not yet found."
     },
+    "accent-edge": {
+      "$type": "color",
+      "$value": "var(--local-edge-light)",
+      "$description": "Which of a case study's two edges the current theme wants. The colour itself is content and arrives as --local-edge-light / --local-edge-dark (src/lib/accent.ts); this says which one is in force, so nothing has to branch on the theme to find out."
+    },
     "ink": {
       "$type": "color",
       "$value": "{color.grey.950}",

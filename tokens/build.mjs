@@ -497,6 +497,23 @@ async function build() {
       declared,
     ),
     ...cssBlock('[data-theme="dark"]', 'Semantic colour only.', dark, declared),
+    /*
+     * The same dark block again, for a machine asking for dark where no
+     * choice has been made — and, crucially, where no script has run. With
+     * JavaScript off the inline <head> script never runs either, and without
+     * this a visitor on a dark system would be handed a light page (§3.5,
+     * §6.3). The attribute, when it is there, still wins: it is the visitor
+     * having said so.
+     */
+    '',
+    '  @media (prefers-color-scheme: dark) {',
+    ...cssBlock(
+      ':root:not([data-theme="light"], [data-theme="dark"])',
+      'Dark because the machine asked, and nobody has overruled it.',
+      dark,
+      new Set(),
+    ).map((line) => (line === '' ? line : '  ' + line)),
+    '  }',
     ...directionBlocks.flatMap((d) =>
       cssBlock(`[data-direction="${d.name}"]`, `Direction: ${d.name}.`, d.tokens, declared),
     ),

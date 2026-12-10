@@ -108,6 +108,7 @@ const TYPE_STYLES = [
 ] as const;
 import Square from '~/components/primitives/Square/Square.astro';
 import CopyEmail from '~/components/islands/CopyEmail/CopyEmail.astro';
+import ThemeToggle from '~/components/patterns/ThemeToggle/ThemeToggle.astro';
 import Link from '~/components/primitives/Link/Link.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
@@ -576,6 +577,21 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         </SystemCase>
         <SystemCase caption="no index and no line" wide>
           <Row data={{ title: '[Case study four]', meta: ['2025'], href: '/work/case-four' }} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="ThemeToggle"
+        line="System, Light, Dark. Three, because the theme follows the machine until somebody says otherwise, and a two-way switch cannot say that."
+        path="src/components/patterns/ThemeToggle/README.md"
+      >
+        {/*
+          A live one, and its own radio group — sharing a name with the
+          footer's would make them one control and the page would have two
+          marks for the same choice.
+        */}
+        <SystemCase caption="live · it drives this page" wide>
+          <ThemeToggle name="system-theme" />
         </SystemCase>
       </SystemSpecimen>
     </div>

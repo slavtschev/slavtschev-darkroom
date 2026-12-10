@@ -49,9 +49,10 @@ const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
        * An accent carries both its edges, and the theme picks. The visitor can
        * change the theme after the page has loaded, so a build-time choice
        * would leave the square outlined in the colour of the theme they left
-       * (§6.3).
+       * (§6.3). Which edge is in force is itself a token, so there is nothing
+       * here that has to know what the theme is.
        */
-      --local-edge: var(--local-edge-light);
+      --local-edge: var(--color-accent-edge);
 
       position: absolute;
       inset-block-start: 50%;
@@ -66,10 +67,6 @@ const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
       transition:
         opacity var(--motion-quick-duration) var(--motion-quick-easing),
         transform var(--motion-quick-duration) var(--motion-quick-easing);
-    }
-
-    :global([data-theme='dark']) .square {
-      --local-edge: var(--local-edge-dark);
     }
 
     .square[data-size='dot'] {

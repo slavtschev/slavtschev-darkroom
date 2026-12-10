@@ -730,6 +730,74 @@ phase 7 as the checks to run.
 
 ---
 
+## 2026-12-10 — ThemeToggle
+
+### Three choices, not two
+
+System, Light, Dark. §6.3 says the theme follows `prefers-color-scheme` until
+the visitor chooses otherwise, and a two-position switch throws that away: press
+it once and there is no way back to "whatever my machine says". A machine that
+turns dark at sunset should keep doing so unless someone has actually said no.
+`system` is a real choice, and it is the default.
+
+It is a **radio group** — native radios, visually replaced by the Square and
+the word. A setting among three is what a radio group is for, and the browser
+gives it arrow keys, a group name and the right announcement, the same way the
+viewer gets Escape and a focus trap from a real `<dialog>`.
+
+### It is a pattern, not an island
+
+§7.1 lists `ThemeToggle` in layer 2, so it lives in `src/components/patterns/`
+— but it has a `.element.ts` beside it and follows the island rules in §7.4
+(hidden until upgraded, state in attributes, a live region, a keyboard path).
+**Worth Dimitar deciding** whether it should move to `islands/` or whether a
+pattern is allowed a script.
+
+### The document no longer claims a theme — and that fixed a real bug
+
+Writing the theme on `<html>` revealed something the toggle's tests caught:
+**with JavaScript off, a visitor on a dark machine was handed a light page.**
+The inline `<head>` script decides the theme before first paint, but with
+scripting disabled entirely it never runs, and the server had already written
+`data-theme="light"`.
+
+So:
+
+- `<html>` carries no `data-theme`. The attribute now means "the visitor chose
+  this", which is a thing only the browser can know.
+- The token build emits the dark block a second time, under
+  `@media (prefers-color-scheme: dark)` for
+  `:root:not([data-theme="light"], [data-theme="dark"])`. CSS follows the
+  machine with no script at all, and an attribute, where there is one, wins.
+- Choosing `system` **removes** the attribute rather than writing the resolved
+  theme. Absent is what keeps the page following the machine afterwards.
+- `color-scheme` in `base.css` gets the same companion.
+
+A consequence worth having: nothing watches `prefers-color-scheme` any more.
+The element used to listen and re-apply; CSS does it now, so that code is gone.
+
+### `color.accent-edge`: the theme picks, and nothing has to ask
+
+Three components had the same rule — `[data-theme='dark'] … { … var(--local-edge-dark) }`
+— to choose between a case study's two edge colours. With the attribute now
+sometimes absent, each would have needed a media-query companion, and the next
+such rule would have forgotten.
+
+It is a semantic token instead: `--color-accent-edge` is `var(--local-edge-light)`
+in `:root` and `var(--local-edge-dark)` in every dark block, including the new
+media-query one. `Square`, `Section` and `CaseTop` read it and no longer branch
+on the theme at all. The colour itself is still content arriving as a custom
+property (§3.1); the token only says which of the two is in force.
+
+### Instances of the toggle tell each other
+
+`/system` shows a live one above the footer's. They are separate radio groups
+— sharing a `name` would make them one control — so a choice is announced on
+`document` and the others move their mark. Only the one that was used speaks;
+a second live region repeating it is a stutter.
+
+---
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
@@ -756,7 +824,9 @@ phase 7 as the checks to run.
   phase 6 list; it needs Dimitar's word on whether it is wanted at all.
 - **The pad's grid on phones** — one grid everywhere, against the canvas's two.
   See above.
-- **`ThemeToggle`** is still the only unbuilt thing in §7.1.
+- **`NextLink`** is now the only unbuilt thing in §7.1.
+- **Is `ThemeToggle` a pattern or an island?** §7.1 says pattern; it behaves
+  like an island. See above.
 - **Lighthouse is run by hand** (`npm run audit:lighthouse`), not in the test
   suite: it needs its own browser on a debugging port, and it is slow. The axe
   pass is in `npm test`.
