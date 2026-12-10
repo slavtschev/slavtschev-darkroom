@@ -1,12 +1,28 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import RowList from '~/components/sections/RowList/RowList.astro';
+import { getNotes } from '~/lib/content';
+import { noteToRow } from '~/lib/adapters';
+
+const notes = await getNotes();
+const rows = notes.map((entry, index) => noteToRow(entry, index + 1));
+
+const years = notes.map((entry) => entry.data.date.getFullYear());
+const span =
+  years.length === 0
+    ? undefined
+    : Math.min(...years) === Math.max(...years)
+      ? String(years[0])
+      : `${Math.min(...years)}–${Math.max(...years)}`;
 ---
 
-<PageLayout title="Notes" description="Written down while making the work.">
-  <Placeholder
-    title="Notes"
-    line="Every note, newest first, as numbered rows."
-    parts={['RowList, fed by the notes collection (phases 3, 4 and 5)']}
-  />
+<PageLayout
+  title="Notes"
+  description="Notes on design, systems and the tools in between."
+  bareTitle={false}
+>
+  <Section id="notes-head" as="h1" label="Notes" note={span}>
+    <RowList items={rows} labelledBy="notes-head" as="h2" />
+  </Section>
 </PageLayout>

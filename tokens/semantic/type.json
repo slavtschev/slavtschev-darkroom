@@ -206,6 +206,23 @@
         "$value": "22em",
         "$description": "The widest a set title may be before it is broken."
       }
+    },
+    "fit": {
+      "ratio": {
+        "$type": "number",
+        "$value": 0.46,
+        "$description": "The average advance width of the sans at Medium, as a fraction of the font size. Not a design value \u2014 a measured property of the face. It is what lets the Display style fit its line to the column (\u00a76.2: 'measured to fit the line'). Change it only if type.family.sans changes."
+      },
+      "lines": {
+        "$type": "number",
+        "$value": 2,
+        "$description": "How many lines the Display style fits its line into before it stops growing."
+      },
+      "characters": {
+        "$type": "number",
+        "$value": 20,
+        "$description": "How long a line to assume when nothing says. A block setting the Display style overrides this property with its real count, the way a card raises --square-show: one declared name, set by whoever knows the answer."
+      }
     }
   }
 }

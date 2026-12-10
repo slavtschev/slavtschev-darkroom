@@ -1,0 +1,104 @@
+---
+/**
+ * Filters — the bar that chooses which pieces are shown.
+ *
+ * Every filter is a link to a page that exists (CLAUDE.md §3.5): /pieces, and
+ * /pieces/type/<slug> for each type. So the bar works with no script, each
+ * choice can be shared and bookmarked, and the back button does what it
+ * should. The FilterBar island in phase 6 upgrades these links into an
+ * in-place filter and keeps the address in step with the History API —
+ * an enhancement, not the mechanism.
+ *
+ * The chosen filter is marked by the Signal square, which sits in the gap
+ * before its label so that choosing one moves nothing.
+ */
+import Square from '~/components/primitives/Square/Square.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+
+export type Filter = {
+  label: string;
+  href: string;
+  count: number;
+  selected: boolean;
+};
+
+interface Props {
+  filters: readonly Filter[];
+  label?: string;
+}
+
+const { filters, label = 'Show pieces by type' } = Astro.props;
+---
+
+<nav class="bar" aria-label={label}>
+  <ul class="list">
+    {filters.map((filter) => (
+      <li>
+        <a
+          class="filter"
+          href={filter.href}
+          aria-current={filter.selected ? 'page' : undefined}
+          data-selected={filter.selected ? '' : undefined}
+        >
+          <Square size="dot" state={filter.selected ? 'on' : 'off'} place="before" />
+          <Text as="span" variant="small">
+            {filter.label}
+          </Text>
+          <Text as="span" variant="label" tone="muted" class="count">
+            {filter.count}
+          </Text>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    .bar {
+      border-block-end: var(--rule-head);
+
+      /*
+       * The bar reaches past the page edge so the first square is not
+       * clipped, and scrolls sideways when there are more types than room.
+       */
+      margin-inline-start: calc(-1 * var(--square-offset));
+      padding-inline-start: var(--square-offset);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      gap: 0 var(--space-row);
+    }
+
+    .filter {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-inline);
+      min-block-size: var(--filter-target);
+      color: var(--color-muted);
+      white-space: nowrap;
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .filter[data-selected],
+    .filter:hover,
+    .filter:focus-visible {
+      color: var(--color-ink);
+    }
+
+    .filter :global(.count) {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+</style>

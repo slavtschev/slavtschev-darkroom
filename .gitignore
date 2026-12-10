@@ -32,3 +32,6 @@ tests/**/*-diff.png
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# screenshots from `npm run look` — for looking at, never committed
+.look/

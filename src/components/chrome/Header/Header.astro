@@ -16,6 +16,7 @@ import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 import Menu from '~/components/chrome/Menu/Menu.astro';
 import { sortedNav } from '~/lib/nav';
 import type { Settings } from '~/lib/settings';
+import type { Accent } from '~/lib/accent';
 
 interface Props {
   settings: Settings;
@@ -24,7 +25,7 @@ interface Props {
   /** True on a page below a section's index: the link stays a link. */
   deep?: boolean;
   /** A case study's colours, for its mark. */
-  accent?: { fill: string; edge: string } | undefined;
+  accent?: Accent | undefined;
 }
 
 const { settings, current, deep = false, accent } = Astro.props;

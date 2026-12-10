@@ -145,7 +145,11 @@ StyleDictionary.registerTransform({
   type: 'value',
   transitive: true,
   filter: (token) => token.$type === 'fluid',
-  transform: (token) => fluidClamp(toPx(token.$value.min), toPx(token.$value.max)),
+  transform: (token) => {
+    /* Keep the ends: once this returns, $value is the curve and they are gone. */
+    token.ends = { min: toPx(token.$value.min), max: toPx(token.$value.max) };
+    return fluidClamp(token.ends.min, token.ends.max);
+  },
 });
 
 StyleDictionary.registerTransform({
@@ -153,10 +157,10 @@ StyleDictionary.registerTransform({
   type: 'value',
   transitive: true,
   filter: (token) => token.$type === 'fluidSpace',
-  transform: (token) =>
-    `clamp(${rem(toPx(token.$value.min))}, ${token.$value.preferred}, ${rem(
-      toPx(token.$value.max),
-    )})`,
+  transform: (token) => {
+    token.ends = { min: toPx(token.$value.min), max: toPx(token.$value.max) };
+    return `clamp(${rem(token.ends.min)}, ${token.$value.preferred}, ${rem(token.ends.max)})`;
+  },
 });
 
 StyleDictionary.registerTransform({
@@ -265,15 +269,58 @@ const HEADER = [
   ' */',
 ].join('\n');
 
-function cssBlock(selector, note, tokens) {
-  if (tokens.length === 0) return [];
+/*
+ * A fluid token is a curve, and sometimes a component needs the curve's ends
+ * rather than the curve: the Home hero fits its line to the column, and has to
+ * know how small and how large it is allowed to end up. So every fluid token
+ * also publishes `-min` and `-max`. Nothing else has to know the arithmetic,
+ * and no component has to reach for a primitive to find the bottom of a scale.
+ */
+function endsOf(token) {
+  const ends = token.ends;
+  if (!ends) return [];
   return [
-    '',
-    `  /* ${note} */`,
-    `  ${selector} {`,
-    ...tokens.map((t) => `    --${t.name}: ${t.$value};`),
-    '  }',
-  ];
+    [`${token.name}-min`, ends.min],
+    [`${token.name}-max`, ends.max],
+  ].map(([name, px]) => [name, px === 0 ? '0' : rem(px)]);
+}
+
+/**
+ * A token whose whole value is one reference — `"$value": "{color.raised}"` —
+ * is emitted as `var(--color-raised)`, not as the colour that reference
+ * resolved to at build time.
+ *
+ * This is what makes a component dial follow the theme. A dark block overrides
+ * --color-raised and nothing else; a dial that had been flattened to #F5F5F5
+ * would keep the light value under every theme and every direction, which
+ * defeats the tier (CLAUDE.md §6.1, §6.3).
+ *
+ * Only a bare reference is kept. Anything computed — a fluid clamp, an
+ * expanded composite part, a value with text around the reference — has no
+ * single variable to point at, so it is emitted as it resolved.
+ *
+ * @param {Set<string>} declared  names emitted in :root; a reference to
+ *   anything else would be a var() pointing at nothing.
+ */
+function valueOf(token, declared) {
+  const original = token.original?.$value;
+  if (typeof original !== 'string') return token.$value;
+
+  const reference = /^\{([^{}]+)\}$/.exec(original.trim());
+  if (!reference) return token.$value;
+
+  const name = reference[1].split('.').join('-');
+  return declared.has(name) ? `var(--${name})` : token.$value;
+}
+
+function cssBlock(selector, note, tokens, declared = new Set()) {
+  if (tokens.length === 0) return [];
+  const lines = [];
+  for (const t of tokens) {
+    lines.push(`    --${t.name}: ${valueOf(t, declared)};`);
+    for (const [name, value] of endsOf(t)) lines.push(`    --${name}: ${value};`);
+  }
+  return ['', `  /* ${note} */`, `  ${selector} {`, ...lines, '  }'];
 }
 
 function writeTs(tokens) {
@@ -430,6 +477,9 @@ async function build() {
     );
   }
 
+  /* Every name :root declares — what a reference is allowed to point at. */
+  const declared = new Set(base.flatMap((t) => [t.name, ...endsOf(t).map(([n]) => n)]));
+
   const css = [
     HEADER,
     '',
@@ -438,15 +488,17 @@ async function build() {
       ':root',
       'Primitives, semantic roles and component dials — the default direction, in light.',
       base,
+      declared,
     ),
     ...cssBlock(
       '[data-theme="light"]',
       'Light, stated rather than inherited, so a light subtree can sit inside a dark page. Derived from :root.',
       light,
+      declared,
     ),
-    ...cssBlock('[data-theme="dark"]', 'Semantic colour only.', dark),
+    ...cssBlock('[data-theme="dark"]', 'Semantic colour only.', dark, declared),
     ...directionBlocks.flatMap((d) =>
-      cssBlock(`[data-direction="${d.name}"]`, `Direction: ${d.name}.`, d.tokens),
+      cssBlock(`[data-direction="${d.name}"]`, `Direction: ${d.name}.`, d.tokens, declared),
     ),
     '}',
     '',

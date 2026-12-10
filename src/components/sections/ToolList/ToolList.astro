@@ -1,0 +1,82 @@
+---
+/**
+ * ToolList — the tools, in the groups they belong to.
+ *
+ * A tool is a chip: its mark where it has one, its name always. The groups
+ * come from the entries, so adding a tool to a new group needs no code.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Chip from '~/components/patterns/Chip/Chip.astro';
+import type { Tool } from '~/lib/content';
+
+interface Props {
+  tools: readonly Tool[];
+}
+
+const { tools } = Astro.props;
+
+/* Groups in the order the entries put them in, each keeping its own order. */
+const groups: { name: string; tools: Tool[] }[] = [];
+for (const tool of tools) {
+  const group = groups.find((g) => g.name === tool.data.group);
+  if (group) group.tools.push(tool);
+  else groups.push({ name: tool.data.group, tools: [tool] });
+}
+---
+
+<div class="groups">
+  {groups.map((group) => (
+    <section class="group" data-rv>
+      <Text as="h3" variant="label" tone="muted">
+        {group.name}
+      </Text>
+      <ul class="chips">
+        {group.tools.map((tool) => (
+          <li>
+            <Chip mark={tool.data.mark}>{tool.data.name}</Chip>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .groups {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .group {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-stack) var(--card-gap-x);
+      padding-block: var(--space-row);
+      border-block-end: var(--rule-row);
+    }
+
+    .chips {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+    }
+
+    @container page (width >= 43.75rem) {
+      .group {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      }
+
+      .group > :global(:first-child) {
+        grid-column: span var(--span-third);
+      }
+
+      .chips {
+        grid-column: span var(--span-media);
+      }
+    }
+  }
+</style>

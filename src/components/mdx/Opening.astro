@@ -1,0 +1,14 @@
+---
+/**
+ * Opening — the line a case study's body opens with, set at Title.
+ *
+ * The frame above states the facts quietly; the body opens loud. The frame's
+ * h1 is the case study's name, so this is an h2: a second h1 would be a second
+ * title for the same page (reference/canvas/Yettel.dc.html).
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+---
+
+<Text as="h2" variant="title" measure wrap="balance">
+  <slot />
+</Text>

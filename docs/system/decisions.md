@@ -478,6 +478,110 @@ script here: pass a URL object to `fs`, or convert it properly, never
 
 ---
 
+## 2026-12-10 — Phase 5: pages
+
+### Component tokens emit `var()`, not the colour they resolved to
+
+**What.** The token build now writes a token whose whole value is one reference —
+`"$value": "{color.raised}"` — as `var(--color-raised)` instead of the hex it
+resolved to. Anything computed (a fluid clamp, an expanded composite part, a
+value with text around the reference) is emitted as it resolved, as before.
+
+**Why.** This was a bug, found by looking at Info in dark: the ThreeSquares slot
+stayed `#F5F5F5` on the dark ground. `slot.fill` points at `color.raised`, and
+`color.raised` _is_ overridden in dark — but the component tier had been
+flattened at build time, so the dark block changed a variable nothing read any
+more. Every component colour dial had the same fault. Pointing at the semantic
+token is the whole reason the tier exists (§6.1), and it is what lets a
+direction or a mode reach a component without touching it (§6.3).
+
+**What it replaced.** Resolved literals for every component token.
+
+### `/pieces/type/<slug>`: the filters are pages
+
+**What.** Filtering the pieces board by type is a set of static pages — `/pieces`
+and `/pieces/type/<slug>`, one per type that has pieces in it — not a query
+string. `Filters` renders links to them; `BoardPage` is the one component both
+routes render, so the two cannot drift apart.
+
+**Why.** §7.4 asks for this choice to be made and recorded. A query string
+cannot work on a static host without script, and §3.5 says every link works
+with JavaScript off. A page per type also means each filter can be shared,
+bookmarked and found, and the back button behaves. The `FilterBar` island in
+phase 6 upgrades the links into an in-place filter and keeps the address in
+step with the History API — an enhancement over something that already works.
+A type with nothing in it gets no page and no filter: a choice that can only
+empty the board is a dead end.
+
+### The phone breakpoint is 700px, everywhere
+
+**What.** One breakpoint at 700px (43.75rem). The Home grid's second step is at
+1200px, as the canvas has it.
+
+**Why.** CLAUDE.md contradicts itself: §6.2 puts `bp.sm` at 700px, §7.3 puts the
+Home grid's one-column step at 720px. Nothing in the canvas argues for the 20px,
+and two breakpoints 20px apart is not a design decision anybody made — it is a
+number that drifted. §3.8 says ask what can be removed. **Dimitar should know
+the brief disagrees with itself here.**
+
+### A case study's `<h1>` is Statement; the body's opening line is Title
+
+**What.** `CaseTop` sets the title at Statement. A case body may open with
+`<Opening>`, which is an `<h2>` at Title — larger than the title above it.
+
+**Why.** It is what `reference/canvas/Yettel.dc.html` does, and it is right: the
+frame states which case this is, and the body states what the case is about.
+The second is the sentence worth reading, so it is the one set large. This
+clarifies §6.2 ("Title: page titles: note, case study, 404") rather than
+contradicting it, but it is a deviation worth naming.
+
+### The page singletons get typed readers
+
+**What.** `src/lib/pages.ts` exports `getHome()`, `getInfo()` and `getNotFound()`.
+Each asks for the part its page cannot do without and throws a sentence naming
+the file and the field if it is missing.
+
+**Why.** Home, Info and the 404 share one collection, because they are one kind
+of thing. That means one Zod schema covering three shapes, so every field is
+optional and TypeScript cannot know Home has a hero. The readers put the types
+back and turn a missing singleton into a build that stops rather than a page
+that goes out half-built.
+
+The same collection's loader now keeps the file name as the id
+(`generateId`), so `notFound.json` is `notFound` and not `not-found`: §5 names
+these files, so the file name is the contract.
+
+### Redirects are generated from the content
+
+**What.** `src/pages/redirects.json.ts` emits every `redirectsFrom` as a redirect;
+`scripts/redirects.mjs` runs after the build and writes them into the
+`redirects` key of `vercel.json`, leaving the rest of that file alone.
+
+**Why.** §4 says a renamed slug keeps the old one in `redirectsFrom`. The list
+then exists in the content, where the rename happens, and nothing has to be
+kept in step by hand.
+
+### `npm run look`
+
+**What.** `scripts/look.mjs` shoots a page at 390, 1440 and 1920, in light and
+dark, slicing each into bands of about a screen and a half. The images go to
+`.look/`, which git ignores.
+
+**Why.** §9 and §12 ask for every page to be reviewed at three widths in both
+themes, which is a dozen tall screenshots per page. This is for looking at, not
+for asserting — the tests in `tests/` are what hold the site still. It found
+the component-token bug above.
+
+### The piece card's fields follow §7.3, not the canvas
+
+**What.** A piece card shows client, type and year.
+
+**Why.** §7.3 says so and §13 says this file wins. **The canvas's board
+(`Work.dc.html`) shows more — kind, count, title and line — and reads better
+for it. Worth Dimitar's decision.**
+
+---
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
@@ -488,19 +592,19 @@ script here: pass a URL object to `fs`, or convert it properly, never
   initialised locally with a first commit.
 - **`tokens/directions/_example.json`** proves the direction mechanism and is not a
   proposal. Delete it once a real direction exists.
-- **`src/components/sections/Placeholder/`** is temporary. Every use of it goes in
-  phase 5, and so does the folder.
+- **`src/components/sections/Placeholder/`** has no uses left. Delete the folder.
 - **The lead card's title size** — Statement per §7.3, or the canvas's larger
   setting. One token either way. See above.
 - **The card cover without its gradients.** Worth judging on a real Home page in
   phase 5, not on /system. See above.
-- **`ThemeToggle` and `NextLink`** are in §7.1's pattern layer but not in §11's
-  phase 3 list. ThemeToggle needs the theme module and NextLink needs `order`
-  from the collections, so both wait for phases 4 and 5.
-- **The phone breakpoint** — 700px for the menu against §7.3's 720px for the Home
-  grid. See above.
-- **The dynamic routes** — `/work/[slug]`, `/notes/[slug]`, `/pieces/[slug]` — have
-  their collections now and are built in phase 5, along with the redirects
-  `redirectsFrom` is there to generate.
+- **`ThemeToggle` and `NextLink`** are in §7.1's pattern layer and still unbuilt.
+  Nothing on the site switches the theme by hand yet; `CaseEnd` draws its own
+  Next from a `Row`, so `NextLink` may not be needed at all.
+- **The phone breakpoint** is settled at 700px, but the brief still says both
+  numbers. §6.2 or §7.3 should be corrected.
+- **The piece card's fields** — §7.3's client/type/year against the canvas's
+  richer board. See above.
+- **`RolesTabs` renders a list, not tabs.** The tab behaviour is not in §11's
+  phase 6 list; it needs Dimitar's word on whether it is wanted at all.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

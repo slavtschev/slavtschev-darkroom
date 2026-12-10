@@ -12,20 +12,21 @@
  * break out of it to the full column.
  */
 import BaseLayout from './BaseLayout.astro';
+import type { Accent } from '~/lib/accent';
 
 interface Props {
   title: string;
   description?: string | undefined;
   noindex?: boolean;
-  accent?: { fill: string; edge: string } | undefined;
+  accent?: Accent | undefined;
 }
 
 const { title, description, noindex = false, accent } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} noindex={noindex} accent={accent}>
-  <main id="main" class="article">
-    <article>
+  <main id="main" class="article wrap">
+    <article class="sections">
       <slot name="top" />
       <div class="body">
         <slot />

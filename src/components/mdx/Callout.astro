@@ -1,0 +1,41 @@
+---
+/**
+ * Callout — an aside set apart from the argument, on the raised ground.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  label?: string | undefined;
+}
+
+const { label } = Astro.props;
+---
+
+<aside class="callout" data-width="wide">
+  {label && (
+    <Text as="p" variant="label" tone="muted">
+      {label}
+    </Text>
+  )}
+  <div class="words">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  @layer components {
+    .callout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      padding: var(--space-row);
+      background: var(--color-raised);
+      max-width: var(--type-measure-lead);
+    }
+
+    .words :global(p) {
+      margin: 0;
+      color: var(--color-ink);
+    }
+  }
+</style>

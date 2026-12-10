@@ -1,0 +1,130 @@
+---
+/**
+ * Prose — what a body's own markdown looks like.
+ *
+ * A note is written as markdown and a case study's body is free-form MDX, so
+ * the elements an author types without thinking — a paragraph, a heading, a
+ * list, a quote, a link — have to land on the type scale by themselves. That
+ * is this component's whole job.
+ *
+ * It styles elements, not classes, inside one wrapper. Anything an author
+ * wants to look different is a component they reach for by name, never a
+ * class they remember (CLAUDE.md §8).
+ */
+interface Props {
+  /** `wide` drops the measure, for a body that places its own figures. */
+  width?: 'measure' | 'wide';
+}
+
+const { width = 'measure' } = Astro.props;
+---
+
+<div class="prose" data-width={width}>
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .prose {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-row);
+      font-family: var(--type-read-family);
+      font-size: var(--type-read-size);
+      line-height: var(--type-read-line-height);
+      font-weight: var(--type-read-weight);
+    }
+
+    .prose[data-width='measure'] > * {
+      max-width: var(--type-measure-text);
+    }
+
+    /* A figure, a gallery or a code block says for itself how wide it runs. */
+    .prose[data-width='measure'] > :global([data-width]) {
+      max-width: none;
+    }
+
+    .prose :global(p) {
+      margin: 0;
+      color: var(--color-muted);
+    }
+
+    /*
+     * The opening paragraph carries the weight of the page, so it is set in
+     * ink and at the Lead size. Everything after it is the argument.
+     */
+    .prose > :global(p:first-child) {
+      color: var(--color-ink);
+      font-size: var(--type-lead-size);
+      line-height: var(--type-lead-line-height);
+      max-width: var(--type-measure-lead);
+    }
+
+    .prose :global(h2),
+    .prose :global(h3) {
+      margin: 0;
+      padding-block-start: var(--space-stack);
+      color: var(--color-ink);
+      scroll-margin-block-start: var(--prose-anchor-gap);
+    }
+
+    .prose :global(h2) {
+      font-size: var(--type-heading-size);
+      line-height: var(--type-heading-line-height);
+      font-weight: var(--type-heading-weight);
+      letter-spacing: var(--type-heading-tracking);
+    }
+
+    .prose :global(h3) {
+      font-size: var(--type-lead-size);
+      line-height: var(--type-lead-line-height);
+      font-weight: var(--type-weight-medium);
+    }
+
+    .prose :global(ul),
+    .prose :global(ol) {
+      margin: 0;
+      padding-inline-start: var(--space-block);
+      color: var(--color-muted);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+    }
+
+    .prose :global(li::marker) {
+      color: var(--color-line);
+    }
+
+    /* Links in running text are the one place an underline earns its keep. */
+    .prose :global(a) {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--color-line);
+      text-underline-offset: var(--prose-underline-offset);
+      transition: text-decoration-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .prose :global(a:hover),
+    .prose :global(a:focus-visible) {
+      text-decoration-color: var(--color-signal);
+    }
+
+    .prose :global(strong) {
+      font-weight: var(--type-weight-medium);
+      color: var(--color-ink);
+    }
+
+    .prose :global(code) {
+      font-family: var(--type-family-mono);
+      font-size: var(--prose-code-size);
+      background: var(--color-raised);
+      padding-inline: var(--space-inline);
+    }
+
+    .prose :global(hr) {
+      margin: 0;
+      border: 0;
+      border-block-start: var(--rule-row);
+    }
+  }
+</style>

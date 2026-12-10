@@ -49,9 +49,17 @@ const { caption, wide = false, span } = Astro.props;
     padding-inline-start: var(--square-offset);
   }
 
-  /* A card or a row is only itself at the width it will really have. */
+  /*
+   * A card or a row is only itself at the width it will really have.
+   *
+   * min-width: 0 because a flex item is otherwise as wide as its widest
+   * content, and a specimen that will not shrink makes the whole page scroll
+   * sideways at 390 — which is the one thing /system must never do, since it
+   * is where that is judged.
+   */
   .case[data-wide] {
     flex: 1 1 100%;
+    min-width: 0;
   }
 
   .case[data-wide] .stage {

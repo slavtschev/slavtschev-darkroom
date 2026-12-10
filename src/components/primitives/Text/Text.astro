@@ -80,7 +80,22 @@ const {
      */
     .text[data-variant='display'] {
       --local-family: var(--type-display-family);
-      --local-size: var(--type-display-size);
+
+      /*
+       * The Display style is the Home hero line, and §6.2 says it is measured
+       * to fit that line. So it is: the column is a container, the line says
+       * how many characters it holds, and the size falls out of the two,
+       * clamped to the ends of the scale — a long line lands at the bottom and
+       * wraps rather than running off the page, a short one stops at the top
+       * rather than filling the screen. HeroPad's island measures the glyphs
+       * properly once it runs; this is what the page shows before that, and
+       * with no script at all.
+       */
+      --local-size: clamp(
+        var(--type-size-display-min),
+        calc(100cqi * var(--type-fit-lines) / (var(--type-fit-characters) * var(--type-fit-ratio))),
+        var(--type-size-display-max)
+      );
       --local-weight: var(--type-display-weight);
       --local-line-height: var(--type-display-line-height);
       --local-tracking: var(--type-display-tracking);

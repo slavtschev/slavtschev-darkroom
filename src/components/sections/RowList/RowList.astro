@@ -1,0 +1,43 @@
+---
+/**
+ * RowList — a collection as a list of rows.
+ *
+ * The notes on Home, every page on the 404, the lessons at the end of a case
+ * study. Row does the work; this gives it a list to be part of, and the
+ * hairline that closes the last one.
+ */
+import Row from '~/components/patterns/Row/Row.astro';
+import type { CardData } from '~/lib/card';
+
+interface Props {
+  items: readonly CardData[];
+  as?: 'h2' | 'h3' | 'h4' | 'span';
+  label?: string | undefined;
+  labelledBy?: string | undefined;
+  /** Numbers the rows from their position here, when the data carries none. */
+  numbered?: boolean;
+}
+
+const { items, as = 'h3', label, labelledBy, numbered = false } = Astro.props;
+---
+
+<ol class="list" aria-label={label} aria-labelledby={labelledBy}>
+  {items.map((item, index) => (
+    <li data-rv>
+      <Row
+        data={numbered && item.index === undefined ? { ...item, index: index + 1 } : item}
+        as={as}
+      />
+    </li>
+  ))}
+</ol>
+
+<style>
+  @layer components {
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+</style>

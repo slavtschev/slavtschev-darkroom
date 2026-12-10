@@ -1,0 +1,199 @@
+---
+/**
+ * CaseTop — what every case study says before its own words begin.
+ *
+ * Where it sits in the set, the way back, the title, and the three facts:
+ * years, what kind of work it was, what part of it was his. The body that
+ * follows is free-form and knows none of this (CLAUDE.md §2).
+ *
+ * The case's colour appears twice and nowhere else: in the square before the
+ * label, and in the short rule drawn on the hairline.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import Icon from '~/components/primitives/Icon/Icon.astro';
+import { indexLabel } from '~/lib/card';
+import type { CaseStudy } from '~/lib/content';
+import type { Accent } from '~/lib/accent';
+import { accentVars } from '~/lib/accent';
+
+interface Props {
+  entry: CaseStudy;
+  /** Its place in the ordered set, and how many there are. Both derived. */
+  index: number;
+  total: number;
+  accent: Accent;
+  id?: string;
+}
+
+const { entry, index, total, accent, id = 'case-title' } = Astro.props;
+const { title, years, kind, role } = entry.data;
+
+const facts = [
+  { name: 'Years', value: years },
+  { name: 'Type', value: kind },
+  { name: 'My part', value: role },
+];
+---
+
+<header class="top" style={accentVars(accent)}>
+  <div class="head-wrap" data-rv>
+    <div class="head">
+      <Text as="span" variant="label">
+        <span class="mark">
+          <Square size="mark" state="on" place="inline" accent={accent} />
+        </span>
+        Case study · {indexLabel(index)} / {indexLabel(total)}
+      </Text>
+
+      <a class="back" href="/">
+        <Icon name="arrow-left" size="var(--link-arrow-size)" />
+        <Text as="span" variant="label" tone="muted">
+          All case studies
+        </Text>
+      </a>
+    </div>
+  </div>
+
+  <div class="facts" data-rv>
+    <Text as="h1" variant="statement" id={id} class="title">
+      {title}
+    </Text>
+
+    <dl class="list">
+      {facts.map((fact) => (
+        <div class="fact">
+          <Text as="dt" variant="label" tone="muted">
+            {fact.name}
+          </Text>
+          <Text as="dd" variant="text">
+            {fact.value}
+          </Text>
+        </div>
+      ))}
+    </dl>
+  </div>
+</header>
+
+<style>
+  @layer components {
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-stack);
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    /*
+     * Here the square is in the flow rather than in the gap before the label:
+     * it is the case study's own mark, not a pointer answering, so it is part
+     * of what the line says (reference/canvas/CaseTop.dc.html).
+     */
+    .mark {
+      position: relative;
+      display: inline-block;
+      inline-size: var(--square-size);
+      block-size: var(--square-size);
+      margin-inline-end: var(--space-inline);
+    }
+
+    /* The case's own colour, drawn on the hairline once the head arrives. */
+    .head-wrap {
+      position: relative;
+    }
+
+    .head-wrap::after {
+      content: '';
+      position: absolute;
+      inset-block-end: calc(-1 * var(--border-width));
+      inset-inline-start: 0;
+      inline-size: var(--rule-accent-width);
+      block-size: var(--rule-accent-height);
+      background: var(--local-edge-light);
+      transform-origin: left center;
+      transform: scaleX(var(--local-drawn, 1));
+      transition: transform var(--motion-rise-duration) var(--motion-rise-easing)
+        var(--rule-accent-delay);
+    }
+
+    :global([data-theme='dark']) .head-wrap::after {
+      background: var(--local-edge-dark);
+    }
+
+    .head-wrap[data-rv='pre']::after {
+      --local-drawn: 0;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--link-arrow-gap);
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    /* The arrow backs away from the page it leaves, as every other one steps on. */
+    .back :global(svg) {
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .back:hover :global(svg),
+    .back:focus-visible :global(svg) {
+      transform: translateX(calc(-1 * var(--motion-nudge)));
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-block) var(--grid-gutter);
+      padding-block-start: var(--space-row);
+      align-items: start;
+    }
+
+    .facts :global(.title),
+    .list {
+      min-width: 0;
+    }
+
+    .list {
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-stack) var(--grid-gutter);
+    }
+
+    .fact {
+      display: grid;
+      grid-template-columns: var(--case-fact-name) minmax(0, 1fr);
+      column-gap: var(--space-stack);
+      align-items: baseline;
+      min-width: 0;
+    }
+
+    /*
+     * Past the small breakpoint the title takes a third and the facts the
+     * rest, each on its own column with its name above it.
+     */
+    @container page (width >= 43.75rem) {
+      .facts {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      }
+
+      .facts :global(.title) {
+        grid-column: span var(--span-third);
+      }
+
+      .list {
+        grid-column: span var(--span-media);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      /* With room, a fact's name sits above its value rather than beside it. */
+      .fact {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+</style>

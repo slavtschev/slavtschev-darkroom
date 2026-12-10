@@ -1,0 +1,120 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import ArticleLayout from '~/layouts/ArticleLayout.astro';
+import NoteTop from '~/components/sections/NoteTop/NoteTop.astro';
+import Contents from '~/components/sections/Contents/Contents.astro';
+import Prose from '~/components/sections/Prose/Prose.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import Chip from '~/components/patterns/Chip/Chip.astro';
+import Row from '~/components/patterns/Row/Row.astro';
+import * as shared from '~/components/mdx';
+import { getNotes, contentsFrom, readingTime, resolve } from '~/lib/content';
+import { getSettings } from '~/lib/settings';
+import { toCompactCard } from '~/lib/adapters';
+
+export const getStaticPaths = (async () => {
+  const entries = await getNotes();
+  return entries.map((entry, index) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, index: index + 1 },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, index } = Astro.props;
+
+const settings = await getSettings();
+const { Content, headings } = await render(entry);
+const contents = contentsFrom(headings);
+const minutes = readingTime(entry.body ?? '');
+
+/* A note points at one other thing. Whichever it is, it is shown the same way. */
+const relatedRefs = [entry.data.relatedCase, entry.data.relatedNote].filter(
+  (ref): ref is NonNullable<typeof ref> => ref !== undefined,
+);
+const related = await resolve(relatedRefs);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.seo?.description ?? entry.data.line}
+>
+  <NoteTop slot="top" entry={entry} index={index} minutes={minutes} settings={settings} />
+
+  <div class="note-body">
+    <Contents headings={contents} />
+    <div class="note-words">
+      <Prose>
+        <Content components={shared} />
+      </Prose>
+
+      {entry.data.tags.length > 0 && (
+        <ul class="tags">
+          {entry.data.tags.map((tag) => (
+            <li>
+              <Chip>{tag}</Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <Fragment slot="end">
+      <Section id="note-related" label="Related" note="What it could become">
+        {related.map((item) => (
+          <Row data={toCompactCard(item)} as="h3" />
+        ))}
+      </Section>
+    </Fragment>
+  )}
+</ArticleLayout>
+
+<style>
+  @layer layout {
+    /*
+     * The contents beside the words, and the words at the reading measure in
+     * the middle of what is left. Below the large breakpoint the contents go
+     * above: an aside narrower than its own entries is not an aside.
+     */
+    .note-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-block);
+      align-items: start;
+    }
+
+    .note-words {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-block);
+    }
+
+    .tags {
+      margin: 0;
+      padding-block-start: var(--space-row);
+      border-block-start: var(--rule-row);
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+    }
+
+    @container page (width >= 66rem) {
+      .note-body {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+        gap: var(--space-block) var(--card-gap-x);
+      }
+
+      .note-body > :global(:first-child) {
+        grid-column: span var(--span-third);
+      }
+
+      .note-words {
+        grid-column: span var(--span-media);
+      }
+    }
+  }
+</style>

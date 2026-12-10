@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BoardPage from '~/components/sections/Board/BoardPage.astro';
+import { board } from '~/lib/pieces';
+import { getPieceTypes, getPieces } from '~/lib/content';
+
+/*
+ * One page per type that actually has pieces in it. A type with nothing in it
+ * has no page, because every link on the site goes somewhere (CLAUDE.md §3.5)
+ * and the bar does not offer it either.
+ */
+export const getStaticPaths = (async () => {
+  const types = await getPieceTypes();
+  const pieces = await getPieces();
+  const used = new Set(pieces.map((piece) => piece.data.type.id));
+
+  return types.filter((type) => used.has(type.id)).map((type) => ({ params: { type: type.id } }));
+}) satisfies GetStaticPaths;
+
+const data = await board(Astro.params.type);
+---
+
+<BoardPage data={data} />

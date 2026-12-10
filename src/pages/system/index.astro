@@ -37,8 +37,27 @@ import Chip from '~/components/patterns/Chip/Chip.astro';
 import Meta from '~/components/patterns/Meta/Meta.astro';
 import Card from '~/components/patterns/Card/Card.astro';
 import Row from '~/components/patterns/Row/Row.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import CardGrid from '~/components/sections/CardGrid/CardGrid.astro';
+import RowList from '~/components/sections/RowList/RowList.astro';
+import Contents from '~/components/sections/Contents/Contents.astro';
+import Filters from '~/components/sections/Filters/Filters.astro';
+import ToolList from '~/components/sections/ToolList/ToolList.astro';
+import PhotoStrip from '~/components/sections/PhotoStrip/PhotoStrip.astro';
+import RolesTabs from '~/components/sections/RolesTabs/RolesTabs.astro';
+import NotFoundMessage from '~/components/sections/NotFoundMessage/NotFoundMessage.astro';
 import type { CardData } from '~/lib/card';
-import { getCaseStudies, getNotes, getPieces, nextCaseStudy, SHOWS_DRAFTS } from '~/lib/content';
+import {
+  getCaseStudies,
+  getNotes,
+  getPieces,
+  getRoles,
+  getTools,
+  getPhotographs,
+  nextCaseStudy,
+  SHOWS_DRAFTS,
+} from '~/lib/content';
+import { board } from '~/lib/pieces';
 import { caseStudyToCard, noteToCard, noteToRow, piecesToCards } from '~/lib/adapters';
 import ratio43 from '~/assets/system/ratio-4-3.png';
 import ratio32 from '~/assets/system/ratio-3-2.png';
@@ -53,7 +72,7 @@ const SPECIMEN: CardData = {
   line: '[One line about it, no more than twelve words.]',
   meta: ['2018–2024'],
   href: '/work/case-one',
-  accent: { fill: '#B4FF00', edge: '#002340' },
+  accent: { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' },
   media: { poster: ratio1610, alt: '', clip: undefined },
   index: 2,
 };
@@ -92,13 +111,24 @@ import Link from '~/components/primitives/Link/Link.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
-  'The rest of the primitives — Text, Rule, Media, Icon, VisuallyHidden: phase 3.',
-  'Patterns and sections — SectionHead, Card, Row, Chip, Meta, Slot: phase 3.',
-  'Islands with their static fallbacks and keyboard paths: phase 6.',
+  'The islands doing what they do — drawing, dragging, filtering, opening: phase 6. Their static halves are on the pages now.',
+  'The frames around a written body — CaseTop, CaseEnd, NoteTop, Prose — are shown on the pages themselves, not here: they need a whole entry to mean anything.',
+  'Visual regression baselines and the axe pass: phase 7.',
 ] as const;
 
+/* The sections, shown with the seeded entries rather than invented ones. */
+const roles = await getRoles();
+const tools = await getTools();
+const photographs = await getPhotographs();
+const { filters } = await board();
+const noteHeadings = [
+  { slug: 'one', text: '[The first heading]', depth: 2 },
+  { slug: 'two', text: '[The second heading]', depth: 2 },
+  { slug: 'three', text: '[The third heading]', depth: 2 },
+];
+
 /* A case study's colours, to show the mark taking them (CLAUDE.md §6.2). */
-const yettel = { fill: '#B4FF00', edge: '#002340' };
+const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' };
 ---
 
 <PageLayout
@@ -494,6 +524,139 @@ const yettel = { fill: '#B4FF00', edge: '#002340' };
         </SystemCase>
         <SystemCase caption="no index and no line" wide>
           <Row data={{ title: '[Case study four]', meta: ['2025'], href: '/work/case-four' }} />
+        </SystemCase>
+      </SystemSpecimen>
+    </div>
+  </SystemSection>
+
+  <SystemSection
+    id="system-sections"
+    label="Sections"
+    note="What a page is stacked out of. Every one takes entries, never styling."
+  >
+    <div class="stack" data-gap="block">
+      <SystemSpecimen
+        name="Section"
+        line="A labelled stretch of a page. Every section on the site is this one component."
+        path="src/components/sections/Section/README.md"
+      >
+        <SystemCase caption="default · label, note, hairline" wide>
+          <Section id="sys-section-a" label="Selected work" note="[2018—now]">
+            <Text as="p" variant="text" tone="muted">
+              [Whatever stands under it.]
+            </Text>
+          </Section>
+        </SystemCase>
+        <SystemCase caption="accented · a case study's own colour on the rule" wide>
+          <Section id="sys-section-b" label="Next" note="02 / 03" accent={yettel}>
+            <Text as="p" variant="text" tone="muted">
+              [Whatever stands under it.]
+            </Text>
+          </Section>
+        </SystemCase>
+        <SystemCase caption="no note" wide>
+          <Section id="sys-section-c" label="Tools">
+            <Text as="p" variant="text" tone="muted">
+              [Whatever stands under it.]
+            </Text>
+          </Section>
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="CardGrid"
+        line="The Home arrangement: the lead across 8 columns and two rows, the next two at 9–12."
+        path="src/components/sections/CardGrid/README.md"
+      >
+        <SystemCase caption="cases · the Home shape" wide span={1}>
+          <CardGrid items={caseCards} arrangement="cases" />
+        </SystemCase>
+        <SystemCase caption="even · three across" wide span={1}>
+          <CardGrid items={pieceCards.slice(0, 3)} across={3} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="RowList"
+        line="The same entries read as lines instead of pictures."
+        path="src/components/sections/RowList/README.md"
+      >
+        <SystemCase caption="numbered · the numbers come from order" wide>
+          <RowList items={caseRows} />
+        </SystemCase>
+        <SystemCase caption="not numbered" wide>
+          <RowList items={noteRows} numbered={false} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Filters"
+        line="Every filter is a link to a page that exists, so the bar works with no script."
+        path="src/components/sections/Filters/README.md"
+      >
+        <SystemCase caption="the piece types, with their counts" wide>
+          <Filters filters={filters} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="Contents"
+        line="A note's own second-level headings. Pointing at one trades its number for the square."
+        path="src/components/sections/Contents/README.md"
+      >
+        <SystemCase caption="three headings" wide span={0.4}>
+          <Contents headings={noteHeadings} />
+        </SystemCase>
+        <SystemCase
+          caption="one heading · renders nothing, because a list of one is not a contents"
+          wide
+          span={0.4}
+        >
+          <Contents headings={noteHeadings.slice(0, 1)} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="RolesTabs"
+        line="Every role, complete and in order. The tab behaviour is the enhancement, not the mechanism."
+        path="src/components/sections/RolesTabs/README.md"
+      >
+        <SystemCase caption={`${roles.length} roles`} wide span={1}>
+          <RolesTabs roles={roles} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="ToolList"
+        line="The groups come from the entries, so a new group needs no code."
+        path="src/components/sections/ToolList/README.md"
+      >
+        <SystemCase caption={`${tools.length} tools`} wide span={1}>
+          <ToolList tools={tools} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="PhotoStrip"
+        line="Each keeps its own shape, on a common baseline."
+        path="src/components/sections/PhotoStrip/README.md"
+      >
+        <SystemCase caption={`${photographs.length} photographs`} wide span={1}>
+          <PhotoStrip photographs={photographs} />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
+        name="NotFoundMessage"
+        line="What the 404 says before it lists the site."
+        path="src/components/sections/NotFoundMessage/README.md"
+      >
+        <SystemCase caption="title and message, both from content" wide span={1}>
+          <NotFoundMessage
+            id="sys-not-found"
+            title="[Not found]"
+            message="[A line saying the page is not here, and what to do instead.]"
+          />
         </SystemCase>
       </SystemSpecimen>
     </div>

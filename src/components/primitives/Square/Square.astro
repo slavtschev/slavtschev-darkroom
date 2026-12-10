@@ -1,4 +1,7 @@
 ---
+import type { Accent } from '~/lib/accent';
+import { accentVars } from '~/lib/accent';
+
 /**
  * Square — the mark that means "this one".
  *
@@ -24,7 +27,7 @@ interface Props {
    */
   place?: 'before' | 'inline';
   /** Set by a case study so its own colours mark its page. */
-  accent?: { fill: string; edge: string } | undefined;
+  accent?: Accent | undefined;
 }
 
 const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
@@ -36,12 +39,20 @@ const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
   data-state={state}
   data-place={place}
   aria-hidden="true"
-  style={accent ? { '--local-fill': accent.fill, '--local-edge': accent.edge } : undefined}
+  style={accentVars(accent)}
 ></i>
 
 <style>
   @layer components {
     .square {
+      /*
+       * An accent carries both its edges, and the theme picks. The visitor can
+       * change the theme after the page has loaded, so a build-time choice
+       * would leave the square outlined in the colour of the theme they left
+       * (§6.3).
+       */
+      --local-edge: var(--local-edge-light);
+
       position: absolute;
       inset-block-start: 50%;
       display: block;
@@ -55,6 +66,10 @@ const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
       transition:
         opacity var(--motion-quick-duration) var(--motion-quick-easing),
         transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    :global([data-theme='dark']) .square {
+      --local-edge: var(--local-edge-dark);
     }
 
     .square[data-size='dot'] {

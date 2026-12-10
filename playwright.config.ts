@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
  * Visual baselines cover each page type at the three reference widths
  * (CLAUDE.md §9) in both themes. Interaction tests drive the islands.
  */
-const PORT = 4321;
+/* PORT=… when 4321 is taken — by a dev server, or by a run that outlived its shell. */
+const PORT = Number(process.env['PORT'] ?? 4321);
 
 export default defineConfig({
   testDir: './tests',

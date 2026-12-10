@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry } from 'astro:content';
+import PageLayout from '~/layouts/PageLayout.astro';
+import Viewer from '~/components/islands/Viewer/Viewer.astro';
+import { getPieces, resolve } from '~/lib/content';
+import { BOARD_ROOT } from '~/lib/pieces';
+
+export const getStaticPaths = (async () => {
+  const entries = await getPieces();
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+
+const type = await getEntry(entry.data.type);
+const tools = await resolve(entry.data.tools);
+const [relatedCase] = entry.data.caseStudy ? await resolve([entry.data.caseStudy]) : [];
+---
+
+<PageLayout
+  title={entry.data.title}
+  description={entry.data.seo?.description ?? entry.data.line}
+  bareTitle={false}
+>
+  <Viewer entry={entry} type={type} tools={tools} relatedCase={relatedCase} backHref={BOARD_ROOT} />
+</PageLayout>

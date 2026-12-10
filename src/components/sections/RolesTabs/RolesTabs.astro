@@ -1,0 +1,112 @@
+---
+/**
+ * RolesTabs — the roles, each with what it was.
+ *
+ * The canvas shows this as a vertical tablist: one role open, the rest
+ * waiting. That is the enhanced form. A tab with no script is just a heading
+ * whose panel is already open, so what the server renders is the list — every
+ * role, in order, complete. Nothing is hidden behind a control that may never
+ * arrive (CLAUDE.md §3.5, §7.4).
+ *
+ * The number before each role is its position, the same number a row carries.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Link from '~/components/primitives/Link/Link.astro';
+import { indexLabel } from '~/lib/card';
+import type { Role } from '~/lib/content';
+
+interface Props {
+  roles: readonly Role[];
+}
+
+const { roles } = Astro.props;
+---
+
+<ol class="roles">
+  {roles.map((role, index) => (
+    <li class="role" data-rv>
+      <div class="when">
+        <Text as="span" variant="label" tone="muted">
+          {indexLabel(index + 1)}
+        </Text>
+        <Text as="span" variant="label" tone="muted">
+          {role.data.place} · {role.data.years}
+        </Text>
+      </div>
+
+      <div class="what">
+        <Text as="h3" variant="heading">
+          {role.data.title}
+        </Text>
+        <Text as="p" variant="text" measure>
+          {role.data.text}
+        </Text>
+        {role.data.links.length > 0 && (
+          <ul class="links">
+            {role.data.links.map((link) => (
+              <li>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @layer components {
+    .roles {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .role {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-stack) var(--card-gap-x);
+      padding-block: var(--space-row);
+      border-block-end: var(--rule-row);
+    }
+
+    .when {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-stack);
+    }
+
+    .what {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      min-width: 0;
+    }
+
+    .links {
+      margin: 0;
+      padding-block-start: var(--space-inline);
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline) var(--space-block);
+    }
+
+    @container page (width >= 43.75rem) {
+      .role {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      }
+
+      .when {
+        grid-column: span var(--span-third);
+        flex-direction: column;
+        gap: var(--space-inline);
+      }
+
+      .what {
+        grid-column: span var(--span-media);
+      }
+    }
+  }
+</style>

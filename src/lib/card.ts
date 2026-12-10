@@ -8,6 +8,7 @@
  * The adapters themselves are phase 4, when the collections exist. The shape
  * is here because Card and Row are built against it.
  */
+import type { Accent } from '~/lib/accent';
 import type { MediaSource } from '~/components/primitives/Media/Media.astro';
 
 export type CardData = {
@@ -20,7 +21,7 @@ export type CardData = {
   href?: string | undefined;
   media?: MediaSource | undefined;
   /** A case study's own colours, for the mark that answers a pointer. */
-  accent?: { fill: string; edge: string } | undefined;
+  accent?: Accent | undefined;
   /** Its place in the order, for a row's number. Comes from `order`, never typed. */
   index?: number | undefined;
 };

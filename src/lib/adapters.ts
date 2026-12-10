@@ -27,10 +27,7 @@ export const href = {
  * the caller already has the list, and an adapter that reads the collection
  * again per card would read it once per card.
  */
-export function caseStudyToCard(
-  entry: CaseStudy,
-  options: { index?: number; theme?: 'light' | 'dark' } = {},
-): CardData {
+export function caseStudyToCard(entry: CaseStudy, options: { index?: number } = {}): CardData {
   const { colours, cover } = entry.data;
 
   return {
@@ -45,14 +42,11 @@ export function caseStudyToCard(
       backdrop: cover.backdrop,
     },
     /*
-     * The edge has to hold against the page it is drawn on, so the mark takes
-     * the light or dark edge the entry carries. Both are content — they belong
-     * to the client, not to the site (§6.2).
+     * Both edges travel on, and CSS picks: the theme can change after the page
+     * has loaded, so an edge chosen here would be the wrong one as soon as the
+     * visitor switched (§6.3).
      */
-    accent: {
-      fill: colours.fill,
-      edge: options.theme === 'dark' ? colours.edgeOnDark : colours.edgeOnLight,
-    },
+    accent: colours,
     index: options.index,
   };
 }

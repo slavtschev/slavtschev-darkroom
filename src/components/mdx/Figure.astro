@@ -1,0 +1,68 @@
+---
+/**
+ * Figure — a picture and what it is.
+ *
+ * Three widths, named rather than measured: `column` stays in the reading
+ * measure, `wide` takes the content column, `bleed` runs the full width of the
+ * frame. A body asks for one by name (CLAUDE.md §8).
+ */
+import Media from '~/components/primitives/Media/Media.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import type { MediaSource } from '~/components/primitives/Media/Media.astro';
+
+interface Props extends MediaSource {
+  caption?: string | undefined;
+  /** The figure's number in the body. Written by the author, not derived. */
+  label?: string | undefined;
+  width?: 'column' | 'wide' | 'bleed';
+}
+
+const { caption, label, width = 'wide', ...media } = Astro.props;
+---
+
+<figure class="figure" data-width={width}>
+  <Media
+    {...media}
+    slotLabel={media.alt || 'Figure'}
+    sizes={width === 'column' ? '(min-width: 43.75rem) 30em, 100vw' : '100vw'}
+  />
+  {(label || caption) && (
+    <figcaption class="caption">
+      {label && (
+        <Text as="span" variant="label" tone="muted">
+          {label}
+        </Text>
+      )}
+      {caption && (
+        <Text as="span" variant="small" tone="muted">
+          {caption}
+        </Text>
+      )}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  @layer components {
+    .figure {
+      margin: 0;
+    }
+
+    .figure[data-width='column'] {
+      max-width: var(--type-measure-text);
+    }
+
+    /* Out of the content column and across the frame, margins included. */
+    .figure[data-width='bleed'] {
+      margin-inline: calc(-1 * var(--grid-side));
+    }
+
+    .caption {
+      margin-block-start: var(--prose-figure-caption-gap);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-inline) var(--space-stack);
+    }
+  }
+</style>

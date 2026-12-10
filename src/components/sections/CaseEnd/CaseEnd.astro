@@ -1,0 +1,115 @@
+---
+/**
+ * CaseEnd — what closes every case study.
+ *
+ * Two sections, and the first is the point of the whole set: every case
+ * study's closing line, listed together, with this one's in ink and the rest
+ * muted. A case study is not read alone — it is one of four answers to the
+ * same question, and this is where that becomes visible.
+ *
+ * This one's number is replaced by its own square, so the set reads as a
+ * place you are standing in rather than a list you are looking at.
+ *
+ * Then Next: the following case study, wrapping from the last to the first.
+ * Nobody types it (CLAUDE.md §8).
+ */
+import Section from '~/components/sections/Section/Section.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import Row from '~/components/patterns/Row/Row.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { indexLabel } from '~/lib/card';
+import { caseStudyToCard } from '~/lib/adapters';
+import { accentFor, type Accent } from '~/lib/accent';
+import type { CaseStudy } from '~/lib/content';
+
+interface Props {
+  /** Every case study, in order: the lessons are the whole set. */
+  all: readonly CaseStudy[];
+  current: CaseStudy;
+  next?: CaseStudy | undefined;
+  accent: Accent;
+}
+
+const { all, current, next, accent } = Astro.props;
+
+const here = all.findIndex((entry) => entry.data.slug === current.data.slug);
+const nextIndex = next ? all.findIndex((entry) => entry.data.slug === next.data.slug) : -1;
+const nextAccent = next ? accentFor(next) : undefined;
+---
+
+<Section
+  id="case-lessons"
+  label="What it taught me"
+  note={`${all.length} case ${all.length === 1 ? 'study' : 'studies'}, in order`}
+  accent={accent}
+>
+  <ol class="lessons">
+    {all.map((entry, index) => {
+      const current = index === here;
+      return (
+        <li class="lesson" data-current={current ? '' : undefined} data-rv>
+          <span class="mark">
+            {current ? (
+              <Square size="mark" state="on" place="inline" accent={accent} />
+            ) : (
+              <Text as="span" variant="label" tone="muted">
+                {indexLabel(index + 1)}
+              </Text>
+            )}
+          </span>
+          <Text as="span" variant="statement" tone={current ? 'ink' : 'muted'} class="words">
+            {entry.data.lesson}
+            {current && <VisuallyHidden as="span"> (this case study)</VisuallyHidden>}
+          </Text>
+        </li>
+      );
+    })}
+  </ol>
+</Section>
+
+{next && nextAccent && (
+  <Section
+    id="case-next"
+    label="Next"
+    note={`${indexLabel(nextIndex + 1)} / ${indexLabel(all.length)}`}
+    accent={nextAccent}
+    continues
+  >
+    <Row data={caseStudyToCard(next, { index: nextIndex + 1 })} as="h3" />
+  </Section>
+)}
+
+<style>
+  @layer components {
+    .lessons {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lesson {
+      display: grid;
+      grid-template-columns: var(--case-lesson-index) minmax(0, 1fr);
+      column-gap: var(--space-stack);
+      align-items: baseline;
+      padding-block: var(--space-inset) calc(var(--space-inset) + var(--space-inline));
+      border-block-end: var(--rule-row);
+    }
+
+    /*
+     * The mark cell is always here, square or number, so the lines stay in
+     * their column whichever case study is being read.
+     */
+    .mark {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-block-size: 1lh;
+    }
+
+    .lesson :global(.words) {
+      max-width: var(--case-lesson-measure);
+    }
+  }
+</style>

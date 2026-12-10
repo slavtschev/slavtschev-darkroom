@@ -1,0 +1,109 @@
+---
+/**
+ * NoteTop — what a note says before it begins.
+ *
+ * Where it sits, the way back, what it is about and how long it takes, the
+ * title, the line, and who wrote it. The tags and the reading time are one
+ * meta line: both say "is this for me?", which is the only question being
+ * asked here.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Icon from '~/components/primitives/Icon/Icon.astro';
+import { indexLabel } from '~/lib/card';
+import type { Note } from '~/lib/content';
+import type { Settings } from '~/lib/settings';
+
+interface Props {
+  entry: Note;
+  index: number;
+  minutes: number;
+  settings: Settings;
+  id?: string;
+}
+
+const { entry, index, minutes, settings, id = 'note-title' } = Astro.props;
+const { title, line, tags } = entry.data;
+
+const about = [...tags, `${minutes} min read`].join(' · ');
+---
+
+<header class="top">
+  <div class="head" data-rv>
+    <Text as="span" variant="label">
+      Note · {indexLabel(index)}
+    </Text>
+    <a class="back" href="/notes">
+      <Icon name="arrow-left" size="var(--link-arrow-size)" />
+      <Text as="span" variant="label" tone="muted">
+        All notes
+      </Text>
+    </a>
+  </div>
+
+  <div class="words" data-rv>
+    <Text as="p" variant="label" tone="muted">
+      {about}
+    </Text>
+    <Text as="h1" variant="title" id={id} measure wrap="balance">
+      {title}
+    </Text>
+    <Text as="p" variant="lead" tone="muted" measure>
+      {line}
+    </Text>
+    <p class="by">
+      <Text as="span" variant="small">
+        {settings.name.latin}
+      </Text>
+      <Text as="span" variant="label" tone="muted">
+        {settings.role}
+      </Text>
+    </p>
+  </div>
+</header>
+
+<style>
+  @layer components {
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-stack);
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--link-arrow-gap);
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    .back :global(svg) {
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .back:hover :global(svg),
+    .back:focus-visible :global(svg) {
+      transform: translateX(calc(-1 * var(--motion-nudge)));
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-row);
+      padding-block-start: var(--space-block);
+      max-width: var(--type-measure-lead);
+    }
+
+    .by {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+      padding-block-start: var(--space-inline);
+    }
+  }
+</style>

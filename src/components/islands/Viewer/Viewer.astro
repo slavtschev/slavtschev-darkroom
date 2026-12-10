@@ -1,0 +1,188 @@
+---
+/**
+ * Viewer — one piece, its slides, and the way back to the board.
+ *
+ * This is the static half, and it is a whole page: /pieces/<slug> renders the
+ * piece with every slide down the page, which is what a visitor arriving from
+ * a shared link or a search result gets, and what anyone with no script gets
+ * (CLAUDE.md §7.4).
+ *
+ * In phase 6 the island lifts this same markup into a layer over the board,
+ * steps through the slides one at a time, closes on Escape and returns focus
+ * to the card it opened from. Nothing here has to change for that: the slides
+ * are already a list, and the way back is already a link.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Icon from '~/components/primitives/Icon/Icon.astro';
+import Media from '~/components/primitives/Media/Media.astro';
+import Meta from '~/components/patterns/Meta/Meta.astro';
+import Chip from '~/components/patterns/Chip/Chip.astro';
+import Link from '~/components/primitives/Link/Link.astro';
+import type { Piece, PieceType, Tool, CaseStudy } from '~/lib/content';
+
+interface Props {
+  entry: Piece;
+  type?: PieceType | undefined;
+  tools: readonly Tool[];
+  relatedCase?: CaseStudy | undefined;
+  backHref: string;
+}
+
+const { entry, type, tools, relatedCase, backHref } = Astro.props;
+const { title, client, year, line, formats, slides } = entry.data;
+
+const facts = [client, type?.data.name, year].filter((v): v is string => Boolean(v));
+const factNames = ['Client', 'Type', 'Year'];
+---
+
+<article class="viewer" aria-labelledby="piece-title">
+  <div class="head">
+    <Text as="span" variant="label">
+      Piece
+    </Text>
+    <a class="back" href={backHref}>
+      <Icon name="arrow-left" size="var(--link-arrow-size)" />
+      <Text as="span" variant="label" tone="muted">
+        All pieces
+      </Text>
+    </a>
+  </div>
+
+  <div class="words">
+    <Text as="h1" variant="statement" id="piece-title">
+      {title}
+    </Text>
+    {line && (
+      <Text as="p" variant="lead" tone="muted" measure>
+        {line}
+      </Text>
+    )}
+    <Meta items={facts} names={factNames} layout="inline" />
+  </div>
+
+  <ol class="slides">
+    {slides.map((slide, index) => (
+      <li class="slide" data-rv>
+        <Media
+          poster={slide.media}
+          clip={slide.clip}
+          alt={slide.alt}
+          ratio={slide.ratio}
+          slotLabel={`Slide ${index + 1}`}
+          sizes="(min-width: 66rem) 66vw, 100vw"
+          priority={index === 0}
+          fit="contain"
+        />
+      </li>
+    ))}
+  </ol>
+
+  <footer class="end">
+    {formats.length > 0 && (
+      <ul class="formats">
+        {formats.map((format) => (
+          <li>
+            <Chip>{format}</Chip>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {tools.length > 0 && (
+      <ul class="formats">
+        {tools.map((tool) => (
+          <li>
+            <Chip mark={tool.data.mark}>{tool.data.name}</Chip>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {relatedCase && (
+      <p class="to-case">
+        <Link href={`/work/${relatedCase.data.slug}`}>The {relatedCase.data.title} case study</Link>
+      </p>
+    )}
+  </footer>
+</article>
+
+<style>
+  @layer components {
+    .viewer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-block);
+    }
+
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-stack);
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--link-arrow-gap);
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    .back :global(svg) {
+      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .back:hover :global(svg),
+    .back:focus-visible :global(svg) {
+      transform: translateX(calc(-1 * var(--motion-nudge)));
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      max-width: var(--type-measure-lead);
+    }
+
+    .slides {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-gap-y);
+    }
+
+    /*
+     * A slide sits on the raised ground and keeps its whole picture: a piece
+     * is a finished thing, so nothing of it is cropped to fit a box.
+     */
+    .slide {
+      background: var(--color-raised);
+    }
+
+    .end {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-row);
+      padding-block-start: var(--space-row);
+      border-block-start: var(--rule-row);
+    }
+
+    .formats {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+    }
+
+    .to-case {
+      margin: 0;
+    }
+  }
+</style>

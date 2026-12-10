@@ -1,0 +1,45 @@
+---
+/**
+ * Quote — a line worth stopping on, set at Statement with a rule beside it.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  cite?: string | undefined;
+}
+
+const { cite } = Astro.props;
+---
+
+<figure class="quote" data-width="wide">
+  <blockquote class="words" cite={cite}>
+    <Text as="p" variant="statement">
+      <slot />
+    </Text>
+  </blockquote>
+  {cite && (
+    <figcaption>
+      <Text as="span" variant="label" tone="muted">
+        {cite}
+      </Text>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  @layer components {
+    .quote {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      padding-inline-start: var(--space-row);
+      border-inline-start: var(--quote-rule);
+      max-width: var(--type-measure-title);
+    }
+
+    .words {
+      margin: 0;
+    }
+  }
+</style>

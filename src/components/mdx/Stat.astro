@@ -1,0 +1,41 @@
+---
+/**
+ * Stat — one number and what it counts.
+ *
+ * The number leads at Title size; the words under it say what it is. Several
+ * in a row sit in a Gallery.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  value: string;
+  name: string;
+}
+
+const { value, name } = Astro.props;
+---
+
+<div class="stat">
+  <Text as="span" variant="title" class="value">
+    {value}
+  </Text>
+  <Text as="span" variant="label" tone="muted">
+    {name}
+  </Text>
+</div>
+
+<style>
+  @layer components {
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+      padding-block-start: var(--space-stack);
+      border-block-start: var(--border-strong);
+    }
+
+    .value {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+</style>

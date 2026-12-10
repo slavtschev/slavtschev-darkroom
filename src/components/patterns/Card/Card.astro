@@ -120,12 +120,18 @@ const Title = as;
       justify-content: space-between;
     }
 
-    .title {
+    /*
+     * `.title` and `.line` are classes passed into Text, so they live on an
+     * element in Text's template, not in this one. Astro only scopes what a
+     * component renders itself, so these have to be reached through an
+     * ancestor this component does own. Logged in docs/system/decisions.md.
+     */
+    .words :global(.title) {
       position: relative;
       font-size: var(--card-title);
     }
 
-    .line {
+    .words :global(.line) {
       max-inline-size: var(--card-measure);
       font-size: var(--card-line);
     }
@@ -150,11 +156,11 @@ const Title = as;
       gap: var(--card-media-gap-lead);
     }
 
-    .card[data-variant='lead'] .title {
+    .card[data-variant='lead'] .words :global(.title) {
       font-size: var(--card-title-lead);
     }
 
-    .card[data-variant='lead'] .line {
+    .card[data-variant='lead'] .words :global(.line) {
       max-inline-size: var(--card-measure-lead);
       font-size: var(--card-line-lead);
     }

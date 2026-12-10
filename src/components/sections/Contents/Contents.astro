@@ -1,0 +1,106 @@
+---
+/**
+ * Contents — what is in this note, read off its own headings.
+ *
+ * Nobody writes this list: it is the note's second-level headings, so it
+ * cannot drift from what the page actually says (CLAUDE.md §8). A note with
+ * one heading or none has no contents worth having, and renders nothing.
+ *
+ * Pointing at an entry trades its number for the Signal square, the same
+ * trade a row makes. The number says where you are; the square says where you
+ * are going.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Square from '~/components/primitives/Square/Square.astro';
+import { indexLabel } from '~/lib/card';
+import type { Heading } from '~/lib/content';
+
+interface Props {
+  headings: readonly Heading[];
+  label?: string;
+}
+
+const { headings, label = 'In this note' } = Astro.props;
+const id = 'contents-label';
+---
+
+{headings.length > 1 && (
+  <nav class="contents" aria-labelledby={id}>
+    <Text as="p" variant="label" tone="muted" id={id} class="label">
+      {label}
+    </Text>
+    <ol class="list">
+      {headings.map((heading, index) => (
+        <li class="item">
+          <a class="link" href={`#${heading.slug}`}>
+            <span class="mark">
+              <Square size="mark" state="off" place="inline" />
+              <Text as="span" variant="label" tone="muted" class="number">
+                {indexLabel(index + 1)}
+              </Text>
+            </span>
+            <Text as="span" variant="small">
+              {heading.text}
+            </Text>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  @layer components {
+    .contents {
+      min-width: 0;
+    }
+
+    .contents :global(.label) {
+      display: block;
+      padding-block-end: var(--space-stack);
+      border-block-end: var(--border-strong);
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      border-block-end: var(--rule-row);
+    }
+
+    .link {
+      display: grid;
+      grid-template-columns: var(--contents-index) minmax(0, 1fr);
+      column-gap: var(--space-stack);
+      align-items: baseline;
+      padding-block: var(--space-stack);
+      color: inherit;
+    }
+
+    /* Number and square share one cell, so the trade moves nothing. */
+    .mark {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-block-size: 1lh;
+    }
+
+    .mark :global(.number) {
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+      opacity: calc(1 - var(--square-show));
+    }
+
+    @media (hover: hover) {
+      .link:hover {
+        --square-show: 1;
+      }
+    }
+
+    .link:focus-visible {
+      --square-show: 1;
+    }
+  }
+</style>

@@ -1,19 +1,41 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+import HeroPad from '~/components/islands/HeroPad/HeroPad.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import CardGrid from '~/components/sections/CardGrid/CardGrid.astro';
+import RowList from '~/components/sections/RowList/RowList.astro';
 import { getSettings } from '~/lib/settings';
+import { getHome } from '~/lib/pages';
+import { getCaseStudies, getNotes } from '~/lib/content';
+import { caseStudyToCard, noteToRow } from '~/lib/adapters';
 
 const settings = await getSettings();
+const home = await getHome();
+
+const cases = await getCaseStudies();
+const notes = await getNotes();
+
+const caseCards = cases.map((entry, index) => caseStudyToCard(entry, { index: index + 1 }));
+const noteRows = notes.map((entry, index) => noteToRow(entry, index + 1));
 ---
 
-<PageLayout title={settings.seo.siteTitle} bareTitle>
-  <Placeholder
-    title="Work"
-    line="The hero, the case-study grid and the notes list. The chrome around this page is real; the page is not."
-    parts={[
-      'HeroPad — the drawing pad, hand and system (phase 6)',
-      'CardGrid — lead, feature and compact case-study cards (phases 3 and 5)',
-      'RowList — the notes, as numbered rows (phases 3 and 5)',
-    ]}
-  />
+<PageLayout title={settings.seo.siteTitle} description={home.seo?.description} bareTitle>
+  <HeroPad parts={home.hero.parts} note={home.hero.note} />
+
+  <Section
+    id="cases-head"
+    label={home.heads['cases']?.label ?? 'Case studies'}
+    note={home.heads['cases']?.note}
+  >
+    <CardGrid items={caseCards} arrangement="cases" labelledBy="cases-head" priority />
+  </Section>
+
+  <Section
+    id="notes-head"
+    label={home.heads['notes']?.label ?? 'Notes'}
+    note={home.heads['notes']?.note}
+    continues
+  >
+    <RowList items={noteRows} labelledBy="notes-head" />
+  </Section>
 </PageLayout>

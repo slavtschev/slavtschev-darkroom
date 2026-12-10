@@ -1,0 +1,97 @@
+---
+/**
+ * ThreeSquares — Design, Systems and Technology, as three squares that can be
+ * dragged over one another. Where two overlap, that pair's phrase appears;
+ * where all three do, the statement is true.
+ *
+ * This is the static half: the squares at rest in their three-way overlap —
+ * the arrangement the statement describes — with the statement in ink beside
+ * them. That is the island's end state, which is what reduced motion shows
+ * too (CLAUDE.md §10.4). The dragging, the snapping and the phrase fitting
+ * arrive in phase 6.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Slot from '~/components/primitives/Slot/Slot.astro';
+
+interface Props {
+  statement: string;
+  phrases: Record<string, string>;
+  /** What the line under the statement says for each arrangement. */
+  states: Record<string, string>;
+  id?: string;
+}
+
+const { statement, phrases, states, id = 'three-squares' } = Astro.props;
+
+/* At rest all three overlap, so the line is the one for that arrangement. */
+const line = states['all'] ?? Object.values(states)[0];
+---
+
+<section class="three" aria-labelledby={id}>
+  <div class="stage">
+    <Slot label="Design, Systems and Technology, overlapping" ratio="4 / 3" />
+  </div>
+
+  <div class="words">
+    <Text as="h2" variant="statement" id={id} measure>
+      {statement}
+    </Text>
+    {line && (
+      <Text as="p" variant="small" tone="muted">
+        {line}
+      </Text>
+    )}
+
+    <ul class="phrases">
+      {Object.values(phrases).map((phrase) => (
+        <li>
+          <Text as="span" variant="small" tone="muted">
+            {phrase}
+          </Text>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .three {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-block) var(--card-gap-x);
+      align-items: start;
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      min-width: 0;
+    }
+
+    .phrases {
+      margin: 0;
+      padding-block-start: var(--space-stack);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+      white-space: pre-line;
+    }
+
+    @container page (width >= 66rem) {
+      .three {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      }
+
+      .stage {
+        grid-column: span var(--span-media);
+      }
+
+      .words {
+        grid-column: span var(--span-aside);
+      }
+    }
+  }
+</style>

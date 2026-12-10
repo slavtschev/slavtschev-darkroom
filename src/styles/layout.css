@@ -94,3 +94,31 @@
 .measure {
   max-width: var(--type-measure-text);
 }
+
+/*
+ * .sections — the vertical rhythm of a page.
+ *
+ * Not .stack, because the gap is not one value: §6.2 gives a section that
+ * starts a new idea `space.section`, and one that continues the one before it
+ * `space.section-minor`. A section says which it is; the page does not do the
+ * arithmetic, and nothing has to know what came before it.
+ */
+.sections > * {
+  margin-block-start: var(--space-section);
+}
+
+.sections > :first-child {
+  margin-block-start: 0;
+}
+
+.sections > [data-continues] {
+  margin-block-start: var(--space-section-minor);
+}
+
+/*
+ * The gap between a section's head and what it heads. One value, so every
+ * section on the site opens the same way.
+ */
+.section-body {
+  margin-block-start: var(--space-row);
+}

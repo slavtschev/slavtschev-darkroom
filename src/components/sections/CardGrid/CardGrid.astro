@@ -1,0 +1,163 @@
+---
+/**
+ * CardGrid — a list of cards on the 12-column grid.
+ *
+ * Two arrangements, because the work asks for two:
+ *
+ *   `cases`   The Home grid (CLAUDE.md §7.3). The first case study leads: at
+ *             the widest it takes 8 columns and the height of the two cards
+ *             beside it. The arithmetic is below.
+ *   `even`    Every card the same, as many across as fit. Related work, a
+ *             board of pieces.
+ *
+ * The page says which; it does not place anything itself (§3.3).
+ */
+import Card from '~/components/patterns/Card/Card.astro';
+import type { CardData } from '~/lib/card';
+
+interface Props {
+  items: readonly CardData[];
+  /** `cases` gives the first card the lead; `even` treats them alike. */
+  arrangement?: 'cases' | 'even';
+  /** How many across in `even`, at the widest. */
+  across?: 2 | 3 | 4;
+  /** The heading level each card's title is, under this section's own. */
+  as?: 'h2' | 'h3' | 'h4';
+  /** Marks the first card's cover as the one that should not wait. */
+  priority?: boolean;
+  label?: string | undefined;
+  labelledBy?: string | undefined;
+}
+
+const {
+  items,
+  arrangement = 'even',
+  across = 3,
+  as = 'h3',
+  priority = false,
+  label,
+  labelledBy,
+} = Astro.props;
+
+const leads = arrangement === 'cases';
+
+/*
+ * In the `cases` grid the lead spans two rows — but only when there are two
+ * cards to sit beside it. With a single other card it spans one, or the row
+ * track collapses and the lead is left stretched against nothing.
+ */
+const leadRows = Math.min(2, Math.max(1, items.length - 1));
+
+function sizesFor(index: number): string {
+  if (!leads) return `${Math.round(100 / across)}vw`;
+  return index === 0 ? '(min-width: 75rem) 66vw, 100vw' : '(min-width: 75rem) 33vw, 50vw';
+}
+---
+
+<ol
+  class="grid"
+  data-arrangement={arrangement}
+  data-across={across}
+  style={leads ? `--local-lead-rows: ${leadRows}` : undefined}
+  aria-label={label}
+  aria-labelledby={labelledBy}
+>
+  {items.map((item, index) => (
+    <li class="cell" data-lead={leads && index === 0 ? '' : undefined} data-rv>
+      <Card
+        data={item}
+        variant={leads ? (index === 0 ? 'lead' : 'feature') : 'compact'}
+        as={as}
+        priority={priority && index === 0}
+        sizes={sizesFor(index)}
+      />
+    </li>
+  ))}
+</ol>
+
+<style>
+  @layer components {
+    .grid {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--card-gap-y) var(--card-gap-x);
+    }
+
+    .cell {
+      min-width: 0;
+    }
+
+    /*
+     * A card stretched by its row has to fill it, or the lead's cover stops
+     * short of the two cards beside it and the row opens a gap under it.
+     */
+    .cell > :global(*) {
+      height: 100%;
+    }
+
+    /* ── even ────────────────────────────────────────────────────────── */
+
+    @media (width >= 43.75rem) {
+      .grid[data-arrangement='even'][data-across='2'],
+      .grid[data-arrangement='even'][data-across='3'],
+      .grid[data-arrangement='even'][data-across='4'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (width >= 66rem) {
+      .grid[data-arrangement='even'][data-across='3'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid[data-arrangement='even'][data-across='4'] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* ── cases ───────────────────────────────────────────────────────── */
+
+    /*
+     * Between the phone and the wide grid: the lead takes the full row, the
+     * rest sit two across. The lead's cover changes shape for it — that is
+     * Card's business, not this grid's.
+     */
+    @media (width >= 43.75rem) {
+      .grid[data-arrangement='cases'] {
+        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      }
+
+      .grid[data-arrangement='cases'] > .cell {
+        grid-column: span var(--span-half);
+      }
+
+      .grid[data-arrangement='cases'] > .cell[data-lead] {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /*
+     * The wide grid. The lead holds columns 1–8 for as many rows as there are
+     * cards beside it; those cards take 9–12, one to a row. Anything after
+     * them falls below, a third of the width each.
+     */
+    @media (width >= 75rem) {
+      .grid[data-arrangement='cases'] > .cell {
+        grid-column: span var(--span-third);
+      }
+
+      .grid[data-arrangement='cases'] > .cell[data-lead] {
+        grid-column: 1 / span var(--span-media);
+        grid-row: 1 / span var(--local-lead-rows);
+      }
+
+      .grid[data-arrangement='cases'] > .cell[data-lead] + .cell,
+      .grid[data-arrangement='cases'] > .cell[data-lead] + .cell + .cell {
+        grid-column: calc(var(--span-media) + 1) / span var(--span-aside);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+/**
+ * Code — a block of code with what it is and what it does above it.
+ *
+ * It is the one surface on the site that keeps its own ground in both themes:
+ * code is read against dark in every editor it was written in, and following
+ * the page would make it something else.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  /** The language, as a person would say it: "ExtendScript", not "jsx". */
+  lang?: string | undefined;
+  caption?: string | undefined;
+}
+
+const { lang, caption } = Astro.props;
+---
+
+<figure class="code" data-width="wide">
+  {(lang || caption) && (
+    <figcaption class="head">
+      {lang && (
+        <Text as="span" variant="label" tone="muted">
+          {lang}
+        </Text>
+      )}
+      {caption && (
+        <Text as="span" variant="small" tone="muted">
+          {caption}
+        </Text>
+      )}
+    </figcaption>
+  )}
+  <div class="body">
+    <slot />
+  </div>
+</figure>
+
+<style>
+  @layer components {
+    .code {
+      margin: 0;
+      background: var(--code-fill);
+      color: var(--code-ink);
+      border: var(--border-width) solid var(--code-line);
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-inline) var(--space-stack);
+      padding: var(--prose-code-block-pad);
+      border-block-end: var(--border-width) solid var(--code-line);
+      color: var(--code-muted);
+    }
+
+    .body :global(pre) {
+      margin: 0;
+      padding: var(--prose-code-block-pad);
+      overflow-x: auto;
+      font-family: var(--type-family-mono);
+      font-size: var(--prose-code-size);
+      line-height: var(--type-read-line-height);
+    }
+
+    .body :global(code) {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+  }
+</style>

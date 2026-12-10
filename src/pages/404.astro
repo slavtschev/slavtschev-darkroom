@@ -1,13 +1,19 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+import NotFoundMessage from '~/components/sections/NotFoundMessage/NotFoundMessage.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import RowList from '~/components/sections/RowList/RowList.astro';
+import { getNotFound } from '~/lib/pages';
+import { everyPage } from '~/lib/sitemap-pages';
+
+const page = await getNotFound();
+const pages = await everyPage();
 ---
 
-<PageLayout title="Not found" noindex>
-  <Placeholder
-    title="Not found"
-    line="That page is not here. It may have moved, or it may never have existed."
-    parts={['NotFoundMessage, listing every page there is (phases 4 and 5)']}
-    back={{ href: '/', label: 'Work' }}
-  />
+<PageLayout title={page.title} noindex bareTitle={false}>
+  <NotFoundMessage title={page.title} message={page.message} />
+
+  <Section id="site-head" label="The site" note={`${pages.length} pages`} continues>
+    <RowList items={pages} labelledBy="site-head" as="h3" numbered />
+  </Section>
 </PageLayout>

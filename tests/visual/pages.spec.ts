@@ -3,8 +3,10 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * Visual baselines.
  *
- * Every route that exists, at 390, 1440 and 1920, in both themes. Phase 5 adds
- * the case study and the note as those routes appear.
+ * One of every page type, at 390, 1440 and 1920, in both themes: the five
+ * pages that stand alone, plus a case study, a note, a piece and a filtered
+ * board — the four that are one of many, where the first entry stands for the
+ * shape they all share.
  *
  * A baseline is meant to fail the first time a token change moves something, so
  * the change can be looked at and the baseline updated on purpose — never
@@ -28,6 +30,10 @@ const PAGES = [
   { path: '/info', name: 'info' },
   { path: '/notes', name: 'notes' },
   { path: '/404', name: 'not-found' },
+  { path: '/work/case-one', name: 'case-study' },
+  { path: '/notes/note-one', name: 'note' },
+  { path: '/pieces/piece-one', name: 'piece' },
+  { path: '/pieces/type/identity', name: 'pieces-filtered' },
 ] as const;
 
 /*

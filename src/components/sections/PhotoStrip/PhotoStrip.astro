@@ -1,0 +1,68 @@
+---
+/**
+ * PhotoStrip — photographs along one line, each keeping its own shape.
+ *
+ * They sit on a common baseline rather than in equal boxes, so a portrait and
+ * a landscape stand together the way prints do on a shelf.
+ */
+import Media from '~/components/primitives/Media/Media.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import type { Photograph } from '~/lib/content';
+
+interface Props {
+  photographs: readonly Photograph[];
+}
+
+const { photographs } = Astro.props;
+---
+
+<ul class="strip" data-rv>
+  {photographs.map((photograph) => (
+    <li class="frame">
+      <figure class="figure">
+        <Media
+          poster={photograph.data.image}
+          alt={photograph.data.alt}
+          slotLabel="Photo"
+          sizes="(min-width: 43.75rem) 25vw, 50vw"
+        />
+        <figcaption>
+          <Text as="span" variant="label" tone="muted">
+            {photograph.data.series}
+          </Text>
+        </figcaption>
+      </figure>
+    </li>
+  ))}
+</ul>
+
+<style>
+  @layer components {
+    .strip {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-row) var(--space-stack);
+      align-items: end;
+    }
+
+    .frame {
+      min-width: 0;
+    }
+
+    .figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+    }
+
+    @container page (width >= 43.75rem) {
+      .strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+</style>

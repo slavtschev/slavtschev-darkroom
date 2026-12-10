@@ -50,7 +50,11 @@ export default tseslint.config(
     // Build-time scripts and configs run in Node and may log freely.
     files: ['tokens/**/*.mjs', 'scripts/**/*.mjs', '*.config.{js,mjs,ts}'],
     languageOptions: {
-      globals: { ...globals.node },
+      /*
+       * Node, and the browser too: scripts/look.mjs drives a real page, so the
+       * bodies it hands to page.evaluate() run in the browser, in this file.
+       */
+      globals: { ...globals.node, ...globals.browser },
     },
     rules: {
       'no-console': 'off',

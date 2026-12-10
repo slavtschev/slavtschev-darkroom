@@ -122,6 +122,23 @@
       "$type": "raw",
       "$value": "var(--border-hairline)",
       "$description": "Between rows of a list."
+    },
+    "accent": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{size.48}",
+        "$description": "The short rule in a case study's own colour, sitting on a section hairline. It is the one place a brand colour touches the layout."
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.2}",
+        "$description": "Twice a hairline, so it reads as drawn rather than as part of the rule it sits on."
+      },
+      "delay": {
+        "$type": "duration",
+        "$value": "{duration.300}",
+        "$description": "It draws after the label above it has risen, so the two do not compete."
+      }
     }
   },
   "slot": {
@@ -206,6 +223,11 @@
       "$type": "dimension",
       "$value": "{space.8}",
       "$description": "A link's words to its arrow."
+    },
+    "arrow-size": {
+      "$type": "dimension",
+      "$value": "{size.16}",
+      "$description": "An arrow set beside Label text, which has no em size of its own worth following."
     }
   },
   "system": {
@@ -360,6 +382,93 @@
       "$type": "color",
       "$value": "{color.raised}",
       "$description": "Behind an image while it loads, and under a transparent one."
+    }
+  },
+  "case": {
+    "fact-name": {
+      "$type": "dimension",
+      "$value": "{size.88}",
+      "$description": "On a phone a fact reads as a name beside its value, so the names need one width to line up on."
+    },
+    "lesson-index": {
+      "$type": "dimension",
+      "$value": "{row.index}",
+      "$description": "The number column in the list of lessons at the end of a case study. The same column a row's number sits in, so the two lists line up."
+    },
+    "lesson-measure": {
+      "$type": "dimension",
+      "$value": "24em",
+      "$description": "A lesson is one sentence set large. It stops before it becomes a paragraph."
+    }
+  },
+  "prose": {
+    "anchor-gap": {
+      "$type": "dimension",
+      "$value": "{space.96}",
+      "$description": "How far below the top of the window a heading lands when the contents list jumps to it. Enough to clear the header and still look deliberate."
+    },
+    "underline-offset": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "A link in running text is the one place the site underlines. The rule sits clear of the descenders."
+    },
+    "code-size": {
+      "$type": "dimension",
+      "$value": "{type.size.small}",
+      "$description": "Monospace runs large for its size, so code set in a line of text takes the step below it."
+    },
+    "figure-caption-gap": {
+      "$type": "dimension",
+      "$value": "{space.16}",
+      "$description": "A caption sits under what it describes, close enough to belong to it."
+    },
+    "code-block-pad": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "The inset of a code block."
+    }
+  },
+  "quote": {
+    "rule": {
+      "$type": "border",
+      "$value": "{border.strong}",
+      "$description": "The rule beside a quote: ink, because the quote is the page speaking up."
+    }
+  },
+  "code": {
+    "fill": {
+      "$type": "color",
+      "$value": "{color.grey.900}",
+      "$description": "A code block keeps its own dark ground in both themes: code is read against dark everywhere it is written, and following the page would make it something else."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.grey.100}",
+      "$description": "Code, on that ground."
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.grey.400}",
+      "$description": "A comment, and the block\u2019s own label."
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{color.grey.800}",
+      "$description": "The block\u2019s edge and the rule under its head."
+    }
+  },
+  "contents": {
+    "index": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "The number column in a note's contents. Narrower than a row's, because the list sits in an aside."
+    }
+  },
+  "filter": {
+    "target": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "A filter is tapped on a phone, so it carries a target big enough to hit whatever its label is."
     }
   }
 }

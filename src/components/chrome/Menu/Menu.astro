@@ -12,13 +12,14 @@
 import Square from '~/components/primitives/Square/Square.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 import type { NavItem, Settings } from '~/lib/settings';
+import type { Accent } from '~/lib/accent';
 
 interface Props {
   nav: readonly NavItem[];
   settings: Settings;
   current: string | null;
   deep: boolean;
-  accent?: { fill: string; edge: string } | undefined;
+  accent?: Accent | undefined;
 }
 
 const { nav, settings, current, deep, accent } = Astro.props;

@@ -1,16 +1,50 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Placeholder from '~/components/sections/Placeholder/Placeholder.astro';
+import Found from '~/components/islands/Found/Found.astro';
+import ThreeSquares from '~/components/islands/ThreeSquares/ThreeSquares.astro';
+import Section from '~/components/sections/Section/Section.astro';
+import RolesTabs from '~/components/sections/RolesTabs/RolesTabs.astro';
+import ToolList from '~/components/sections/ToolList/ToolList.astro';
+import PhotoStrip from '~/components/sections/PhotoStrip/PhotoStrip.astro';
+import { getInfo } from '~/lib/pages';
+import { getRoles, getTools, getPhotographs } from '~/lib/content';
+
+const info = await getInfo();
+const roles = await getRoles();
+const tools = await getTools();
+const photographs = await getPhotographs();
 ---
 
-<PageLayout title="Info" description="Who made them.">
-  <Placeholder
-    title="Info"
-    line="Found, the three squares, the roles, the tools, and the work outside work."
-    parts={[
-      'Found — the paragraph that finds its own words (phase 6)',
-      'ThreeSquares — Design, Systems, Technology, dragged (phase 6)',
-      'RolesTabs, ToolList, PhotoStrip (phases 3 and 5)',
-    ]}
+<PageLayout title="Info" description={info.seo?.description} bareTitle={false}>
+  <Found parts={info.found.parts} name={info.found.name} role={info.found.role} />
+
+  <ThreeSquares
+    statement={info.threeSquares.statement}
+    phrases={info.threeSquares.phrases}
+    states={info.threeSquares.states}
   />
+
+  <Section
+    id="roles-head"
+    label={info.heads['roles']?.label ?? 'Roles'}
+    note={info.heads['roles']?.note}
+  >
+    <RolesTabs roles={roles} />
+  </Section>
+
+  <Section
+    id="tools-head"
+    label={info.heads['tools']?.label ?? 'Tools'}
+    note={info.heads['tools']?.note}
+  >
+    <ToolList tools={tools} />
+  </Section>
+
+  <Section
+    id="outside-head"
+    label={info.heads['outside']?.label ?? 'Outside work'}
+    note={info.heads['outside']?.note}
+  >
+    <PhotoStrip photographs={photographs} />
+  </Section>
 </PageLayout>

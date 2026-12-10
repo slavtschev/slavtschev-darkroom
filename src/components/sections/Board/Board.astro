@@ -1,0 +1,75 @@
+---
+/**
+ * Board — the pieces, as many across as fit.
+ *
+ * A piece's cover keeps its own shape, so the board is not a grid of equal
+ * boxes: it is a wall of work of different sizes, which is what a body of
+ * pieces actually looks like.
+ *
+ * Each card is a link to the piece's own page. The Viewer island in phase 6
+ * opens that page over the board instead, and puts the same address in the
+ * bar — so the board works, and is shareable, before any of that.
+ */
+import Card from '~/components/patterns/Card/Card.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import type { CardData } from '~/lib/card';
+
+interface Props {
+  items: readonly CardData[];
+  labelledBy?: string | undefined;
+  /** What to say when a filter leaves nothing. */
+  empty?: string;
+}
+
+const { items, labelledBy, empty = 'Nothing of this type yet.' } = Astro.props;
+---
+
+{items.length === 0 ? (
+  <Text as="p" variant="lead" tone="muted">
+    {empty}
+  </Text>
+) : (
+  <ul class="board" aria-labelledby={labelledBy}>
+    {items.map((item, index) => (
+      <li class="cell" data-rv>
+        <Card
+          data={item}
+          variant="piece"
+          as="h3"
+          sizes="(min-width: 66rem) 30vw, (min-width: 43.75rem) 45vw, 100vw"
+          priority={index < 2}
+        />
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  @layer components {
+    .board {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--card-gap-y) var(--card-gap-x);
+      align-items: start;
+    }
+
+    .cell {
+      min-width: 0;
+    }
+
+    @container page (width >= 43.75rem) {
+      .board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container page (width >= 66rem) {
+      .board {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+</style>

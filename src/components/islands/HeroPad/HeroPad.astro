@@ -1,0 +1,78 @@
+---
+/**
+ * HeroPad — the Work hero: a line, and a pad where a drawn stroke is shown
+ * beside the same stroke snapped to a grid. Hand and system.
+ *
+ * This is the static half, and it is the whole page until the island arrives
+ * (CLAUDE.md §7.4). It renders the line and a still of the two strokes; the
+ * custom element in phase 6 upgrades the still into a pad that can be drawn
+ * on. Nothing below needs script to mean what it means.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Slot from '~/components/primitives/Slot/Slot.astro';
+
+interface Props {
+  /** The line, in two tones: the quiet half is the thought under the work. */
+  parts: readonly { text: string; quiet: boolean }[];
+  note?: string | undefined;
+  id?: string | undefined;
+}
+
+const { parts, note, id = 'hero-line' } = Astro.props;
+
+/*
+ * The Display line is "measured to fit the line" (§6.2), and the island does
+ * that properly once it can measure glyphs. Until then the line still has to
+ * fit, so it is fitted here from what is known at build time: how many
+ * characters there are, and how wide the column is — `cqi`, because the page
+ * is a container. The size is clamped to the ends of the Display scale, so a
+ * very long line lands at 44px and wraps rather than running off the page,
+ * and a short one stops at 220px rather than filling the screen.
+ */
+const characters = parts.reduce((total, part) => total + part.text.length, parts.length - 1);
+---
+
+<section class="hero" aria-labelledby={id} style={`--type-fit-characters: ${characters}`}>
+  <Text as="h1" variant="display" id={id} wrap="balance" class="line">
+    {parts.map((part, index) => (
+      <>
+        {index > 0 && ' '}
+        <span class="part" data-quiet={part.quiet ? '' : undefined}>
+          {part.text}
+        </span>
+      </>
+    ))}
+  </Text>
+
+  <div class="pad">
+    <Slot label="Drawn and snapped, side by side" ratio="16 / 9" />
+  </div>
+
+  {note && (
+    <Text as="p" variant="label" tone="muted" class="note">
+      {note}
+    </Text>
+  )}
+</section>
+
+<style>
+  @layer components {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-block);
+    }
+
+    /*
+     * The second half of the line is set in the muted ink, so the sentence
+     * reads as one thing said in two voices rather than as two sentences.
+     */
+    .part[data-quiet] {
+      color: var(--color-muted);
+    }
+
+    .hero :global(.note) {
+      max-width: var(--type-measure-text);
+    }
+  }
+</style>

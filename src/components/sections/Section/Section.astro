@@ -1,0 +1,80 @@
+---
+/**
+ * Section — a labelled part of a page: a head, a hairline, and what it heads.
+ *
+ * Every section on the site opens the same way, so the opening is a component
+ * rather than something each page rebuilds out of a <section>, a SectionHead
+ * and a wrapper div. A page says what the section is and what goes in it
+ * (CLAUDE.md §3.3).
+ */
+import SectionHead from '~/components/patterns/SectionHead/SectionHead.astro';
+import type { Accent } from '~/lib/accent';
+import { accentVars } from '~/lib/accent';
+
+interface Props {
+  label: string;
+  note?: string | undefined;
+  id: string;
+  /** The heading level the label is. */
+  as?: 'h1' | 'h2' | 'h3';
+  /**
+   * This section carries on from the one before it rather than starting a new
+   * idea, so it sits at `space.section-minor` instead of `space.section`
+   * (§6.2).
+   */
+  continues?: boolean;
+  /** A case study's colours, for the short rule drawn on the hairline. */
+  accent?: Accent | undefined;
+}
+
+const { label, note, id, as = 'h2', continues = false, accent } = Astro.props;
+---
+
+<section
+  aria-labelledby={id}
+  data-continues={continues ? '' : undefined}
+  data-accent={accent ? '' : undefined}
+  style={accentVars(accent)}
+>
+  <div class="head-wrap" data-rv>
+    <SectionHead id={id} as={as} label={label} note={note} />
+  </div>
+  <div class="section-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  @layer components {
+    /*
+     * A case study's own colour, in the smallest amount that still reads: a
+     * short rule sitting on the section's hairline. It is drawn, not faded,
+     * so it arrives as a stroke (reference/canvas/CaseTop.dc.html).
+     */
+    section[data-accent] .head-wrap {
+      position: relative;
+    }
+
+    section[data-accent] .head-wrap::after {
+      content: '';
+      position: absolute;
+      inset-block-end: calc(-1 * var(--border-width));
+      inset-inline-start: 0;
+      inline-size: var(--rule-accent-width);
+      block-size: var(--rule-accent-height);
+      background: var(--local-edge-light);
+      transform-origin: left center;
+      transform: scaleX(var(--rule-accent-drawn, 1));
+      transition: transform var(--motion-rise-duration) var(--motion-rise-easing)
+        var(--rule-accent-delay);
+    }
+
+    :global([data-theme='dark']) section[data-accent] .head-wrap::after {
+      background: var(--local-edge-dark);
+    }
+
+    section[data-accent] .head-wrap[data-rv='pre']::after {
+      --rule-accent-drawn: 0;
+    }
+  }
+</style>

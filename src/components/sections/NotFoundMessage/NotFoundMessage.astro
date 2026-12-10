@@ -1,0 +1,53 @@
+---
+/**
+ * NotFoundMessage — what the 404 says before it lists the site.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  title: string;
+  message: string;
+  id?: string;
+}
+
+const { title, message, id = 'not-found' } = Astro.props;
+---
+
+<section class="message" aria-labelledby={id}>
+  <div class="head" data-rv>
+    <Text as="span" variant="label">
+      404
+    </Text>
+    <Text as="span" variant="label" tone="muted">
+      Not found
+    </Text>
+  </div>
+  <div class="words" data-rv>
+    <Text as="h1" variant="title" id={id} measure wrap="balance">
+      {title}
+    </Text>
+    <Text as="p" variant="text" tone="muted" measure>
+      {message}
+    </Text>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-stack);
+      padding-block-end: var(--space-head-gap);
+      border-block-end: var(--rule-head);
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-row);
+      padding-block-start: var(--space-block);
+    }
+  }
+</style>

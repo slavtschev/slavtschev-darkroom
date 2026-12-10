@@ -1,0 +1,62 @@
+---
+/**
+ * BoardPage — the Pieces page, whichever filter is chosen.
+ *
+ * /pieces and /pieces/type/<slug> are the same page looking at a different
+ * slice, so they are one component rather than two routes that drift apart.
+ */
+import PageLayout from '~/layouts/PageLayout.astro';
+import Text from '~/components/primitives/Text/Text.astro';
+import Filters from '~/components/sections/Filters/Filters.astro';
+import Board from '~/components/sections/Board/Board.astro';
+import { boardCards, pieceCount, type Board as BoardData } from '~/lib/pieces';
+
+interface Props {
+  data: BoardData;
+}
+
+const { data } = Astro.props;
+const cards = await boardCards(data.pieces);
+
+const title = data.type ? `Pieces · ${data.type.data.name}` : 'Pieces';
+---
+
+<PageLayout title={title} description="Design pieces, outside the case studies." bareTitle={false}>
+  <section aria-labelledby="pieces-title" class="pieces">
+    <div class="head">
+      <Text as="h1" variant="statement" id="pieces-title">
+        Design Pieces
+      </Text>
+      <Text as="p" variant="label" tone="muted" class="count">
+        {pieceCount(data.count)}
+      </Text>
+    </div>
+
+    <Filters filters={data.filters} />
+
+    <div class="board">
+      <Board items={cards} labelledBy="pieces-title" />
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  @layer layout {
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-inline) var(--space-row);
+      padding-block-end: var(--space-row);
+    }
+
+    .pieces :global(.count) {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board {
+      padding-block-start: var(--space-block);
+    }
+  }
+</style>

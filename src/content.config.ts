@@ -111,7 +111,16 @@ const settings = defineCollection({
 const head = z.object({ label: z.string(), note: z.string().optional() });
 
 const pages = defineCollection({
-  loader: glob({ pattern: '*.json', base: 'src/content/pages' }),
+  /*
+   * The id is the file's name as written. The loader would otherwise slugify
+   * it, turning notFound.json into "not-found" — and CLAUDE.md §5 names these
+   * files, so the file name is the contract, not something derived from it.
+   */
+  loader: glob({
+    pattern: '*.json',
+    base: 'src/content/pages',
+    generateId: ({ entry }) => entry.replace(/\.json$/, ''),
+  }),
   schema: z.object({
     ...state,
     seo,

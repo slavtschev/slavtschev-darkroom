@@ -1,0 +1,71 @@
+---
+/**
+ * Found — the Info hero: a paragraph in the muted ink, with certain words in
+ * the full ink. Those words are the argument; the rest is the sentence they
+ * sit in.
+ *
+ * Nothing here needs script. The island in phase 6 turns the marked words to
+ * ink one after another as the paragraph comes into view; this is that same
+ * paragraph with them already turned, which is also what reduced motion gets
+ * (CLAUDE.md §10.4).
+ *
+ * Which words are found is content, marked in the entry — never guessed from
+ * the text here (§3.1).
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+interface Props {
+  parts: readonly { text: string; found: boolean }[];
+  name: string;
+  role: string;
+  id?: string;
+}
+
+const { parts, name, role, id = 'found' } = Astro.props;
+---
+
+<section class="found" aria-labelledby={id}>
+  <Text as="h1" variant="statement" id={id} class="words" measure>
+    {parts.map((part) => (
+      <span class="part" data-found={part.found ? '' : undefined}>
+        {part.text}
+      </span>
+    ))}
+  </Text>
+
+  <p class="who">
+    <Text as="span" variant="text">
+      {name}
+    </Text>
+    <Text as="span" variant="label" tone="muted">
+      {role}
+    </Text>
+  </p>
+</section>
+
+<style>
+  @layer components {
+    .found {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-block);
+      align-items: flex-start;
+    }
+
+    .found :global(.words) {
+      color: var(--color-muted);
+    }
+
+    .part[data-found] {
+      color: var(--color-ink);
+      transition: color var(--motion-swap-duration) var(--motion-quick-easing);
+    }
+
+    .who {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+    }
+  }
+</style>
