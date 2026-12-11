@@ -7,6 +7,28 @@ system goes here (CLAUDE.md §12).
 
 ## 2026-12-09 — Phase 0 and 1
 
+### Code blocks are one ink, not a syntax palette
+
+Writing the first real note put the first real code block on the site, and axe
+failed it three ways at once.
+
+Two were the block's own head: `Text` carries `data-tone="muted"`, which is
+`--color-muted` and follows the theme, while the block keeps a dark ground in
+both themes. In light mode that is #6B6B6B on #1F1F1F — 3.09:1. The head now
+answers with `--code-muted`, which is 5.0:1 on that ground.
+
+The third was the highlighter. Astro's default Shiki theme painted its own
+background (#24292E) over `--code-fill` and set comments at #6A737D — 3.04:1,
+and nothing in this repo had any say in either, because they arrive as inline
+hex on every token.
+
+Shiki is now set to `css-variables`, so it emits `var(--astro-code-*)` and
+`Code` answers with tokens: `--code-ink` for every token, `--code-muted` for a
+comment. That is how the canvas sets code (Note.dc.html: one colour, the
+comment in #8F8F8F, which is `color.grey.400`, which is `code.muted`) and it
+is §3.8. A highlighter's theme is a second design system arriving uninvited,
+with its own palette and its own contrast failures.
+
 ### A phrase's line break, and the square a line names
 
 Writing Info's real copy turned up two places where the ThreeSquares island

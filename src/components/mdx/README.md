@@ -16,6 +16,12 @@ here.
 | `Stat`    | One number and what it counts                       |
 | `Callout` | An aside that is still part of the argument         |
 
+`Code` has no syntax palette. Shiki is set to `css-variables`, and `Code`
+answers with `--code-ink` for everything and `--code-muted` for a comment, so
+a code block is one ink on its own ground — the canvas's setting (Note.dc.html)
+and §3.8. A highlighter's own theme would be a second design system, with its
+own colours and its own contrast; the default one failed WCAG AA on comments.
+
 `index.ts` re-exports all of them, so a page passes one object to `<Content
 components={…} />` and every body has the same set available.
 

@@ -44,6 +44,25 @@ const { lang, caption } = Astro.props;
       background: var(--code-fill);
       color: var(--code-ink);
       border: var(--border-width) solid var(--code-line);
+
+      /*
+       * What the highlighter paints with. Shiki is set to `css-variables`
+       * (astro.config.mjs), so every token it emits asks for one of these
+       * instead of carrying a hex. Code is one ink and the comment is muted,
+       * as the canvas sets it — the block is part of this system, not a
+       * window onto somebody else's theme.
+       */
+      --astro-code-foreground: var(--code-ink);
+      --astro-code-background: var(--code-fill);
+      --astro-code-token-comment: var(--code-muted);
+      --astro-code-token-constant: var(--code-ink);
+      --astro-code-token-string: var(--code-ink);
+      --astro-code-token-string-expression: var(--code-ink);
+      --astro-code-token-keyword: var(--code-ink);
+      --astro-code-token-parameter: var(--code-ink);
+      --astro-code-token-function: var(--code-ink);
+      --astro-code-token-punctuation: var(--code-ink);
+      --astro-code-token-link: var(--code-ink);
     }
 
     .head {
@@ -54,6 +73,16 @@ const { lang, caption } = Astro.props;
       gap: var(--space-inline) var(--space-stack);
       padding: var(--prose-code-block-pad);
       border-block-end: var(--border-width) solid var(--code-line);
+      color: var(--code-muted);
+    }
+
+    /*
+     * The head's own muted, not the page's. Text carries `data-tone="muted"`,
+     * which is `--color-muted` — right everywhere else, and 3.09:1 here,
+     * because this block keeps a dark ground in both themes while the page's
+     * muted follows the theme. axe caught it on the first real code block.
+     */
+    .head :global([data-tone='muted']) {
       color: var(--code-muted);
     }
 

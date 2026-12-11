@@ -1,30 +1,79 @@
 ---
 slug: note-one
-title: '[Note one]'
+title: 'Vibe Flow: vibe coding in After Effects'
 status: live
-placeholder: true
+placeholder: false
 date: 2026-10-14
-line: '[One line about the note, under twelve words.]'
+line: How I built a localization extension for After Effects by prompting.
 tags:
-  - '[Process]'
-  - '[Motion]'
+  - After Effects
+  - Vibe coding
+  - Localization
 relatedCase: case-one
 seo:
-  description: '[What the note argues, in a sentence.]'
+  description: >-
+    Briefing a model like a developer to build an After Effects localization
+    extension — what it replaced, and the judgement it could not.
 ---
 
-[The opening paragraph. Notes use the shared components only — Figure, Gallery,
-Quote, Code, Stat, Callout — never their own.]
+<Figure
+  alt="The Vibe Flow panel open beside a composition in After Effects, with a list of languages."
+  caption="The extension in After Effects: 1 master, 24 languages."
+/>
 
-## [The first heading]
+## The problem
 
-[The contents list and the reading time are both read off this body, so neither
-is ever typed.]
+Every campaign shipped in one market first, then had to be rebuilt by hand in up
+to 23 more. The deck, the comp and the copy were already final — what broke was
+the last mile: swapping text layers, re-timing captions that ran long in German
+or short in Thai, and re-rendering each version without anything drifting out of
+sync with the master.
 
-## [The second heading]
+That work was repetitive, easy to get wrong under deadline, and not where I
+wanted to spend my attention. It was also exactly the kind of problem a small,
+well-scoped script solves better than a person checking frames by eye.
 
-[A second section, so the contents has something to list.]
+## Building it by prompting
 
-## [The third heading]
+I don't write ExtendScript day to day, so I described the extension the way I'd
+brief a developer: what a comp looks like before localization, what "done" looks
+like after, and the edge cases that actually happen — layers with no translation
+yet, text that overflows its box, captions that need to shift because a language
+runs longer.
 
-[And a third. Replace all of this.]
+The first pass from the model walked every text layer in a composition and
+swapped its source text for the matching string in a language table. That alone
+replaced the slowest part of the job.
+
+<Code lang="ExtendScript" caption="The core of the swap">
+
+```js
+// Swap every text layer in the comp to one language
+for (var i = 1; i <= comp.numLayers; i++) {
+  var layer = comp.layer(i);
+  if (!(layer instanceof TextLayer)) continue;
+  var text = strings[lang][layer.name];
+  if (text) layer.property('Source Text').setValue(text);
+}
+```
+
+</Code>
+
+What the model couldn't do: judge whether a re-timed caption still matched the
+voice in the final mix, or whether a language's line breaks looked intentional.
+That part stayed mine, every time.
+
+<Quote>I care about both the thing and the system behind the thing.</Quote>
+
+## What it did
+
+The extension took one finished comp and a spreadsheet of strings, and returned
+a render queue of every language version with text, timing and captions already
+reconciled. It made the job at least 100% faster.
+
+## What I'd do differently
+
+I'd give it a proper review step from the start instead of adding one after the
+first render went out with an untranslated layer still in English. Prompting
+gets you a working first version fast; it doesn't replace checking the output
+against what "correct" actually means for the job.

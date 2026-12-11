@@ -20,6 +20,19 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'directory' },
+  markdown: {
+    /*
+     * No syntax palette. A highlighter's theme is a second design system
+     * arriving with its own colours and its own dark ground — and its own
+     * contrast: the default one set comments at #6A737D on #24292E, which is
+     * 3.04:1 and fails WCAG AA. The canvas sets code in one ink with the
+     * comment muted (Note.dc.html), which is §3.8 and passes.
+     *
+     * `css-variables` makes Shiki emit `var(--astro-code-*)` instead of hex,
+     * so Code.astro answers with tokens and nothing here holds a colour.
+     */
+    shikiConfig: { theme: 'css-variables' },
+  },
   integrations: [
     mdx(),
     sitemap({

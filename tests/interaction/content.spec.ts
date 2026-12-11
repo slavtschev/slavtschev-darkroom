@@ -76,14 +76,20 @@ test.describe('notes', () => {
   test('are newest first', async ({ page }) => {
     await page.goto('/system');
 
-    const titles = await page
+    /*
+     * By slug, not by title. The order is what is under test, and a slug is
+     * the one part of an entry that is promised to stay put (§4) — titles are
+     * copy, and this asserted two placeholder ones until Dimitar's first real
+     * note replaced one of them.
+     */
+    const links = await page
       .locator(`${CONTENT} .specimen`)
       .filter({ hasText: 'Newest first' })
-      .locator('.row .title')
-      .allTextContents();
+      .locator('a.row')
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute('href')));
 
     /* note-two is dated 2026-11-28, note-one 2026-10-14. */
-    expect(titles).toEqual(['[Note two]', '[Note one]']);
+    expect(links).toEqual(['/notes/note-two', '/notes/note-one']);
   });
 
   test('a card shows a reading time, a row shows the year', async ({ page }) => {

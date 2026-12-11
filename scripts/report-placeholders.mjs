@@ -74,10 +74,26 @@ function findBracket(path, source) {
     return null;
   }
 
+  /*
+   * A frontmatter array (`tags: ['one', 'two']`) and a fenced code block are
+   * both full of brackets that are not copy: `strings[lang][layer.name]` is
+   * indexing, and the first real note had it on the page.
+   */
   const arrayLine = /^\s*[\w-]+\s*:\s*\[.*\]\s*$/;
   const lines = source.split('\n');
-  const i = lines.findIndex((line) => !arrayLine.test(line) && BRACKET.test(line));
-  return i < 0 ? null : { line: i + 1, text: lines[i].trim() };
+  let fenced = false;
+  for (const [index, line] of lines.entries()) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced || arrayLine.test(line)) continue;
+    /* Inline code is not copy either. */
+    if (BRACKET.test(line.replace(/`[^`]*`/g, ''))) {
+      return { line: index + 1, text: line.trim() };
+    }
+  }
+  return null;
 }
 
 /** Every string in a parsed JSON value, keys excluded. */
