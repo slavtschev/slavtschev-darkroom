@@ -1,62 +1,70 @@
 {
   "status": "live",
-  "placeholder": true,
+  "placeholder": false,
   "found": {
     "parts": [
       {
-        "text": "[A paragraph about how the work is ",
+        "text": "A new campaign is approved: one key visual, one line of copy. ",
         "found": false
       },
       {
-        "text": "found",
+        "text": "I design",
         "found": true
       },
       {
-        "text": " rather than decided \u2014 the words that turn to ink are ",
+        "text": " the template before the first file: what stays fixed, what varies, where a person checks. Then 20 markets and 9 formats. Captions re-timed, prices that drop below 50 px, files named campaign_market_format. Scripts run the ",
         "found": false
       },
       {
-        "text": "marked",
+        "text": "workflows,",
         "found": true
       },
       {
-        "text": " here, and nowhere else.]",
+        "text": " the parts that repeat. ",
+        "found": false
+      },
+      {
+        "text": "Not just visuals.",
+        "found": true
+      },
+      {
+        "text": " The 180 files they turn into, each one checked before it leaves.",
         "found": false
       }
     ],
-    "name": "[Dimitar Slavchev]",
-    "role": "[What he does, in a few words.]"
+    "name": "Dimitar Slavchev",
+    "role": "Designer in Sofia."
   },
   "threeSquares": {
     "phrases": {
-      "designSystems": "[Design and systems,\nwhat that makes.]",
-      "systemsTechnology": "[Systems and technology,\nwhat that makes.]",
-      "designTechnology": "[Design and technology,\nwhat that makes.]",
-      "all": "[All three at once,\nwhat that makes.]"
+      "designSystems": "Good work, done by hand.",
+      "systemsTechnology": "Fast, but without direction.",
+      "designTechnology": "Good ideas, made once.",
+      "all": "Good work, made repeatable."
     },
-    "statement": "[The statement that is only ink when all three overlap.]",
+    "statement": "Where all three overlap is where I work.",
     "states": {
-      "all": "[All three overlapping.]",
-      "twoPairs": "[Two pairs crossing, not all three.]",
-      "onePair": "[One pair crossing.]",
-      "none": "[Nothing overlaps. Drag them together.]"
+      "all": "Pull one square away and see what’s left.",
+      "twoPairs": "They touch, but the middle is empty.",
+      "onePair": "The middle needs {missing} too.",
+      "none": "Nothing overlaps. Drag them together."
     }
   },
   "heads": {
     "roles": {
       "label": "Roles",
-      "note": "[Where, and when]"
+      "note": "2018–now · pick one"
     },
     "tools": {
       "label": "Tools",
-      "note": "[What they are for]"
+      "note": "By what they are for"
     },
     "outside": {
       "label": "Outside work",
-      "note": "[What this is]"
+      "note": "Photography"
     }
   },
   "seo": {
-    "description": "[Who he is and how he works.]"
+    "description": "Dimitar Slavchev — designer in Sofia. Where design, systems and technology overlap is where the work gets made repeatable."
   }
 }

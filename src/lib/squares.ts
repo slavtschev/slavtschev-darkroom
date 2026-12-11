@@ -91,6 +91,38 @@ export function arrange(spots: readonly Spot[]): Arrangement {
   return { pairs, all, crossing: pairs.filter(Boolean).length };
 }
 
+/**
+ * A phrase in its two parts: what it is, then what that makes.
+ *
+ * §7.4: "they break after the comma". The break belongs to the phrase, not to
+ * whoever types it — a newline in an entry would be layout living in content,
+ * which §3.1 forbids — so it is worked out here, from the first comma. A
+ * phrase with no comma is one part.
+ */
+export function partsOf(text: string): string[] {
+  const at = text.indexOf(',');
+  if (at < 0) return [text];
+  return [text.slice(0, at + 1), text.slice(at + 1).trim()].filter(Boolean);
+}
+
+/**
+ * The line for this arrangement, with `{missing}` filled in.
+ *
+ * With one pair crossing, the canvas names the square that would complete the
+ * middle — "The middle needs technology too." — because that is the one
+ * instruction the arrangement can actually give. The words stay in content;
+ * only the name is worked out here, from the pair that is crossing.
+ */
+export function lineFor(made: Arrangement, states: Record<string, string>): string {
+  const words = states[stateOf(made)] ?? '';
+  if (!words.includes('{missing}')) return words;
+  const crossing = made.pairs.findIndex(Boolean);
+  const pair = PAIRS[crossing];
+  if (!pair) return words.replace('{missing}', '');
+  const third = ([0, 1, 2] as Which[]).find((which) => !pair.of.includes(which as never));
+  return words.replace('{missing}', NAMES[third ?? 0].toLowerCase());
+}
+
 /** Which of the four lines describes this arrangement. */
 export function stateOf({ all, crossing }: Arrangement): 'all' | 'twoPairs' | 'onePair' | 'none' {
   if (all) return 'all';

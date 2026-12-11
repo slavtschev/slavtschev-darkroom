@@ -7,6 +7,27 @@ system goes here (CLAUDE.md §12).
 
 ## 2026-12-09 — Phase 0 and 1
 
+### A phrase's line break, and the square a line names
+
+Writing Info's real copy turned up two places where the ThreeSquares island
+had quietly made content do its job.
+
+**The break after the comma.** §7.4 says a phrase breaks after its comma. The
+island did not do that: it split on a newline the entry had to contain, which
+is layout living in content (§3.1) — and since nothing turned that newline
+into a break, it only ever affected measurement. The phrases wrapped wherever
+the box allowed. `partsOf` now splits on the first comma, for both measuring
+and setting, and entries hold plain sentences.
+
+**The line with one pair crossing.** The canvas names the square that would
+complete the middle: "The middle needs technology too." The entry held one
+fixed string, so that was lost. `states.onePair` now takes `{missing}`, filled
+from the crossing pair. The words are still content; only the name is worked
+out.
+
+Both are small, but they are the difference between the phrases looking
+considered and looking arbitrary — which is the whole point of the island.
+
 ### Node 26.15.0 (LTS), not the installed 22.17.0
 
 Astro 7 requires Node `>=22.23.4`. The machine has 22.17.0, which Astro refuses to

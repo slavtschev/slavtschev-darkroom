@@ -19,8 +19,10 @@ keyboard path and the phrase fitting arrive in phase 6 (§7.4).
 | `states`    | `Record<string, string>` | —                 |
 | `id`        | `string`                 | `'three-squares'` |
 
-A phrase breaks after its comma, so the entry writes the break as a newline
-and the CSS keeps it (`white-space: pre-line`).
+A phrase breaks after its comma — what it is, then what that makes. The break
+is the component's, not the writer's: `partsOf` splits on the first comma and
+sets each part on its own line. An entry writes a plain sentence, because a
+newline in content would be layout living in content (§3.1).
 
 ## Upgraded
 
@@ -55,7 +57,13 @@ ever said only on the stage. The copies on it are `aria-hidden`.
 | all three   | `states.all`      | ink           |
 | two pairs   | `states.twoPairs` | muted         |
 | one pair    | `states.onePair`  | muted         |
-| none        | `states.none`     | muted         |
+
+`states.onePair` may contain `{missing}`, which is replaced by the name of the
+square that would complete the middle — "The middle needs technology too." It
+is the one instruction an arrangement can actually give, so it names a square
+rather than describing the shape. Worked out from the crossing pair; the words
+stay in the entry.
+| none | `states.none` | muted |
 
 ## Accessibility
 

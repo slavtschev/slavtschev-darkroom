@@ -17,7 +17,7 @@
  * only there.
  */
 import Text from '~/components/primitives/Text/Text.astro';
-import { NAMES, PAIRS, U, V, arrange, atRest, stateOf, styleOf } from '~/lib/squares';
+import { NAMES, PAIRS, U, V, arrange, atRest, lineFor, partsOf, styleOf } from '~/lib/squares';
 
 interface Props {
   statement: string;
@@ -31,7 +31,7 @@ const { statement, phrases, states, id = 'three-squares' } = Astro.props;
 
 const spots = atRest();
 const made = arrange(spots);
-const line = states[stateOf(made)] ?? '';
+const line = lineFor(made, states);
 
 /* The phrase in the middle is the one the statement is about, so it is the
    one shown on the stage at rest; the pairs' own phrases are underneath it. */
@@ -94,7 +94,9 @@ const middle = made.all;
         data-on={middle ? '' : undefined}
         style={middle ? styleOf(middle) : undefined}
       >
-        {phrases['all']}
+        {partsOf(phrases['all'] ?? '').map((part) => (
+          <span>{part}</span>
+        ))}
       </p>
     </div>
 
@@ -232,6 +234,10 @@ const middle = made.all;
       white-space: pre-line;
       overflow: hidden;
       color: var(--color-muted);
+    }
+
+    .phrase span {
+      display: block;
     }
 
     /* In the middle the ground is Signal, so the words are the surface. */

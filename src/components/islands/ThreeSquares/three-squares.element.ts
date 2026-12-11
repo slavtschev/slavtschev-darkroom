@@ -29,6 +29,8 @@ import {
   atRest,
   bands,
   hold,
+  lineFor,
+  partsOf,
   settle,
   stateOf,
   styleOf,
@@ -47,7 +49,7 @@ type Measure = (text: string, width: number) => number;
  * each part wraps on its own, which is why this counts them separately.
  */
 function linesOf(text: string, width: number, measure: Measure): number {
-  const parts = text.split('\n');
+  const parts = partsOf(text);
   let total = 0;
   for (const part of parts) {
     const n = measure(part, width);
@@ -312,7 +314,7 @@ class ThreeSquaresElement extends HTMLElement {
     this.#paint(made);
 
     this.#section?.toggleAttribute('data-all', Boolean(made.all));
-    const words = this.#states[state];
+    const words = lineFor(made, this.#states);
     if (this.#line && words) this.#line.textContent = words;
 
     if (announce) say(this.#region, this.#sentence(made, state));
@@ -358,7 +360,14 @@ class ThreeSquaresElement extends HTMLElement {
         return;
       }
 
-      node.textContent = text;
+      /* Two lines, as the phrase is written: what it is, then what it makes. */
+      node.replaceChildren(
+        ...partsOf(text).map((part) => {
+          const span = document.createElement('span');
+          span.textContent = part;
+          return span;
+        }),
+      );
       show(node, where);
     };
 

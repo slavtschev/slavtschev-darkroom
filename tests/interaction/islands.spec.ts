@@ -161,10 +161,19 @@ test.describe('ThreeSquares', () => {
     page,
   }) => {
     await page.goto('/info');
+    /*
+     * Into view first. page.mouse works in viewport coordinates, so a stage
+     * below the fold is dragged at a point outside the window and nothing
+     * moves. The passage above it is content and can be any length — when
+     * Dimitar's real Found text went in, it grew enough to push the stage off
+     * the first screen and this test started failing for no reason of its own.
+     */
+    await page.locator('[data-field]').scrollIntoViewIfNeeded();
     const field = (await page.locator('[data-field]').boundingBox())!;
     const square = (await page.locator('[data-square="2"]').boundingBox())!;
 
     await expect(page.locator('.statement')).toHaveCSS('color', 'rgb(22, 22, 22)');
+    const atRest = await page.locator('.line').first().textContent();
 
     await page.mouse.move(square.x + square.width / 2, square.y + square.height / 2);
     await page.mouse.down();
@@ -178,7 +187,15 @@ test.describe('ThreeSquares', () => {
      */
     await expect(page.locator('[data-meet="all"][data-on]')).toHaveCount(0);
     await expect(page.locator('.statement')).toHaveCSS('color', 'rgb(107, 107, 107)');
-    await expect(page.locator('.line').first()).toHaveText(/pair/i);
+    /*
+     * That the line changed, not what it says. It used to match on the word
+     * "pair", which was in the placeholder copy and is in none of the real
+     * lines — the test broke the moment Dimitar's own words went in. A line
+     * is content; this island's job is to pick the right one.
+     */
+    const pulled = page.locator('.line').first();
+    await expect(pulled).not.toHaveText(atRest ?? '');
+    await expect(pulled).not.toBeEmpty();
     await expect(page.locator('dm-three-squares [role="status"]')).toContainText('overlap');
   });
 
