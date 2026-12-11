@@ -34,19 +34,33 @@ const { title, client, year, line, formats, slides } = entry.data;
 
 const facts = [client, type?.data.name, year].filter((v): v is string => Boolean(v));
 const factNames = ['Client', 'Type', 'Year'];
+
+/* A slide is linkable, so the strip works before the script does. */
+const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
 ---
 
 <dm-viewer class="host" data-slide-count={slides.length}>
   <article class="viewer" aria-labelledby="piece-title">
+    {/*
+      One way out, not two. The canvas gives the viewer a single Close at the
+      top right — an outline square, the word, and the cross — and nothing
+      else; a second "All pieces" beside it was mine, and it made the reader
+      choose between two doors to the same room.
+
+      It is a link, not a button, because this markup is also the whole of
+      /pieces/<slug>: with no script there is no dialog to close, only a
+      board to go back to, and a link is the honest control for that. Once
+      the island has it and the viewer is over the board, the element
+      answers the click and closes instead.
+    */}
     <div class="head">
       <Text as="span" variant="label">
         Piece
       </Text>
-      <a class="back" href={backHref}>
-        <Icon name="arrow-left" size="var(--link-arrow-size)" />
-        <Text as="span" variant="label" tone="muted">
-          All pieces
-        </Text>
+      <a class="close" href={backHref} data-close>
+        <span class="close-mark" aria-hidden="true"></span>
+        <span class="close-word">Close</span>
+        <Icon name="close" size="var(--viewer-icon)" />
       </a>
     </div>
 
@@ -74,6 +88,7 @@ const factNames = ['Client', 'Type', 'Year'];
         {slides.map((slide, index) => (
           <div
             class="slide"
+            id={slideId(index)}
             data-slide
             data-rv
             role="group"
@@ -94,6 +109,37 @@ const factNames = ['Client', 'Type', 'Year'];
         ))}
       </div>
 
+      {/*
+        The strip under the piece: every slide at 48px, the one showing
+        marked. With no script each is a link down the page to the slide
+        itself, which is already there; with the island they step the
+        stage. Either way the whole piece is visible at a glance, which is
+        what the canvas puts here and what was missing.
+      */}
+      {slides.length > 1 && (
+        <div class="strip" role="group" aria-label="Slides">
+          {slides.map((slide, index) => (
+            <a
+              class="thumb"
+              href={`#${slideId(index)}`}
+              data-thumb
+              data-to={index}
+              aria-label={`Slide ${index + 1}`}
+              aria-current={index === 0 ? 'true' : undefined}
+            >
+              <Media
+                poster={slide.media}
+                alt=""
+                ratio="1 / 1"
+                slotLabel=""
+                sizes="48px"
+                fit="cover"
+              />
+            </a>
+          ))}
+        </div>
+      )}
+
       {slides.length > 1 && (
         /*
          * The stepper is hidden until its script runs. With no script every
@@ -101,15 +147,22 @@ const factNames = ['Client', 'Type', 'Year'];
          * pictures of one thing; a prev/next pair that did nothing would not be.
          */
         <div class="step" data-step hidden>
-          <button type="button" class="arrow" data-go="-1" aria-label="Previous slide">
-            <Icon name="arrow-left" size="var(--link-arrow-size)" />
-          </button>
           <p class="counter" data-counter>
             <span data-at-label>01</span> / {String(slides.length).padStart(2, '0')}
           </p>
-          <button type="button" class="arrow" data-go="1" aria-label="Next slide">
-            <Icon name="arrow-right" size="var(--link-arrow-size)" />
-          </button>
+          {/*
+            The pair is one control drawn twice: two 48px squares sharing a
+            hairline, as the canvas has them, which is why the second is
+            pulled back by exactly that hairline rather than given a gap.
+          */}
+          <div class="arrows">
+            <button type="button" class="arrow" data-go="-1" aria-label="Previous slide">
+              <Icon name="arrow-left" size="var(--viewer-icon)" />
+            </button>
+            <button type="button" class="arrow" data-go="1" aria-label="Next slide">
+              <Icon name="arrow-right" size="var(--viewer-icon)" />
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -173,16 +226,45 @@ const factNames = ['Client', 'Type', 'Year'];
       border-block-end: var(--rule-head);
     }
 
-    .back {
+    /*
+     * Close: the outline square, the word, the cross. The square is the
+     * same mark Square draws for "this one" elsewhere, here left open —
+     * the canvas puts it before the word so the control reads as part of
+     * the system rather than as a dialog's furniture.
+     */
+    .close {
       display: inline-flex;
       align-items: center;
-      gap: var(--link-arrow-gap);
-      color: var(--color-muted);
+      gap: var(--space-inline);
+      min-block-size: var(--viewer-control-size);
+      color: var(--color-ink);
       white-space: nowrap;
     }
 
-    .back :global(svg) {
-      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    .close-mark {
+      inline-size: var(--square-size);
+      block-size: var(--square-size);
+      border: var(--border-hairline);
+    }
+
+    .close-word {
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-small-line-height);
+    }
+
+    .close :global(svg),
+    .close-mark {
+      transition:
+        border-color var(--motion-quick-duration) var(--motion-quick-easing),
+        background-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .close:hover .close-mark,
+    .close:focus-visible .close-mark {
+      background: var(--color-signal);
+      border-color: var(--color-signal);
     }
 
     .back:hover :global(svg),
@@ -252,23 +334,79 @@ const factNames = ['Client', 'Type', 'Year'];
       display: none;
     }
 
+    /*
+     * Counter on the left, the pair on the right — the canvas's order. The
+     * arrows were loose marks with the count between them, which read as
+     * three controls rather than one count and one control.
+     */
     .step {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: var(--space-row);
       padding-block-start: var(--space-row);
+    }
+
+    .arrows {
+      display: flex;
+    }
+
+    /* Two squares sharing one hairline, so they are one object. */
+    .arrows .arrow + .arrow {
+      margin-inline-start: calc(-1 * var(--border-width));
     }
 
     .arrow {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: var(--space-inline);
-      border: 0;
+      inline-size: var(--viewer-control-size);
+      block-size: var(--viewer-control-size);
+      padding: 0;
+      border: var(--border-hairline);
       background: none;
       color: var(--color-ink);
       cursor: pointer;
+    }
+
+    .arrow:hover,
+    .arrow:focus-visible {
+      border-color: var(--color-ink);
+    }
+
+    /*
+     * The strip: every slide, the one showing marked by the Signal rule
+     * under it. It scrolls rather than wraps, so the piece keeps one line
+     * of thumbnails however many slides it has.
+     */
+    .strip {
+      display: flex;
+      gap: var(--space-inline);
+      margin-block-start: var(--space-row);
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: thin;
+    }
+
+    .thumb {
+      flex: none;
+      display: block;
+      inline-size: var(--viewer-control-size);
+      border-block-end: var(--border-hairline);
+      opacity: var(--viewer-thumb-rest);
+      transition:
+        opacity var(--motion-quick-duration) var(--motion-quick-easing),
+        border-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .thumb:hover,
+    .thumb:focus-visible {
+      opacity: 1;
+    }
+
+    .thumb[aria-current='true'] {
+      opacity: 1;
+      border-block-end-color: var(--color-signal);
     }
 
     .arrow[disabled] {

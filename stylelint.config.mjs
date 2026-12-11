@@ -47,6 +47,19 @@ export default {
   plugins: ['stylelint-declaration-strict-value'],
   overrides: [
     {
+      /*
+       * A @font-face block names a literal family and a literal weight:
+       * that is what the at-rule is for, and there is no token that could
+       * stand in without making the declaration circular. The file holds
+       * nothing else.
+       */
+      files: ['src/styles/fonts.css'],
+      rules: {
+        'scale-unlimited/declaration-strict-value': null,
+        'font-family-name-quotes': null,
+      },
+    },
+    {
       files: ['**/*.astro'],
       customSyntax: 'postcss-html',
     },

@@ -40,7 +40,13 @@ const { title, description, noindex = false, accent, bareTitle = false } = Astro
        * about the viewport (CLAUDE.md §6.2: container queries first).
        */
       container: page / inline-size;
-      padding-block: var(--space-section-minor) var(--space-section);
+
+      /*
+       * Nothing at the end. §6.2 puts a section gap before the footer and
+       * the footer is the thing that holds it; padding here as well made
+       * every page on the site close on two of them.
+       */
+      padding-block: var(--space-section-minor) 0;
     }
   }
 </style>

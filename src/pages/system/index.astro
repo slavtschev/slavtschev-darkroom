@@ -44,7 +44,7 @@ import Contents from '~/components/sections/Contents/Contents.astro';
 import Filters from '~/components/sections/Filters/Filters.astro';
 import ToolList from '~/components/sections/ToolList/ToolList.astro';
 import PhotoStrip from '~/components/sections/PhotoStrip/PhotoStrip.astro';
-import RolesTabs from '~/components/sections/RolesTabs/RolesTabs.astro';
+import RolesTabs from '~/components/islands/RolesTabs/RolesTabs.astro';
 import NotFoundMessage from '~/components/sections/NotFoundMessage/NotFoundMessage.astro';
 import type { CardData } from '~/lib/card';
 import {
@@ -694,7 +694,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
       <SystemSpecimen
         name="RolesTabs"
         line="Every role, complete and in order. The tab behaviour is the enhancement, not the mechanism."
-        path="src/components/sections/RolesTabs/README.md"
+        path="src/components/islands/RolesTabs/README.md"
       >
         <SystemCase caption={`${roles.length} roles`} wide span={1}>
           <RolesTabs roles={roles} />

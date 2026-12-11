@@ -28,12 +28,12 @@
     "title": {
       "$type": "dimension",
       "$value": "{type.size.statement}",
-      "$description": "A card's name. Statement, per CLAUDE.md \u00a77.3."
+      "$description": "A card's name. Statement, per CLAUDE.md §7.3."
     },
     "title-lead": {
       "$type": "dimension",
       "$value": "{type.size.statement}",
-      "$description": "The lead card's name. The brief says Statement (\u00a77.3); the canvas sets it larger, up to 64px. Change this one value to follow the canvas instead \u2014 nothing in the component has to move."
+      "$description": "The lead card's name. The brief says Statement (§7.3); the canvas sets it larger, up to 64px. Change this one value to follow the canvas instead — nothing in the component has to move."
     },
     "line": {
       "$type": "dimension",
@@ -240,7 +240,7 @@
       "width": {
         "$type": "dimension",
         "$value": "{size.24}",
-        "$description": "One half of a /system colour swatch \u2014 the pair shows light and dark."
+        "$description": "One half of a /system colour swatch — the pair shows light and dark."
       },
       "height": {
         "$type": "dimension",
@@ -381,7 +381,7 @@
     "weight": {
       "$type": "fontWeight",
       "$value": "{type.weight.regular}",
-      "$description": "Small is set at 500 for links and 400 for years (CLAUDE.md \u00a76.2). Meta is the years half, so it takes the lighter one."
+      "$description": "Small is set at 500 for links and 400 for years (CLAUDE.md §6.2). Meta is the years half, so it takes the lighter one."
     }
   },
   "media": {
@@ -456,12 +456,12 @@
     "muted": {
       "$type": "color",
       "$value": "{color.grey.400}",
-      "$description": "A comment, and the block\u2019s own label."
+      "$description": "A comment, and the block’s own label."
     },
     "line": {
       "$type": "color",
       "$value": "{color.grey.800}",
-      "$description": "The block\u2019s edge and the rule under its head."
+      "$description": "The block’s edge and the rule under its head."
     }
   },
   "contents": {
@@ -494,7 +494,7 @@
     "swap": {
       "$type": "duration",
       "$value": "{duration.240}",
-      "$description": "One word crossing into the next. The 240ms a phrase swapping takes everywhere on the site (\u00a76.2, motion.settle)."
+      "$description": "One word crossing into the next. The 240ms a phrase swapping takes everywhere on the site (§6.2, motion.settle)."
     },
     "hold": {
       "$type": "duration",
@@ -537,6 +537,21 @@
       "$type": "dimension",
       "$value": "{space.24}",
       "$description": "The gutter between the stage and the text column, and inside that column."
+    },
+    "control-size": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "The square of a viewer control: an arrow box, a thumbnail. Forty-eight, as the canvas draws them (Work.dc.html)."
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": "{size.14}",
+      "$description": "The mark inside a viewer control. Small against the box, so the box reads as the target."
+    },
+    "thumb-rest": {
+      "$type": "number",
+      "$value": 0.5,
+      "$description": "How far back a thumbnail that is not the one showing sits. The strip reads as one row with one of them chosen."
     }
   },
   "pad": {
@@ -553,7 +568,7 @@
     "pen": {
       "$type": "dimension",
       "$value": "24px",
-      "$description": "The pen: the Signal square that follows the pointer over the pad. In pad units \u2014 one px inside the viewBox is one unit."
+      "$description": "The pen: the Signal square that follows the pointer over the pad. In pad units — one px inside the viewBox is one unit."
     },
     "invite-size": {
       "$type": "dimension",
@@ -576,6 +591,23 @@
       "$type": "dimension",
       "$value": "{size.15}",
       "$description": "A phrase on the stage. Smaller than Small: it is a caption on a diagram, and the same words are set properly in the list beside it."
+    }
+  },
+  "roles": {
+    "mark-column": {
+      "$type": "dimension",
+      "$value": "{size.28}",
+      "$description": "The column holding a role's number, or the square that replaces it when the role is the one open."
+    },
+    "rise": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "How far a chosen role's words rise as they arrive (About.dc.html)."
+    },
+    "step": {
+      "$type": "duration",
+      "$value": "30ms",
+      "$description": "Between one line of a role and the next, as they rise."
     }
   }
 }

@@ -21,10 +21,13 @@
   <slot />
 
   <dialog class="layer" data-layer aria-label="Piece">
+    {/*
+      No close of its own. The piece fetched into the sheet brings one — the
+      canvas puts a single Close at the top right of the viewer and nothing
+      beside it, and a second one floating over the layer made two doors out
+      of one room. The layer answers that one instead.
+    */}
     <div class="sheet" data-sheet></div>
-    <button type="button" class="close" data-close aria-label="Close">
-      <span class="cross" aria-hidden="true"></span>
-    </button>
   </dialog>
 </dm-viewer-layer>
 
@@ -74,55 +77,6 @@
       overflow: hidden;
     }
 
-    /* The one button on the layer, where the eye starts: top right, square. */
-    .close {
-      position: absolute;
-      inset-block-start: var(--space-block);
-      inset-inline-end: var(--grid-side);
-      inline-size: var(--viewer-close-size);
-      block-size: var(--viewer-close-size);
-      display: grid;
-      place-items: center;
-      padding: 0;
-      border: var(--border-hairline);
-      background: var(--color-surface);
-      color: var(--color-ink);
-      cursor: pointer;
-      transition:
-        border-color var(--motion-quick-duration) var(--motion-quick-easing),
-        color var(--motion-quick-duration) var(--motion-quick-easing);
-    }
-
-    .close:hover,
-    .close:focus-visible {
-      border-color: var(--color-ink);
-    }
-
-    /* Two hairlines crossed, so the mark is the same weight as the layout. */
-    .cross {
-      position: relative;
-      display: block;
-      inline-size: var(--viewer-cross-size);
-      block-size: var(--viewer-cross-size);
-    }
-
-    .cross::before,
-    .cross::after {
-      content: '';
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline: 0;
-      border-block-start: var(--border-strong);
-    }
-
-    .cross::before {
-      transform: rotate(45deg);
-    }
-
-    .cross::after {
-      transform: rotate(-45deg);
-    }
-
     /* It arrives from the board, so it grows the last little way into place. */
     .layer[open] .sheet {
       animation: layer-in var(--motion-settle-duration) var(--motion-page-easing);
@@ -138,10 +92,6 @@
     @media (prefers-reduced-motion: reduce) {
       .layer[open] .sheet {
         animation: none;
-      }
-
-      .close {
-        transition: none;
       }
     }
   }

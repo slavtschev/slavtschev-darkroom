@@ -51,7 +51,21 @@ test.describe('with no script at all', () => {
       await expect(slide).toHaveCSS('visibility', 'visible');
     }
     await expect(page.locator('[data-step]')).toBeHidden();
-    await expect(page.locator('.back')).toBeVisible();
+
+    /*
+     * One way out, and it is a link: with no script there is no dialog to
+     * close, only the board to go back to.
+     */
+    const close = page.locator('[data-close]');
+    await expect(close).toHaveCount(1);
+    await expect(close).toBeVisible();
+    await expect(close).toHaveAttribute('href', '/pieces');
+
+    /* The strip is links to the slides, which are all already on the page. */
+    const thumbs = page.locator('[data-thumb]');
+    expect(await thumbs.count()).toBe(await slides.count());
+    const first = await thumbs.first().getAttribute('href');
+    await expect(page.locator(`${first}`)).toHaveAttribute('data-slide', '');
   });
 
   test('the filters are links to pages that exist', async ({ page }) => {
@@ -214,6 +228,43 @@ test.describe('ThreeSquares', () => {
   });
 });
 
+test.describe('RolesTabs', () => {
+  test('the roles are tabs: one open, arrows walk them, one tab stop', async ({ page }) => {
+    await page.goto('/info');
+
+    const rows = page.locator('[data-row]');
+    const panels = page.locator('[data-panel]');
+    const count = await rows.count();
+    expect(count).toBeGreaterThan(1);
+
+    /* It opens on the role being done now, and only that panel is shown. */
+    await expect(page.locator('[data-panel]:not([hidden])')).toHaveCount(1);
+    const opened = Number(await page.locator('dm-roles').getAttribute('data-open'));
+    await expect(rows.nth(opened)).toHaveAttribute('aria-selected', 'true');
+    await expect(panels.nth(opened)).toBeVisible();
+
+    /* Picking one shows its words and marks its row. */
+    await rows.first().click();
+    await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(panels.first()).toBeVisible();
+    await expect(panels.nth(opened)).toBeHidden();
+
+    /* One tab stop: the chosen row. The arrows reach the rest. */
+    expect(await rows.evaluateAll((all) => all.filter((row) => row.tabIndex === 0).length)).toBe(1);
+
+    await rows.first().press('ArrowDown');
+    await expect(rows.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(rows.nth(1)).toBeFocused();
+
+    await rows.nth(1).press('End');
+    await expect(rows.nth(count - 1)).toHaveAttribute('aria-selected', 'true');
+
+    /* And it wraps, the way the canvas walks them. */
+    await rows.nth(count - 1).press('ArrowDown');
+    await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
 test.describe('the viewer over the board', () => {
   test('opens a piece, steps it, and gives the card back its focus', async ({ page }) => {
     await page.goto('/pieces');
@@ -296,6 +347,33 @@ test.describe('the viewer over the board', () => {
     await page.goBack();
     await expect(page.locator('dialog[data-layer]')).toBeHidden();
     await expect(page).toHaveURL(/\/pieces$/);
+  });
+});
+
+test.describe('the piece viewer', () => {
+  test('the strip steps the stage, and the arrows are one pair', async ({ page }) => {
+    await page.goto('/pieces/piece-one');
+
+    const stage = page.locator('[data-slides]');
+    const thumbs = page.locator('[data-thumb]');
+    await expect(stage).toHaveAttribute('data-at', '0');
+    await expect(thumbs.first()).toHaveAttribute('aria-current', 'true');
+
+    /* A thumbnail steps the stage rather than jumping the page to the slide. */
+    await thumbs.nth(1).click();
+    await expect(stage).toHaveAttribute('data-at', '1');
+    await expect(thumbs.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(thumbs.first()).not.toHaveAttribute('aria-current', 'true');
+    expect(new URL(page.url()).hash).toBe('');
+
+    /* The arrows are two boxes sharing one hairline: they touch exactly. */
+    const arrows = page.locator('.arrows .arrow');
+    await expect(arrows).toHaveCount(2);
+    const boxes = await arrows.evaluateAll((all) => all.map((a) => a.getBoundingClientRect()));
+    expect(boxes[1]!.left - boxes[0]!.right).toBeCloseTo(-1, 0);
+
+    await arrows.first().click();
+    await expect(stage).toHaveAttribute('data-at', '0');
   });
 });
 

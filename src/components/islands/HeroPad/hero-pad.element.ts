@@ -49,6 +49,51 @@ class HeroPadElement extends HTMLElement {
   #clear: HTMLButtonElement | null = null;
   /** Where the keyboard's pen is, between presses. */
   #caret: Point = [CELL, H / 2];
+  /** Kept for measuring the hero line; making one per call is wasteful. */
+  #paper: CanvasRenderingContext2D | null = null;
+
+  /**
+   * §6.2: the Display line is measured to fit, and sized by its island.
+   * This is that measurement. The page ships with an estimate from the
+   * character count, which is all CSS can know; here the glyphs are
+   * measured on a canvas and the estimate is replaced by the real width of
+   * the longest line, in em. It is a ratio, so it holds at every width and
+   * needs taking only once — and again when the webfont lands, because
+   * until then the fallback's glyphs are the ones being measured.
+   */
+  #fitLine(): void {
+    const hero = this.closest<HTMLElement>('.hero');
+    const parts = hero ? [...hero.querySelectorAll<HTMLElement>('[data-part]')] : [];
+    const line = parts[0]?.parentElement;
+    if (!hero || !line) return;
+
+    const paper = (this.#paper ??= document.createElement('canvas').getContext('2d'));
+    if (!paper) return;
+
+    const style = getComputedStyle(line);
+    const PROBE = 100;
+    paper.font = `${style.fontWeight} ${PROBE}px ${style.fontFamily}`;
+
+    /* Tracking is a length at the current size; as em it is size-free. */
+    const size = Number.parseFloat(style.fontSize) || 1;
+    const tracking = (Number.parseFloat(style.letterSpacing) || 0) / size;
+
+    let widest = 0;
+    let characters = 0;
+    for (const part of parts) {
+      const words = part.textContent?.trim() ?? '';
+      if (!words) continue;
+      const em = paper.measureText(words).width / PROBE + tracking * (words.length - 1);
+      if (em > widest) {
+        widest = em;
+        characters = words.length;
+      }
+    }
+    if (widest <= 0 || characters <= 0) return;
+
+    hero.style.setProperty('--type-fit-characters', String(characters));
+    hero.style.setProperty('--type-fit-ratio', String(widest / characters));
+  }
 
   connectedCallback(): void {
     this.#hand = this.querySelector('[data-sheet="hand"]');
@@ -68,6 +113,9 @@ class HeroPadElement extends HTMLElement {
     });
 
     this.#findPen();
+    this.#fitLine();
+    /* Satoshi arriving changes every width, so measure again once it has. */
+    document.fonts?.ready.then(() => this.#fitLine());
     this.dataset['live'] = '';
 
     /*
@@ -239,7 +287,7 @@ class HeroPadElement extends HTMLElement {
     this.#placePen(this.#caret);
     this.#handInk?.setAttribute('d', this.#example.hand);
     this.#sysInk?.setAttribute('d', this.#example.system);
-    if (this.#clear) this.#clear.hidden = true;
+    this.removeAttribute('data-drawn');
     say(this.#region, 'The pad is clear.');
   }
 
@@ -277,7 +325,7 @@ class HeroPadElement extends HTMLElement {
     /* Subpaths: one `d` carries every line, so the pads stay two elements. */
     this.#handInk.setAttribute('d', hand.join(' '));
     this.#sysInk.setAttribute('d', system.join(' '));
-    if (this.#clear) this.#clear.hidden = false;
+    this.setAttribute('data-drawn', '');
 
     if (!announce) return;
 

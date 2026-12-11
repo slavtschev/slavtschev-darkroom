@@ -4,7 +4,7 @@
       "sans": {
         "$type": "fontFamily",
         "$value": "Satoshi, system-ui, -apple-system, 'Segoe UI', sans-serif",
-        "$description": "The self-hosting licence for Satoshi is unconfirmed (CLAUDE.md \u00a72). Until it is, the stack falls through to system-ui on its own. Dropping Satoshi is an edit to this one line."
+        "$description": "Satoshi, self-hosted in two weights. The ITF Free Font Licence allows it: clause 01 permits self-hosting through @font-face, free for commercial use. The stack still falls through to system-ui, so dropping Satoshi stays an edit to this one line (CLAUDE.md §2)."
       },
       "mono": {
         "$type": "fontFamily",
@@ -158,7 +158,7 @@
     },
     "small": {
       "$type": "typography",
-      "$description": "Navigation, links, years. Set solid \u2014 it is always a single line.",
+      "$description": "Navigation, links, years. Set solid — it is always a single line.",
       "$value": {
         "family": "{type.family.sans}",
         "size": "{type.size.small}",
@@ -211,7 +211,7 @@
       "ratio": {
         "$type": "number",
         "$value": 0.46,
-        "$description": "The average advance width of the sans at Medium, as a fraction of the font size. Not a design value \u2014 a measured property of the face. It is what lets the Display style fit its line to the column (\u00a76.2: 'measured to fit the line'). Change it only if type.family.sans changes."
+        "$description": "The average advance width of the sans at Medium, as a fraction of the font size. Not a design value — a measured property of the face. It is what lets the Display style fit its line to the column (§6.2: 'measured to fit the line'). Change it only if type.family.sans changes."
       },
       "lines": {
         "$type": "number",

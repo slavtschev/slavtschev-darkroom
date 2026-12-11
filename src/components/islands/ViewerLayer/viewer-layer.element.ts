@@ -105,7 +105,18 @@ class ViewerLayerElement extends HTMLElement {
       this.#close();
     });
     this.#layer.addEventListener('close', () => this.#afterClose());
-    this.querySelector('[data-close]')?.addEventListener('click', () => this.#close());
+    /*
+     * The close belongs to the piece, and the piece arrives later, so this
+     * listens on the layer rather than binding to an element. It is a link
+     * back to the board — right when there is no layer, wrong when there is
+     * one, so here the navigation is stopped and the layer closes.
+     */
+    this.#layer.addEventListener('click', (event) => {
+      const close = (event.target as Element | null)?.closest('[data-close]');
+      if (!close) return;
+      event.preventDefault();
+      this.#close();
+    });
     window.addEventListener('popstate', this.#onPop);
   }
 

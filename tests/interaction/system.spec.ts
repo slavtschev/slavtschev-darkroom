@@ -133,16 +133,39 @@ test.describe('fluid scales', () => {
     expect(atMax).toBeCloseTo(40, 0);
   });
 
+  /*
+   * At1920.dc.html measures this: a 1920 window with the layout stopped at
+   * 1600 gives 208px margins and 1504px of content. The frame is the whole
+   * layout box, margins included — not the content width — so the content
+   * stops growing when the window reaches 1600, and past that the margins
+   * take all of the slack.
+   */
   test('the frame stops content and the margins take the slack', async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/system');
-    const side = await page.evaluate(() => {
-      const main = document.querySelector('main');
-      if (!main) throw new Error('no main');
-      return parseFloat(getComputedStyle(main).paddingInlineStart);
-    });
-    // (1920 - 1600) / 2
-    expect(side).toBeCloseTo(160, 0);
+
+    const measure = async (width: number) => {
+      await page.setViewportSize({ width, height: 1080 });
+      return page.evaluate(() => {
+        const main = document.querySelector('main');
+        if (!main) throw new Error('no main');
+        const style = getComputedStyle(main);
+        const side = parseFloat(style.paddingInlineStart);
+        return { side, content: main.clientWidth - side - parseFloat(style.paddingInlineEnd) };
+      });
+    };
+
+    const reference = await measure(1440);
+    expect(reference.side).toBeCloseTo(48, 0);
+    expect(reference.content).toBeCloseTo(1344, 0);
+
+    const wide = await measure(1920);
+    // 48 + (1920 - 1600) / 2
+    expect(wide.side).toBeCloseTo(208, 0);
+    // the frame less a side margin each side, and the same at any width past it
+    expect(wide.content).toBeCloseTo(1504, 0);
+
+    const wider = await measure(2400);
+    expect(wider.content).toBeCloseTo(1504, 0);
   });
 });
 

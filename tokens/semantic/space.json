@@ -4,19 +4,17 @@
       "$type": "fluidSpace",
       "$value": {
         "min": "{space.96}",
-        "max": "{space.192}",
         "preferred": "11vw"
       },
-      "$description": "Between major sections, and before the footer. Its ceiling is the rung the 11vw slope has reached by the time the frame fills the screen, so the gaps between sections grow with the type rather than staying at the 1440 value."
+      "$description": "Between major sections, and before the footer. The ceiling is computed: where the slope has got to by the time the frame fills the window, so it moves with the frame rather than being written down."
     },
     "section-minor": {
       "$type": "fluidSpace",
       "$value": {
         "min": "{space.64}",
-        "max": "{space.112}",
         "preferred": "6.7vw"
       },
-      "$description": "A section continuing the one before it. Raised with space.section, for the same reason."
+      "$description": "A section continuing the one before it. The ceiling is computed: where the slope has got to by the time the frame fills the window, so it moves with the frame rather than being written down."
     },
     "head-gap": {
       "$type": "dimension",

@@ -11,7 +11,7 @@
     "frame": {
       "$type": "dimension",
       "$value": "{size.1600}",
-      "$description": "Content stops here. This may change, so nothing else may hard-code it."
+      "$description": "The widest the layout grows, side margins included. Past it only the margins grow. Content inside it is the frame less two side margins: 1504 at a 1600 frame."
     },
     "side-base": {
       "$type": "fluidSpace",
@@ -24,8 +24,8 @@
     },
     "side": {
       "$type": "raw",
-      "$value": "max(var(--grid-side-base), (100vw - var(--grid-frame)) / 2)",
-      "$description": "The side margin in use. Equals side-base until the viewport passes the frame, then takes the slack. This is the canvas's --dm-side."
+      "$value": "calc(var(--grid-side-base) + max(0px, (100vw - var(--grid-frame)) / 2))",
+      "$description": "The side margin. It is the base margin until the window reaches the frame, and past that it takes the whole of the overflow, so the content width holds still. At 1920 with a 1600 frame: 48 + 160 = 208, leaving 1504 of content (At1920.dc.html)."
     }
   },
   "span": {

@@ -7,6 +7,77 @@ system goes here (CLAUDE.md §12).
 
 ## 2026-12-09 — Phase 0 and 1
 
+### The frame is the layout box, not the content width
+
+I had read `grid.frame` as the width of the content, so the side margin was
+`max(side-base, (100vw - frame) / 2)` and a 1920 window gave 160px margins
+around 1600px of content. The ramp was carried to 1696 to match.
+
+`At1920.dc.html` measures it and says otherwise: a 1920 window stopped at
+1600 gives **208px margins and 1504px of content**, with a six-column card at 740. Both numbers check out against the frame being the whole layout box:
+1504 = 1600 - 2 x 48, and 740 is six columns of 1504. So the margin is
+`side-base + max(0, (100vw - frame) / 2)`, taking all of the overflow, and
+the design stops growing when the **window** reaches 1600 — not 1696.
+
+Three things follow. The type ramp's ceiling is now the value the slope
+reaches at 1600 (Title 95.9 rather than 100.7). A fluid space that leaves its
+`max` out gets the same treatment, computed from the frame rather than
+written down, which is how `space.section` reaches 176 and `section-minor`
+107.2 — the two made-up primitives they needed before are gone.
+`grid.side-base` keeps an explicit 48px cap, because the content width inside
+the frame is defined as the frame less two of them.
+
+### Satoshi is self-hosted, and the licence says so
+
+§2 recorded the self-hosting licence as unconfirmed. It is confirmed. Satoshi
+is Indian Type Foundry's, free through Fontshare under the ITF Free Font
+Licence (v2.0, 17 Aug 2026). Clause 01 permits self-hosting "including
+through standard webfont technologies such as CSS @font-face", free for
+commercial use, and calls self-hosting the recommended way to use it.
+
+Clause 02 forbids subsetting, format conversion and any other change to the
+files, so `public/fonts/` holds the official woff2 as distributed — not
+stripped to Latin, not recompressed. Two weights, 25 kB each, preloaded,
+`font-display: swap`.
+
+One consequence worth naming: §6.2 says the Display line is "measured to fit
+... sized by its island", and the island was not measuring it. It is now —
+the glyphs are measured on a canvas and the result replaces the character
+count CSS was estimating from, again when the webfont lands, because until
+then it is the fallback's glyphs being measured.
+
+### One way out of the viewer, and a strip under the piece
+
+The viewer had both a Close on the layer and an "All pieces" link in the
+piece, which made two doors out of one room. The canvas has one: Close at the
+top right, an outline square, the word, the cross. The layer's own button is
+gone and it listens for the piece's instead.
+
+That control is a link, not a button, because the same markup is the whole of
+`/pieces/<slug>`: with no script there is no dialog to close, only a board to
+go back to. Over the board the layer stops the navigation and closes.
+
+The arrows are the canvas's too — two 48px boxes sharing one hairline, beside
+the counter rather than around it. And the strip the canvas puts under the
+piece is there: every slide at 48px, the one showing marked in Signal. With
+no script each thumbnail is a link to its slide, which is already on the page.
+
+### The closing line stopped being marooned
+
+Two gaps were doubled. `main` padded its own bottom _and_ the footer padded
+its top, so every page on the site closed on two section gaps; the footer
+owns that gap now and `main` adds nothing. The invitation then added a third
+on top of the sections stack, so it is marked `data-continues` and takes the
+stack's continuing gap instead of padding itself. At 1440 the stretch from
+the last note to the footer went from 518px to 236px.
+
+Its slot also stopped moving. Each slot is as wide as its longest word and
+holds that width, so a swap moves nothing after it — the width was being
+animated before, which dragged the tail of the line on every change. The cost
+is a little slack after a short word, so the comma goes _inside_ the slot and
+travels with the word: slack between a word and its own comma reads as a
+mistake, the same slack after the comma reads as a word-space.
+
 ### A role may be undated, and the tools are the real nineteen
 
 The roles and tools are Dimitar's now (About.dc.html). Two things followed.

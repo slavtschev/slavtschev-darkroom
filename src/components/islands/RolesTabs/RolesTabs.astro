@@ -1,0 +1,232 @@
+---
+/**
+ * RolesTabs — the roles, one open at a time.
+ *
+ * The canvas makes this a vertical tablist (About.dc.html): five rows, the
+ * chosen one in ink with the Signal square where its number was, and one
+ * panel below the list holding that role's words. Arrow keys walk the rows
+ * the way tabs do.
+ *
+ * What the server renders is the whole thing read straight down — every row,
+ * then every role's words in order. That is the page with no script, and it
+ * is complete: nothing is behind a control that may never arrive (§7.4).
+ * The island adds the tab semantics, the roving focus and the choosing, and
+ * only then does it hide the panels it is not showing.
+ *
+ * The row and its panel both carry the role's name and place, as the canvas
+ * has them: the row is the thing you pick, the panel is the thing you read.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+import Link from '~/components/primitives/Link/Link.astro';
+import { indexLabel } from '~/lib/card';
+import type { Role } from '~/lib/content';
+
+interface Props {
+  roles: readonly Role[];
+  /** Ties the tabs to their panels; one per page is enough. */
+  id?: string;
+}
+
+const { roles, id = 'roles' } = Astro.props;
+
+const where = (role: Role) => [role.data.place, role.data.years].filter(Boolean).join(' · ');
+
+/*
+ * It opens on the role being done now — the canvas opens on its fourth, which
+ * is that one. Read from the entries rather than counted, so adding a role
+ * does not quietly change which one greets you.
+ */
+const current = roles.findIndex((role) => role.data.years?.toLowerCase() === 'now');
+const open = current >= 0 ? current : Math.max(0, roles.length - 1);
+---
+
+<dm-roles class="host" data-open={open}>
+  <ol class="list" data-list>
+    {roles.map((role, index) => (
+      <li class="row" data-row data-to={index} id={`${id}-tab-${index}`}>
+        <span class="mark">
+          {/* The square takes the number's place on the chosen role (§6.2). */}
+          <span class="square" aria-hidden="true"></span>
+          <Text as="span" variant="label" tone="muted" class="num">
+            {indexLabel(index + 1)}
+          </Text>
+        </span>
+        <Text as="span" variant="heading" class="title">
+          {role.data.title}
+        </Text>
+        <Text as="span" variant="text" tone="muted" class="place">
+          {where(role)}
+        </Text>
+      </li>
+    ))}
+  </ol>
+
+  <div class="panels" data-panels>
+    {roles.map((role, index) => (
+      <div class="panel" data-panel data-at={index} id={`${id}-panel-${index}`}>
+        <Text as="p" variant="label" tone="muted">
+          {where(role)}
+        </Text>
+        <Text as="p" variant="heading">
+          {role.data.title}
+        </Text>
+        <Text as="p" variant="text" measure>
+          {role.data.text}
+        </Text>
+        {role.data.links.length > 0 && (
+          <ul class="links">
+            {role.data.links.map((link) => (
+              <li>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </div>
+</dm-roles>
+
+<style>
+  @layer components {
+    .host {
+      display: block;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /*
+     * Number (or square), title, place — the canvas's three columns. The
+     * place goes under the title when there is no room for it beside.
+     */
+    .row {
+      display: grid;
+      grid-template-columns: var(--roles-mark-column) minmax(0, 1fr);
+      gap: var(--space-stack-tight) var(--space-stack);
+      align-items: baseline;
+      padding-block: var(--space-stack) var(--space-row);
+      border-block-end: var(--rule-row);
+      color: var(--color-muted);
+    }
+
+    .mark {
+      display: flex;
+      align-items: center;
+    }
+
+    .square {
+      display: none;
+      inline-size: var(--square-size);
+      block-size: var(--square-size);
+      background: var(--color-signal);
+    }
+
+    .row :global(.title) {
+      color: inherit;
+    }
+
+    .row :global(.place) {
+      grid-column: 2;
+      white-space: nowrap;
+    }
+
+    .panels {
+      display: grid;
+      gap: var(--space-section-minor);
+      padding-block-start: var(--space-row);
+    }
+
+    .panel {
+      display: grid;
+      gap: var(--space-stack);
+      justify-items: start;
+    }
+
+    .links {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-stack-tight);
+    }
+
+    /*
+     * Only once the island is running: the rows become the control, so they
+     * answer the pointer and say which one is chosen, and the panels stop
+     * being a list and become the one panel the canvas draws.
+     */
+    .host[data-live] .row {
+      cursor: pointer;
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .host[data-live] .row:hover,
+    .host[data-live] .row:focus-visible {
+      color: var(--color-ink);
+    }
+
+    .host[data-live] .row[aria-selected='true'] {
+      color: var(--color-ink);
+    }
+
+    .host[data-live] .row[aria-selected='true'] .square {
+      display: block;
+    }
+
+    .host[data-live] .row[aria-selected='true'] :global(.num) {
+      display: none;
+    }
+
+    .host[data-live] .panels {
+      display: block;
+    }
+
+    .host[data-live] .panel[hidden] {
+      display: none;
+    }
+
+    /*
+     * Choosing one plays its words in: each line 8px up, 30ms apart, as the
+     * canvas has it. The step is the same whichever role is chosen, so every
+     * choice plays rather than only the ones that change the markup.
+     */
+    .host[data-live] .panel[data-playing] > * {
+      animation: roles-rise var(--motion-settle-duration) var(--motion-settle-easing) backwards;
+      animation-delay: calc(var(--roles-step) * var(--local-index, 0));
+    }
+
+    @keyframes roles-rise {
+      from {
+        opacity: 0;
+        translate: 0 var(--roles-rise);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .host[data-live] .panel[data-playing] > *,
+      .host[data-live] .row {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    @container page (width >= 44rem) {
+      .row {
+        grid-template-columns: var(--roles-mark-column) minmax(0, 1fr) auto;
+      }
+
+      .row :global(.place) {
+        grid-column: 3;
+        text-align: right;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/islands/RolesTabs/roles.element';
+</script>

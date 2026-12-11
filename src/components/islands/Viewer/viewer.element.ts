@@ -20,15 +20,31 @@ export const LEAVE = 'dm-viewer:leave';
 
 class ViewerElement extends HTMLElement {
   #slides: HTMLElement[] = [];
+  #thumbs: HTMLElement[] = [];
   #region: HTMLElement | null = null;
   #counter: HTMLElement | null = null;
   #work: HTMLElement | null = null;
   #at = 0;
 
   #onClick = (event: MouseEvent) => {
-    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-go]');
-    if (!button) return;
-    this.#step(Number(button.dataset['go'] ?? 0));
+    const target = event.target as Element | null;
+
+    const button = target?.closest<HTMLElement>('[data-go]');
+    if (button) {
+      this.#step(Number(button.dataset['go'] ?? 0));
+      return;
+    }
+
+    /*
+     * A thumbnail is a link to its slide, which is how it works with no
+     * script. Here there is a stage, so it steps that instead of jumping
+     * the page — and the href stays, so a middle-click still opens it.
+     */
+    const thumb = target?.closest<HTMLElement>('[data-thumb]');
+    if (thumb) {
+      event.preventDefault();
+      this.#show(Number(thumb.dataset['to'] ?? 0));
+    }
   };
 
   #onKey = (event: KeyboardEvent) => {
@@ -51,6 +67,7 @@ class ViewerElement extends HTMLElement {
     this.#slides = [...this.querySelectorAll<HTMLElement>('[data-slide]')];
     this.#region = this.querySelector('[role="status"]');
     this.#counter = this.querySelector('[data-at-label]');
+    this.#thumbs = [...this.querySelectorAll<HTMLElement>('[data-thumb]')];
 
     /* One slide is not a sequence: leave it as the page has it. */
     if (!this.#work || this.#slides.length < 2) return;
@@ -84,6 +101,18 @@ class ViewerElement extends HTMLElement {
     this.#at = index;
     this.#slides.forEach((slide, at) => {
       slide.toggleAttribute('data-here', at === index);
+    });
+
+    this.#thumbs.forEach((thumb, at) => {
+      if (at === index) thumb.setAttribute('aria-current', 'true');
+      else thumb.removeAttribute('aria-current');
+    });
+
+    /* The chosen thumbnail is brought into the strip's view, not the page's. */
+    this.#thumbs[index]?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: calm() ? 'auto' : 'smooth',
     });
 
     if (this.#work) this.#work.dataset['at'] = String(index);

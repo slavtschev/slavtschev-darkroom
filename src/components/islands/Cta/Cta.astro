@@ -14,8 +14,10 @@
  *
  * Server-rendered complete: the first word of every slot is in the HTML, so
  * with no script, and under reduced motion, the page simply reads the line as
- * written. The slot is sized to its longest word so nothing reflows when a
- * word is replaced by a longer one.
+ * written: "Let's design, build, scale together."
+ *
+ * Each slot is as wide as its longest word and holds that width, so a swap
+ * moves nothing but the word itself.
  */
 import Text from '~/components/primitives/Text/Text.astro';
 
@@ -29,11 +31,40 @@ interface Props {
 const { parts, note } = Astro.props;
 
 const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
+
+/*
+ * A slot takes the punctuation that follows it, so the comma travels with
+ * the word rather than waiting at a fixed point for it.
+ *
+ * The slot is as wide as its longest word and holds that width, which is
+ * what keeps the rest of the line still. The cost is a little slack after a
+ * short word — and slack between a word and its own comma reads as a
+ * mistake, while the same slack after the comma reads as a word-space. So
+ * the comma goes inside.
+ */
+const PUNCTUATION = /^([,.;:!?]+)(.*)$/s;
+
+/* A fresh list: the content entry is shared across the build, never edited. */
+const line: Part[] = [];
+for (const [index, part] of parts.entries()) {
+  if (isSlot(part)) {
+    const next = parts[index + 1];
+    const found = next && !isSlot(next) ? PUNCTUATION.exec(next.text) : null;
+    const mark = found?.[1];
+    line.push(mark ? { words: part.words.map((word) => word + mark) } : part);
+    continue;
+  }
+
+  /* Punctuation this part opened with has gone into the slot before it. */
+  const previous = parts[index - 1];
+  const taken = previous && isSlot(previous) ? PUNCTUATION.exec(part.text) : null;
+  line.push(taken ? { text: taken[2] ?? '' } : part);
+}
 ---
 
-<dm-cta class="host" data-rv="">
+<dm-cta class="host" data-rv="" data-continues>
   <p class="line">
-    {parts.map((part) =>
+    {line.map((part) =>
       isSlot(part) ? (
         <span class="slot" data-slot>
           {/*
@@ -68,9 +99,15 @@ const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
 
 <style>
   @layer components {
+    /*
+     * The closing line continues the page rather than opening a new part of
+     * it, so it is marked `data-continues` and the sections stack gives it
+     * the continuing gap. It adds none of its own: with a section gap above
+     * it and the footer's below, a two-line invitation sat in the middle of
+     * an empty screen.
+     */
     .host {
       display: block;
-      padding-block-start: var(--space-section);
     }
 
     .line {
@@ -102,18 +139,20 @@ const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
     }
 
     /*
-     * Once the script has it, the words stack in one cell so they can cross,
-     * and the cell takes the width of the word showing — measured and set by
-     * the element, and eased over the same beat as the fade. The tail of the
-     * line moves with the word instead of sitting behind a gap the length of
-     * the longest one.
+     * Once the script has it, the words stack in one cell so they can cross.
+     * The cell is as wide as the longest of them and stays that way: a grid
+     * column takes the widest thing in it, and nothing here changes that.
+     * The slot keeping one width is the whole point — the sentence is set
+     * once and then only the word inside it changes, so no comma, no word
+     * after it and nothing further down the page moves when it does.
+     * Animating the width instead, as this did, drags the tail of the line
+     * on every swap.
      */
     .host[data-live] .slot {
       display: inline-grid;
       grid-template-columns: 1fr;
+      justify-items: start;
       vertical-align: baseline;
-      inline-size: var(--local-w, max-content);
-      transition: inline-size var(--cta-swap) var(--motion-settle-easing);
     }
 
     .host[data-live] .word {
@@ -137,7 +176,6 @@ const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
      * state, and the element does not start its turn at all (see the script).
      */
     @media (prefers-reduced-motion: reduce) {
-      .host[data-live] .slot,
       .host[data-live] .word {
         transition: none;
       }

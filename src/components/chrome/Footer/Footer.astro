@@ -84,6 +84,17 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
       padding-inline: var(--grid-side);
     }
 
+    /*
+     * §6.2 puts a section gap before the footer, and that is right after a
+     * list or a grid, which ends on content. It is wrong after the closing
+     * invitation: that line is already the page saying goodbye, so a full
+     * break on each side of it leaves it marooned in an empty screen. When
+     * the page ends on it, the footer follows closely instead.
+     */
+    :global(main:has(dm-cta)) + .footer {
+      padding-block-start: var(--space-section-minor);
+    }
+
     .head {
       display: flex;
       gap: var(--space-gutter);

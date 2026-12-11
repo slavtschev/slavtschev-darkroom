@@ -1,0 +1,33 @@
+/*
+ * Satoshi — Indian Type Foundry, served from this site.
+ *
+ * §2 left the self-hosting licence unconfirmed. It is confirmed: the ITF
+ * Free Font Licence (v2.0, 17 Aug 2026), which Fontshare publishes at
+ * /licenses/itf-ffl, says in clause 01 that the font may be self-hosted
+ * "including through standard webfont technologies such as CSS @font-face",
+ * free for commercial use, and that self-hosting is in fact the recommended
+ * way to use it.
+ *
+ * Clause 02 forbids subsetting, format conversion and any other change to
+ * the files, so these are the official woff2 as distributed — not stripped
+ * to Latin, not re-compressed, not renamed internally. 25 kB each, two
+ * weights, which is the whole typographic system (§2).
+ *
+ * @font-face sits outside the cascade layers on purpose: it declares a
+ * resource rather than a style, and layering it would do nothing.
+ */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/satoshi-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/satoshi-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

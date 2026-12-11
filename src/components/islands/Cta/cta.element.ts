@@ -23,7 +23,6 @@ class CtaElement extends HTMLElement {
   #turn = 0;
   #timer = 0;
   #seen: IntersectionObserver | null = null;
-  #measure: ResizeObserver | null = null;
   #held = false;
 
   connectedCallback(): void {
@@ -39,13 +38,6 @@ class CtaElement extends HTMLElement {
      * what a page with no script keeps.
      */
     this.dataset['live'] = '';
-    for (const slot of this.#slots) this.#fit(slot);
-
-    /* A different font size is a different set of widths. */
-    this.#measure = new ResizeObserver(() => {
-      for (const slot of this.#slots) this.#fit(slot);
-    });
-    this.#measure.observe(this);
 
     /*
      * A line nobody is looking at does not need to be turning, and a reader
@@ -73,8 +65,6 @@ class CtaElement extends HTMLElement {
     this.#stop();
     this.#seen?.disconnect();
     this.#seen = null;
-    this.#measure?.disconnect();
-    this.#measure = null;
     this.removeEventListener('pointerenter', this.#hold);
     this.removeEventListener('pointerleave', this.#release);
   }
@@ -128,19 +118,6 @@ class CtaElement extends HTMLElement {
     leaving.setAttribute('aria-hidden', 'true');
 
     this.#at[i] = to;
-    this.#fit(slot);
-  }
-
-  /**
-   * The slot takes the width of the word showing, so the rest of the line
-   * sits against it rather than behind a gap the length of the longest word.
-   * The words are `max-content` inside, so each measures itself whatever the
-   * cell is doing.
-   */
-  #fit(slot: HTMLElement): void {
-    const here = slot.querySelector<HTMLElement>('[data-word][data-here]');
-    if (!here) return;
-    slot.style.setProperty('--local-w', `${here.getBoundingClientRect().width}px`);
   }
 }
 

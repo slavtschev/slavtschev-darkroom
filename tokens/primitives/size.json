@@ -36,6 +36,10 @@
       "$type": "dimension",
       "$value": "12px"
     },
+    "14": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
     "15": {
       "$type": "dimension",
       "$value": "15px"

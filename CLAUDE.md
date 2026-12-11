@@ -23,20 +23,20 @@ The visual reference is a design canvas, exported into `reference/canvas/` (see 
 
 ## 2. Decisions (settled; do not reopen without Dimitar)
 
-| Area              | Decision                                                                                                                                                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework         | **Astro 7**, static output (`output: 'static'`), TypeScript strict                                                                                                                                                               |
-| Styling           | Plain CSS: custom properties, cascade layers, container queries. **No Tailwind, no CSS-in-JS, no UI kit**                                                                                                                        |
-| Tokens            | DTCG-format JSON in `tokens/`, built with **Style Dictionary** to `src/styles/tokens.css` and `src/lib/tokens.ts`                                                                                                                |
-| Content           | Astro content collections in the repo: Markdown, MDX and JSON. Zod schemas. **No CMS**                                                                                                                                           |
-| Interactive parts | Vanilla TypeScript **custom elements**, upgrading server-rendered HTML. No React, Vue or Svelte unless Dimitar approves it for one part                                                                                          |
-| Hosting           | **Vercel**, static, deployed from GitHub. `main` is production; branches get preview URLs. No adapter needed                                                                                                                     |
-| Analytics         | **Vercel Web Analytics** (cookie-free, so no consent banner)                                                                                                                                                                     |
-| Language          | **English only**. No i18n routing, no localised fields                                                                                                                                                                           |
-| Contact           | Email only. No forms, no server code                                                                                                                                                                                             |
-| Layout width      | Content stops at **1600 px** (`grid.frame`). Beyond it the side margins grow. This may change, so it must stay one token                                                                                                         |
-| Typeface          | **Satoshi**, weights 400 and 500, self-hosted woff2. **The self-hosting licence is unconfirmed.** Keep the family name in one token (`type.family.sans`) so a fallback is a one-line change. Fallback: `system-ui` until decided |
-| Case studies      | Each is **its own page with a free-form MDX body**, inside a shared frame (`CaseTop` before, `CaseEnd` after)                                                                                                                    |
+| Area              | Decision                                                                                                                                                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework         | **Astro 7**, static output (`output: 'static'`), TypeScript strict                                                                                                                                                                                                                                    |
+| Styling           | Plain CSS: custom properties, cascade layers, container queries. **No Tailwind, no CSS-in-JS, no UI kit**                                                                                                                                                                                             |
+| Tokens            | DTCG-format JSON in `tokens/`, built with **Style Dictionary** to `src/styles/tokens.css` and `src/lib/tokens.ts`                                                                                                                                                                                     |
+| Content           | Astro content collections in the repo: Markdown, MDX and JSON. Zod schemas. **No CMS**                                                                                                                                                                                                                |
+| Interactive parts | Vanilla TypeScript **custom elements**, upgrading server-rendered HTML. No React, Vue or Svelte unless Dimitar approves it for one part                                                                                                                                                               |
+| Hosting           | **Vercel**, static, deployed from GitHub. `main` is production; branches get preview URLs. No adapter needed                                                                                                                                                                                          |
+| Analytics         | **Vercel Web Analytics** (cookie-free, so no consent banner)                                                                                                                                                                                                                                          |
+| Language          | **English only**. No i18n routing, no localised fields                                                                                                                                                                                                                                                |
+| Contact           | Email only. No forms, no server code                                                                                                                                                                                                                                                                  |
+| Layout width      | The layout stops at **1600 px** (`grid.frame`) — the whole box, side margins included, so the content inside it is 1504. Beyond it only the side margins grow. This may change, so it must stay one token                                                                                             |
+| Typeface          | **Satoshi**, weights 400 and 500, self-hosted woff2 in `public/fonts/`. The ITF Free Font Licence allows self-hosting through `@font-face` and forbids subsetting, so the official files ship unchanged. Keep the family name in one token (`type.family.sans`) so a fallback stays a one-line change |
+| Case studies      | Each is **its own page with a free-form MDX body**, inside a shared frame (`CaseTop` before, `CaseEnd` after)                                                                                                                                                                                         |
 
 Open: the domain. Use `site: 'https://example.com'` in `astro.config` until Dimitar names it, and keep it in one place.
 
@@ -156,7 +156,7 @@ The build emits CSS custom properties named after the path: `--color-ink`, `--ty
 
 Case-study brand colours are content, not tokens. Each entry carries `fill`, `edgeOnLight` and `edgeOnDark`, set as `--case-fill` and `--case-edge` on the card or page. Today: Yettel `#B4FF00` (edge `#002340` on light), Storytel `#FF5C28`, Polyglot `#D2F25F` (edge `#0E1A14` on light).
 
-**Type.** One family, Satoshi, at weights 400 and 500. Sizes run from the 390 px value to the 1440 px value, fluid in between, and keep going on the same slope to **1696 px** — the frame (1600) plus a side margin each side of it, which is the width at which the design stops growing. Past 1696 only the margins grow.
+**Type.** One family, Satoshi, at weights 400 and 500. Sizes run from the 390 px value to the 1440 px value, fluid in between, and keep going on the same slope to **1600 px** — the frame, which is the window width at which the design stops growing. Past 1600 only the margins grow.
 
 | Style     | Size (390 → 1440)                  | Line height                | Weight               | Tracking           | Use                                          |
 | --------- | ---------------------------------- | -------------------------- | -------------------- | ------------------ | -------------------------------------------- |
@@ -169,9 +169,9 @@ Case-study brand colours are content, not tokens. Each entry carries `fill`, `ed
 | Small     | 17, chips 15                       | 1                          | 500 links, 400 years | 0                  | Navigation, links, years                     |
 | Label     | 12                                 | 16px                       | 500                  | +0.08em, uppercase | Section heads and meta. Never a sentence     |
 
-Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, ceiling)` on the line through 390 → 1440 px, where the ceiling is the value that line reaches at 1696 px. The pair in the token is the design (the value at 390 and at 1440); the ceiling is not a third number to choose. A style that barely grows across the range barely grows past it (Text 17 → 18 → 18.2); one that climbs keeps climbing (Title 36 → 88 → 100.7). Do not hand-write `clamp()` in components.
+Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, ceiling)` on the line through 390 → 1440 px, where the ceiling is the value that line reaches at 1600 px. The pair in the token is the design (the value at 390 and at 1440); the ceiling is not a third number to choose. A style that barely grows across the range barely grows past it (Text 17 → 18 → 18.15); one that climbs keeps climbing (Title 36 → 88 → 95.9). Do not hand-write `clamp()` in components.
 
-1696 is read from the tokens, not written down: `grid.frame` + 2 × the maximum of `grid.side-base`. Change the frame and the ramp follows.
+1600 is read from the tokens, not written down: it is `grid.frame`. Change the frame and the ramp follows, and so does the ceiling of every fluid space that leaves its `max` out.
 
 **Space:** `space.8`, `12`, `16`, `24`, `48`, `64`, `96`, `160` (primitives), plus these semantic roles:
 
@@ -180,7 +180,9 @@ Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, ceili
 - `space.head-gap` = 12px: a label to its hairline.
 - `space.gutter` = 24px.
 
-**Grid:** 12 columns, 24 px gutter at every width. Side margin `grid.side` = clamp(20px, 3.4vw, 48px), widening past the frame: `max(var(--grid-side-base), (100vw - var(--grid-frame)) / 2)`. `grid.frame` = 1600px.
+**Grid:** 12 columns, 24 px gutter at every width. Side margin `grid.side` = `grid.side-base` + everything past the frame: `calc(var(--grid-side-base) + max(0px, (100vw - var(--grid-frame)) / 2))`, where `grid.side-base` = clamp(20px, 3.4vw, 48px). `grid.frame` = 1600px.
+
+The frame is the **layout box, margins included**, not the content width — so the margin takes the whole of the overflow and the content holds still. `At1920.dc.html` measures it: at a 1920 window, 208 px margins and 1504 px of content, where 1504 = 1600 − 2 × 48 and a six-column card is 740. `grid.side-base` therefore has to keep its 48 px cap, or the content inside the frame is no longer the frame less two margins.
 
 **Border:** `border.hairline` = 1px solid var(--color-line). `border.strong` = 1px solid var(--color-ink). `radius` = 0 everywhere, including images and focus rings.
 
@@ -227,8 +229,8 @@ Each layer may use only the layers below it.
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 · Primitives        | `Text` (renders a named type style: `as`, `style`), `Link` (kinds: `internal` →, `external` ↗, `file` ↓; the arrow moves 3px on hover or focus), `Square` (the 10px Signal or brand mark for "selected"), `Rule`, `Media` (image or video loop with poster, ratio, fit, focal point, `Slot` when missing), `Icon`, `VisuallyHidden` |
 | 2 · Patterns          | `SectionHead` (label left, muted note right, hairline under), `Card`, `Row`, `Chip` (hairline box, tool mark or name, 32px tall), `Meta`, `Slot` (raised fill and bracketed label, e.g. `[Cover image and loop]`), `ThemeToggle`, `NextLink`                                                                                        |
-| 3 · Sections          | `CardGrid`, `RowList`, `CaseTop`, `CaseEnd`, `NoteTop`, `Contents` (table of contents), `Prose` (MDX element mapping), `RolesTabs`, `ToolList`, `PhotoStrip`, `Filters`, `Board`, `NotFoundMessage`                                                                                                                                 |
-| 4 · Islands           | `HeroPad`, `Found`, `ThreeSquares`, `Viewer`, `FilterBar` (enhances `Filters`), `CopyEmail`                                                                                                                                                                                                                                         |
+| 3 · Sections          | `CardGrid`, `RowList`, `CaseTop`, `CaseEnd`, `NoteTop`, `Contents` (table of contents), `Prose` (MDX element mapping), `ToolList`, `PhotoStrip`, `Filters`, `Board`, `NotFoundMessage`                                                                                                                                              |
+| 4 · Islands           | `HeroPad`, `Found`, `ThreeSquares`, `Viewer`, `FilterBar` (enhances `Filters`), `CopyEmail`, `RolesTabs`, `Cta`                                                                                                                                                                                                                     |
 | Chrome (layouts only) | `Header`, `Menu`, `Footer`, `Lockup`, `SkipLink`                                                                                                                                                                                                                                                                                    |
 
 ### 7.2 Contract for every component
@@ -390,7 +392,7 @@ Real copy for some of these exists in the canvas files (case lines, note drafts,
 ## 9. Responsive behaviour
 
 - **390px is the phone reference; 1440px is the desktop reference; 1920px must look intended.** The frame stops content at 1600px.
-- Type and spacing are fluid from 390px and reach full size at 1696px, where the frame and its margins fill the screen. Beyond that nothing changes but the side margins, so 1920 is the finished design with room around it rather than a 1440 design stretched or stranded.
+- Type and spacing are fluid from 390px and reach full size at 1600px, where the layout fills the screen. Beyond that nothing changes but the side margins, so 1920 is the finished design with room around it rather than a 1440 design stretched or stranded.
 - Sections place content by column-span tokens (`span.text` = 7, `span.media` = 8, `span.aside` = 4, etc.), not by pixel widths.
 - Images: Astro `<Image>`/`<Picture>` with `sizes` derived from the column span; AVIF and WebP; explicit width and height to avoid layout shift. Loops are muted, inline `<video>` with a poster, paused under reduced motion, and only loaded once near the view.
 - Hover-only behaviour always has a focus equivalent, and on touch either a tap equivalent or a when-in-view equivalent.

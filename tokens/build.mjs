@@ -67,7 +67,14 @@ function readFrameWidth() {
     return px(size[key].$value);
   };
 
-  return resolve(grid.frame.$value) + 2 * resolve(grid['side-base'].$value.max);
+  /*
+   * The frame is the whole layout box, side margins included — not the
+   * content width. At1920.dc.html measures it: a 1920 window stopped at
+   * 1600 gives 208px margins and 1504px of content, and 1504 = 1600 - 2x48.
+   * So the design stops growing when the window reaches the frame, and
+   * past it only the margins do.
+   */
+  return resolve(grid.frame.$value);
 }
 
 /** Browser default font size, used only to express px references in rem. */
@@ -199,7 +206,25 @@ StyleDictionary.registerTransform({
   transitive: true,
   filter: (token) => token.$type === 'fluidSpace',
   transform: (token) => {
-    token.ends = { min: toPx(token.$value.min), max: toPx(token.$value.max) };
+    /*
+     * Leave `max` out and the ceiling is computed: where the slope has got
+     * to by the time the frame fills the window, exactly as the type ramp's
+     * is, so changing the frame moves it. Write a `max` to cap it earlier.
+     * `grid.side-base` does: it must stop at 48, because the content width
+     * inside the frame is the frame less two of them.
+     */
+    const min = toPx(token.$value.min);
+    let max;
+    if (token.$value.max === undefined) {
+      const vw = Number(String(token.$value.preferred).replace('vw', ''));
+      if (!Number.isFinite(vw)) {
+        throw new Error(`${token.path.join('.')}: preferred must be a vw value`);
+      }
+      max = Math.max(min, round((vw / 100) * VIEWPORT_CAP, 2));
+    } else {
+      max = toPx(token.$value.max);
+    }
+    token.ends = { min, max };
     return `clamp(${rem(token.ends.min)}, ${token.$value.preferred}, ${rem(token.ends.max)})`;
   },
 });
