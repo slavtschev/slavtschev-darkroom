@@ -224,6 +224,53 @@ test.describe('the viewer over the board', () => {
     await expect(card).toBeFocused();
   });
 
+  /*
+   * The layer adopts the fetched page's stylesheets into the head. Astro had
+   * put this page's own CSS at the end of the body, so an adopted block that
+   * opened with the layout layer became the document's FIRST layer
+   * declaration — which fixed layout ahead of reset, and the reset's
+   * `* { padding: 0 }` then beat `.wrap`. Every wrap on the page lost its
+   * side margins, and kept losing them after the layer closed, because the
+   * adopted node stays. BaseLayout now states the order first in the head.
+   */
+  test('leaves the page exactly as it found it', async ({ page }) => {
+    await page.goto('/pieces');
+    const wrap = page.locator('main.wrap').first();
+    const padding = async (): Promise<string> =>
+      wrap.evaluate((el) => getComputedStyle(el).paddingInline);
+
+    const before = await padding();
+    expect(before).not.toBe('0px');
+
+    await page.locator('[data-board] a[href]').first().click();
+    await expect(page.locator('dialog[data-layer]')).toBeVisible();
+    /* The page behind is held still, and keeps the scrollbar's width. */
+    await expect
+      .poll(async () => page.evaluate(() => document.documentElement.style.overflow))
+      .toBe('hidden');
+    expect(await padding()).toBe(before);
+
+    await page.locator('[data-close]').click();
+    await expect(page.locator('dialog[data-layer]')).toBeHidden();
+
+    /* The lock comes off with the dialog's own close event, a tick later. */
+    await expect
+      .poll(async () => page.evaluate(() => document.documentElement.style.overflow))
+      .toBe('');
+    expect(await padding()).toBe(before);
+
+    /* Not just this element: the cascade order itself has to be intact. */
+    const fresh = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.className = 'wrap';
+      document.body.append(probe);
+      const value = getComputedStyle(probe).paddingInline;
+      probe.remove();
+      return value;
+    });
+    expect(fresh).toBe(before);
+  });
+
   test('back and forward work the layer', async ({ page }) => {
     await page.goto('/pieces');
     await page.locator('[data-board] a[href]').first().click();

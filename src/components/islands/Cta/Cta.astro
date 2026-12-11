@@ -1,0 +1,150 @@
+---
+/**
+ * The closing invitation: one sentence, three of whose words keep changing.
+ *
+ * "Let's design, build, grow together." is the line. Each of the three verbs
+ * is a slot holding a short list of words that take its place in turn — one
+ * slot at a time, never two at once, so the sentence is always readable and
+ * the eye is never asked to follow two things.
+ *
+ * The treatment is the system's, not a new one: the sentence is set in
+ * Statement, the slot that is changing is the only thing in Signal, and the
+ * swap is the 240ms fade `motion.settle` already names for a phrase changing
+ * (§10.1 — one gesture per section; here the gesture is the page's own).
+ *
+ * Server-rendered complete: the first word of every slot is in the HTML, so
+ * with no script, and under reduced motion, the page simply reads the line as
+ * written. The slot is sized to its longest word so nothing reflows when a
+ * word is replaced by a longer one.
+ */
+import Text from '~/components/primitives/Text/Text.astro';
+
+type Part = { text: string } | { words: string[] };
+
+interface Props {
+  parts: Part[];
+  note?: string | undefined;
+}
+
+const { parts, note } = Astro.props;
+
+const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
+---
+
+<dm-cta class="host" data-rv="">
+  <p class="line">
+    {parts.map((part) =>
+      isSlot(part) ? (
+        <span class="slot" data-slot>
+          {/*
+              Every word is in the markup, stacked in one grid cell. The one
+              showing is the only one that is read: the rest are hidden from
+              the accessibility tree as well as the page, so a screen reader
+              hears one sentence, not four verbs in a row.
+            */}
+          {part.words.map((word, i) => (
+            <span
+              class="word"
+              data-word
+              data-here={i === 0 ? '' : undefined}
+              aria-hidden={i === 0 ? undefined : 'true'}
+            >
+              {word}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span>{part.text}</span>
+      ),
+    )}
+  </p>
+
+  {note && (
+    <Text as="p" variant="label" tone="muted" class="note">
+      {note}
+    </Text>
+  )}
+</dm-cta>
+
+<style>
+  @layer components {
+    .host {
+      display: block;
+      padding-block-start: var(--space-section);
+    }
+
+    .line {
+      margin: 0;
+      max-width: var(--cta-measure);
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+      text-wrap: balance;
+    }
+
+    /*
+     * With no script the slot is just the word: one in the flow, the rest
+     * not rendered, so the sentence is spaced exactly as it is written.
+     */
+    .slot {
+      display: inline;
+    }
+
+    .word {
+      display: none;
+      color: var(--color-signal);
+    }
+
+    .word[data-here] {
+      display: inline;
+    }
+
+    /*
+     * Once the script has it, the words stack in one cell so they can cross,
+     * and the cell takes the width of the word showing — measured and set by
+     * the element, and eased over the same beat as the fade. The tail of the
+     * line moves with the word instead of sitting behind a gap the length of
+     * the longest one.
+     */
+    .host[data-live] .slot {
+      display: inline-grid;
+      grid-template-columns: 1fr;
+      vertical-align: baseline;
+      inline-size: var(--local-w, max-content);
+      transition: inline-size var(--cta-swap) var(--motion-settle-easing);
+    }
+
+    .host[data-live] .word {
+      display: block;
+      grid-area: 1 / 1;
+      inline-size: max-content;
+      opacity: 0;
+      transition: opacity var(--cta-swap) var(--motion-settle-easing);
+    }
+
+    .host[data-live] .word[data-here] {
+      opacity: 1;
+    }
+
+    .note {
+      margin-block-start: var(--space-stack);
+    }
+
+    /*
+     * Nothing moves under reduced motion: the line as written is the end
+     * state, and the element does not start its turn at all (see the script).
+     */
+    @media (prefers-reduced-motion: reduce) {
+      .host[data-live] .slot,
+      .host[data-live] .word {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import '~/components/islands/Cta/cta.element';
+</script>

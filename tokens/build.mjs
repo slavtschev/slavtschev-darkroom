@@ -385,6 +385,14 @@ export const menu = {
   draw: ${ms('menu-draw')},
 } as const;
 
+/** The closing invitation's timing, in milliseconds. */
+export const cta = {
+  /** One word crossing into the next. */
+  swap: ${ms('cta-swap')},
+  /** How long a word stays before the next slot turns. */
+  hold: ${ms('cta-hold')},
+} as const;
+
 /** Sizes an island computes geometry from, in px. */
 export const size = {
   /** The mark that means "selected". */

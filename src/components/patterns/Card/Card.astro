@@ -43,15 +43,18 @@ const showsMedia = variant !== 'text';
 const metaBelow = variant === 'text';
 
 /*
- * Each variant's default crop. A piece keeps whatever shape it actually is,
- * so it falls back to its own ratio and only then to the compact one.
+ * Each variant's default crop.
+ *
+ * A piece is square whatever shape the piece is. The board is a grid of one
+ * kind of thing, and a row of mixed ratios reads as an accident; the piece in
+ * its own proportions is what opening it is for.
  */
 const RATIO: Record<CardVariant, string | undefined> = {
   /* Set in CSS below: the lead's crop depends on the page, not on the card. */
   lead: 'var(--local-cover-ratio)',
   feature: 'var(--card-ratio-feature)',
   compact: 'var(--card-ratio-compact)',
-  piece: media?.ratio ?? 'var(--card-ratio-compact)',
+  piece: 'var(--card-ratio-piece)',
   text: undefined,
 };
 

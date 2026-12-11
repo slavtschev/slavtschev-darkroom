@@ -61,11 +61,17 @@
       grid-template-rows: 1fr;
     }
 
+    /*
+     * The sheet is the window, not a page inside it. No padding and no
+     * scrolling here: the piece lays itself out to the space it is given and
+     * fits in it (Work.dc.html, and Viewer's own [data-in-layer] rules).
+     * Padding here would be the border the canvas says a window viewer has
+     * none of.
+     */
     .sheet {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding-block: var(--space-block) var(--space-section-minor);
-      padding-inline: var(--grid-side);
+      display: grid;
+      min-block-size: 0;
+      overflow: hidden;
     }
 
     /* The one button on the layer, where the eye starts: top right, square. */

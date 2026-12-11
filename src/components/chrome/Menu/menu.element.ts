@@ -48,6 +48,7 @@ class MenuElement extends HTMLElement {
   #summary: HTMLElement | null = null;
   #panel: HTMLElement | null = null;
   #inert: HTMLElement[] = [];
+  #closing = false;
   #scrollLock: { overflow: string; paddingInlineEnd: string } | null = null;
   #onKeydown = (event: KeyboardEvent) => this.#handleKey(event);
   #onToggle = () => this.#sync();
@@ -65,17 +66,28 @@ class MenuElement extends HTMLElement {
     window.addEventListener('pageshow', this.#onPageshow);
 
     /*
+     * Pressing the button while the menu is open would shut the disclosure
+     * on the spot, with nothing to see. Taking the click lets the panel play
+     * its fade out first; opening is left entirely to the disclosure.
+     */
+    this.#summary.addEventListener('click', (event) => {
+      if (!this.#details?.open || this.#closing) return;
+      event.preventDefault();
+      this.#close(true);
+    });
+
+    /*
      * A link to the page you are already on does not navigate, so the menu
      * would stay open over it. Closing on any link covers both cases.
      */
     this.#panel.addEventListener('click', (event) => {
-      if ((event.target as Element | null)?.closest('a')) this.#close(false);
+      if ((event.target as Element | null)?.closest('a')) this.#close(false, false);
     });
 
     /* Back at desktop width the panel is gone; leaving it "open" would strand the lock. */
     window.addEventListener('resize', () => {
       if (this.#details?.open && !window.matchMedia('(width < 700px)').matches) {
-        this.#close(false);
+        this.#close(false, false);
       }
     });
   }
@@ -179,18 +191,43 @@ class MenuElement extends HTMLElement {
     }
   }
 
-  #close(returnFocus: boolean): void {
-    if (!this.#details?.open) return;
-    this.#details.open = false;
-    /*
-     * `toggle` is queued, not immediate, so waiting for it would leave the
-     * page locked and inert for an extra task — long enough for a click to
-     * land on nothing. Tearing down here makes closing synchronous; the
-     * toggle handler still covers the summary being clicked directly, and
-     * releasing twice does nothing.
-     */
-    this.#release();
-    if (returnFocus) this.#summary?.focus({ preventScroll: true });
+  /**
+   * Closing plays the opening backwards: the panel fades out over menu.fade
+   * and only then is the disclosure shut and the page given back.
+   *
+   * `animate: false` is for the cases where there is nothing to watch — a
+   * link that is navigating away, or a resize past the breakpoint where the
+   * panel does not exist any more. Under reduced motion the fade is already
+   * zero, so waiting for it would only hold an invisible panel open.
+   */
+  #close(returnFocus: boolean, animate = true): void {
+    const details = this.#details;
+    if (!details?.open || this.#closing) return;
+
+    const finish = (): void => {
+      this.#closing = false;
+      this.removeAttribute('data-closing');
+      details.open = false;
+      /*
+       * `toggle` is queued, not immediate, so waiting for it would leave the
+       * page locked and inert for an extra task — long enough for a click to
+       * land on nothing. Tearing down here makes closing synchronous; the
+       * toggle handler still covers the summary being clicked directly, and
+       * releasing twice does nothing.
+       */
+      this.#release();
+      if (returnFocus) this.#summary?.focus({ preventScroll: true });
+    };
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || still) {
+      finish();
+      return;
+    }
+
+    this.#closing = true;
+    this.setAttribute('data-closing', '');
+    window.setTimeout(finish, menu.fade);
   }
 }
 

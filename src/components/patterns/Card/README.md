@@ -18,13 +18,13 @@ set larger (CLAUDE.md §7.3).
 
 ## Variants
 
-| Variant   | Where                                     | Cover                                             |
-| --------- | ----------------------------------------- | ------------------------------------------------- |
-| `lead`    | first case study on Home                  | 4:3 from 1200px, 3:2 below; bigger title and line |
-| `feature` | other case studies on Home                | 16:10, becomes a loop when pointed at             |
-| `compact` | related work at the end of a case or note | 3:2, or none                                      |
-| `piece`   | the Pieces board                          | the piece's own ratio                             |
-| `text`    | a note shown as a card                    | none; the reading time drops below the line       |
+| Variant   | Where                                     | Cover                                                           |
+| --------- | ----------------------------------------- | --------------------------------------------------------------- |
+| `lead`    | first case study on Home                  | 4:3 from 1200px, 3:2 below; bigger title and line               |
+| `feature` | other case studies on Home                | 16:10, becomes a loop when pointed at                           |
+| `compact` | related work at the end of a case or note | 3:2, or none                                                    |
+| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is |
+| `text`    | a note shown as a card                    | none; the reading time drops below the line                     |
 
 ## States
 

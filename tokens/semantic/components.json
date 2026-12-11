@@ -73,6 +73,11 @@
       "$type": "raw",
       "$value": "3 / 2",
       "$description": "Related work at the end of a case or a note."
+    },
+    "ratio-piece": {
+      "$type": "number",
+      "$value": "1 / 1",
+      "$description": "The piece card's crop. Every piece is the same square so the board reads as one grid; the whole piece, in its own shape, is what the viewer is for."
     }
   },
   "square": {
@@ -324,11 +329,6 @@
       "$value": "{size.16}",
       "$description": "Cap height of the name in the header."
     },
-    "cap-phone": {
-      "$type": "dimension",
-      "$value": "{size.12}",
-      "$description": "Cap height on a phone, and inside the menu."
-    },
     "stagger": {
       "$type": "duration",
       "$value": "{duration.12}",
@@ -490,6 +490,23 @@
       "$description": "Between one word of the Info hero being found and the next. Slower than motion.stagger, because these are words being read, not blocks arriving."
     }
   },
+  "cta": {
+    "swap": {
+      "$type": "duration",
+      "$value": "{duration.240}",
+      "$description": "One word crossing into the next. The 240ms a phrase swapping takes everywhere on the site (\u00a76.2, motion.settle)."
+    },
+    "hold": {
+      "$type": "duration",
+      "$value": "{duration.2600}",
+      "$description": "How long a word stays before the next slot turns. Long enough to read the whole sentence twice over."
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": "{type.measure.title}",
+      "$description": "The invitation's measure, the title one: it is a line, not a paragraph."
+    }
+  },
   "viewer": {
     "close-size": {
       "$type": "dimension",
@@ -505,6 +522,21 @@
       "$type": "number",
       "$value": 0.97,
       "$description": "How small the piece starts when the layer opens, so it reads as arriving from the card rather than replacing the page."
+    },
+    "side": {
+      "$type": "dimension",
+      "$value": "clamp(20rem, 26vw, 28.75rem)",
+      "$description": "The width of the piece's text column beside the stage, 320-460px. The canvas puts it where the hero description starts, column 10 of 12 (Work.dc.html)."
+    },
+    "stage-pad": {
+      "$type": "dimension",
+      "$value": "clamp(1rem, 3vw, 3rem)",
+      "$description": "The breathing room around the slide inside the stage. The canvas's stagePad; the only inset the full-screen viewer has."
+    },
+    "col-pad": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$description": "The gutter between the stage and the text column, and inside that column."
     }
   },
   "pad": {

@@ -113,7 +113,14 @@ test.describe('pieces', () => {
     expect(meta[1]).toMatch(/^\[\d{4}\]$/);
   });
 
-  test('each slide keeps its own shape', async ({ page }) => {
+  /*
+   * This used to assert the opposite — that a board of pieces is not a grid
+   * of identical boxes, each card keeping the shape of the piece in it.
+   * Dimitar asked for the grid: mixed ratios read as an accident rather than
+   * a decision, and the piece in its own proportions is what opening it is
+   * for. The square is card.ratio-piece.
+   */
+  test('every piece card is the same square', async ({ page }) => {
     await page.goto('/system');
     const ratios = await page
       .locator(`${CONTENT} .specimen`)
@@ -121,8 +128,9 @@ test.describe('pieces', () => {
       .locator('.media')
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).aspectRatio));
 
-    /* A board of pieces is not a grid of identical boxes. */
-    expect(new Set(ratios).size).toBeGreaterThan(1);
+    expect(ratios.length).toBeGreaterThan(0);
+    expect(new Set(ratios).size).toBe(1);
+    expect(ratios[0]).toBe('1 / 1');
   });
 });
 

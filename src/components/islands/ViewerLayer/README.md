@@ -21,6 +21,31 @@ or stylesheet link the fetched page has and this one does not, waits for them,
 and marks them `data-dm-adopted` so a second piece does not bring the same
 rules again.
 
+Adopting into the head is what broke the board for a while. Astro had put the
+Pieces page's own CSS at the end of the body, so an adopted block beginning
+with the `layout` layer became the **first** layer declaration in the
+document — and CSS fixes the order from the first one it sees. `layout` went
+ahead of `reset`, the reset's `* { padding: 0 }` started beating
+`.wrap { padding-inline: var(--grid-side) }`, and every wrap on the page lost
+its side margins. It stayed lost after closing, because the adopted node
+stays. `BaseLayout` now states the order first in the head, so nothing
+adopted later can set it; `npm run check:tokens` keeps the two declarations
+in step, and a test in `islands.spec.ts` holds the behaviour.
+
+## The window, not a page in a window
+
+The sheet has no padding and does not scroll. The piece lays itself out to the
+space it is given and fits in it — stage, words beside it on a wide screen,
+stepper under the stage — which is what `Work.dc.html` draws and what
+`Viewer`'s own `[data-in-layer]` rules do. The layer marks the copy it adopts
+with that attribute, so the piece's own page is untouched and still reads top
+to bottom.
+
+While it is open the page behind is held still and keeps the scrollbar's
+width, so nothing shifts under the layer (the canvas's `lockPage`). A modal
+dialog takes the keyboard and makes the rest inert by itself, but it does not
+stop the page scrolling under it.
+
 ## Every way out goes one way
 
 Escape on the dialog is caught (`cancel`, prevented) and routed through the
@@ -35,11 +60,11 @@ earlier is undone.
 
 ## States
 
-| State          | What it looks like                                    |
-| -------------- | ----------------------------------------------------- |
-| closed         | nothing; the cards are links                          |
-| open           | the piece over the board, full bleed, the same ground |
-| reduced motion | it appears instead of growing into place              |
+| State          | What it looks like                                  |
+| -------------- | --------------------------------------------------- |
+| closed         | nothing; the cards are links                        |
+| open           | the piece filling the window, no padding, no scroll |
+| reduced motion | it appears instead of growing into place            |
 
 ## Accessibility
 

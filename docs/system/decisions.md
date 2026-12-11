@@ -798,6 +798,102 @@ a second live region repeating it is a stutter.
 
 ---
 
+## 2026-12-11 — A round of Dimitar's notes
+
+### The cascade order is stated in the head
+
+A piece opened over the board left the whole page without its side margins,
+and closing it did not give them back.
+
+`ViewerLayer` adopts the fetched page's styles into the head. Astro had put
+the Pieces page's own CSS at the end of the body, so the adopted block — which
+begins with the `layout` layer — became the **first** `@layer` declaration in
+the document. CSS fixes layer order from the first declaration it sees, so
+`layout` took first place, `reset` was appended after it, and the reset's
+`* { padding: 0 }` began beating `.wrap { padding-inline: var(--grid-side) }`.
+Not just that element: any `.wrap` created afterwards computed `0px` too. It
+persisted because the adopted node is never removed.
+
+`BaseLayout` now states the order as the first thing in the head, before any
+bundle or adopted sheet can state a different one. `index.css` keeps its own
+declaration, because it needs it for its `@import`s; `npm run check:tokens`
+now fails if the two disagree, since the head's would win silently.
+
+### The viewer fills the window
+
+The viewer was a scrolling document inside a full-screen dialog, with the
+layer supplying padding around it. `Work.dc.html` draws something else: a
+fixed, window-filling grid — stage on the left, the piece's words in a column
+of 320–460px beside it above 60rem, the stepper under the stage — that does
+not scroll, with the page behind held still and keeping the scrollbar's width.
+
+Rather than fork the component, `ViewerLayer` marks the copy it adopts with
+`data-in-layer` and `Viewer` styles that case. The piece's own page is
+unchanged: a shared link still reads top to bottom, and so does a page with
+no script.
+
+### Piece cards are square
+
+`card.ratio-piece` is `1 / 1`, and every piece card takes it whatever the
+piece's shape. This reverses an earlier decision — the board used to show each
+piece in its own proportions, and a test asserted it. Dimitar's reading is
+that a row of mixed ratios reads as an accident rather than a decision, and
+that the piece in its own shape is what opening it is for. The test now
+asserts the square.
+
+### The menu's opening actually happens
+
+`menu.fade`, `menu.stagger` and `menu.draw` described a choreography the page
+never performed: the panel's ground fading up, then each row drawing its
+hairline and lifting its word. None of it ran. A `<details>` goes from not
+rendered to rendered, and a transition with no start style has nothing to
+leave, so everything simply appeared at once. `@starting-style` gives it a
+state to leave; the rows now wait out the fade before they move, and closing
+plays the same move backwards.
+
+The lockup in the panel was passing `cap="var(--lockup-cap-phone)"` (12px)
+and `script="latin"` while the header's used the defaults (16px, switching).
+Opening the menu therefore shrank the logo. The panel's lockup now takes no
+props at all, so it is the header's lockup in the same bar at the same height.
+`lockup.cap-phone` was read by nothing else and is gone.
+
+### The pad keeps every line
+
+`HeroPad` wiped the previous stroke on every new one. It now keeps them all,
+drawn as subpaths of one `d` and each answered against the same grid. The only
+way to lose a line is to say so: a **Clear** button, or Enter on the keyboard.
+Clearing puts back the example the markup ships with — which the code claimed
+to do before and did not.
+
+### The closing invitation
+
+A new island, `Cta`, between the notes and the footer on Home: "Let's design,
+build, grow together.", where each of the three verbs is a slot whose words
+take its place in turn, one slot at a time. Set in Statement, Signal on the
+changing word, swapped over the 240ms `motion.settle` already gives a phrase
+changing. The words are content, in `home.json`; the alternates beyond
+Dimitar's own three are a first pass for him to rewrite.
+
+It has no `aria-live` region and no controls, which is where it departs from
+the island rules in §7.4 — a live region would re-read the sentence every 2.6
+seconds, and there is no state to operate. It holds still on hover, stops off
+screen, and never starts under reduced motion. Noted in its README as
+something to settle with Dimitar.
+
+### Copy sits at the right margin
+
+The footer's address row is `space-between`: the email at the left edge, Copy
+against the right.
+
+### Still open
+
+**1920.** Dimitar asks for the layout to "properly support 1920px screens".
+This is not a change that can be made safely without him: §2 settles
+`grid.frame` at 1600px, and `At1920.dc.html` measures the alternatives and
+marks "stop at 1600" as the recommendation. Raising the frame reopens a
+settled decision; keeping it and scaling type and spacing past 1440 is a
+different piece of work. Nothing done pending his answer.
+
 ## 2026-12-11 — Deployment, and the robots.txt that was missing
 
 ### The repo and the Vercel project

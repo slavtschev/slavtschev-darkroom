@@ -65,6 +65,25 @@ const shareImage = settings.seo.shareImage
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    {/*
+      The cascade order, stated before any stylesheet can state it otherwise.
+
+      CSS fixes layer order from the FIRST declaration it sees. index.css
+      opens with this same line, which was enough while the bundle was the
+      only stylesheet. It is not: Astro puts some pages' CSS at the end of
+      the body, and ViewerLayer adopts a fetched page's styles into the head.
+      An adopted block beginning with the layout layer then became the first
+      declaration in the document, which put layout ahead of reset — and the
+      reset's `* { padding: 0 }` started beating `.wrap`, so every wrap on
+      the page lost its side margins and kept losing them until a reload.
+
+      Stating it here settles the order before anything can be adopted.
+      `npm run check:tokens` fails if this and index.css disagree.
+    */}
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, utilities;
+    </style>
+
     {/* Before first paint, so the page never flashes the wrong theme. */}
     <script is:inline set:html={themeScript} />
     {/* Development only: ?direction=<name> previews a direction. Never built. */}

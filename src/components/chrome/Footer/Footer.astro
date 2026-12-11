@@ -114,10 +114,16 @@ const links: ReadonlyArray<{ label: string; url: string; kind: 'external' | 'fil
       display: block;
     }
 
+    /*
+     * The address runs to the left edge and Copy sits at the right, against
+     * the same margin the section head's note uses — the row reads as one
+     * line of the layout rather than two words stuck together.
+     */
     .address {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
+      justify-content: space-between;
       gap: var(--space-stack) var(--space-row);
       padding-block-start: var(--space-stack-loose);
     }

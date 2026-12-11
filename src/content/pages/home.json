@@ -14,6 +14,32 @@
     ],
     "note": "[A short note beside the line.]"
   },
+  "cta": {
+    "parts": [
+      {
+        "text": "Let\u2019s "
+      },
+      {
+        "words": ["design", "draw", "shape", "name"]
+      },
+      {
+        "text": ", "
+      },
+      {
+        "words": ["build", "make", "ship", "prove"]
+      },
+      {
+        "text": ", "
+      },
+      {
+        "words": ["grow", "scale", "last", "carry"]
+      },
+      {
+        "text": " together."
+      }
+    ],
+    "note": "[A short note beside the invitation.]"
+  },
   "heads": {
     "cases": {
       "label": "Case studies",

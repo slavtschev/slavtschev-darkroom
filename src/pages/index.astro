@@ -1,6 +1,7 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
 import HeroPad from '~/components/islands/HeroPad/HeroPad.astro';
+import Cta from '~/components/islands/Cta/Cta.astro';
 import Section from '~/components/sections/Section/Section.astro';
 import CardGrid from '~/components/sections/CardGrid/CardGrid.astro';
 import RowList from '~/components/sections/RowList/RowList.astro';
@@ -38,4 +39,6 @@ const noteRows = notes.map((entry, index) => noteToRow(entry, index + 1));
   >
     <RowList items={noteRows} labelledBy="notes-head" />
   </Section>
+
+  {home.cta && <Cta parts={home.cta.parts} note={home.cta.note} />}
 </PageLayout>

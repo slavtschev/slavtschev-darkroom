@@ -56,6 +56,11 @@
     "640": {
       "$type": "duration",
       "$value": "640ms"
+    },
+    "2600": {
+      "$type": "duration",
+      "$value": "2600ms",
+      "$description": "A beat long enough to read a short line before anything changes."
     }
   },
   "ease": {

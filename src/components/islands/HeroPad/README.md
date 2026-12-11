@@ -41,6 +41,18 @@ implementation of the idea.
 | pointer        | press and drag on the hand sheet                          |
 | keyboard       | Tab to the sheet; arrows move the pen, Shift a whole cell |
 | Enter or Space | clears it, back to the example                            |
+| Clear          | the same, for a pointer                                   |
+
+**Every line stays.** Starting a new one does not take the last away: the pad
+keeps them all, draws them as subpaths of one `d`, and answers each against
+the same grid on the system side. A pad you can only draw on once is a demo,
+not a pad.
+
+The only way to lose a line is to say so — the **Clear** button, or Enter on
+the keyboard. Clear is hidden until there is something to clear and until the
+script that does the clearing is running: with no script the pad is a still,
+and a button that wiped nothing would be a lie. Clearing puts back the example
+the markup shipped with, which is what the pad shows at rest.
 
 The pen and the words beside it (**Click and drag**, or **Touch and drag** on a
 touch screen) are in the markup, hidden, and shown once the island is there —

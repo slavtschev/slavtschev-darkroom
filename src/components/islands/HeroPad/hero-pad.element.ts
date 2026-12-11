@@ -32,9 +32,21 @@ class HeroPadElement extends HTMLElement {
   #pen: SVGRectElement | null = null;
   #invite: SVGGElement | null = null;
 
-  /** The visitor's line, in pad units. Empty means the example still stands. */
-  #drawn: Point[] = [];
+  /**
+   * Every line the visitor has drawn, in pad units, in the order they drew
+   * them; the last is the one under the pen. Empty means the example still
+   * stands.
+   *
+   * A pad you can only draw on once is a demo, not a pad — a second stroke
+   * used to wipe the first. Keeping them all is what lets someone actually
+   * try the idea the hero is about, and the snapped side answers each new
+   * line against the same grid.
+   */
+  #strokes: Point[][] = [];
   #drawing = false;
+  /** The still of a drawn and a snapped line that the markup ships with. */
+  #example: { hand: string; system: string } = { hand: '', system: '' };
+  #clear: HTMLButtonElement | null = null;
   /** Where the keyboard's pen is, between presses. */
   #caret: Point = [CELL, H / 2];
 
@@ -44,6 +56,16 @@ class HeroPadElement extends HTMLElement {
     this.#sysInk = this.querySelector('[data-ink="system"]');
     this.#region = this.querySelector('[role="status"]');
     if (!this.#hand || !this.#handInk || !this.#sysInk) return;
+
+    this.#clear = this.querySelector('[data-clear]');
+    this.#example = {
+      hand: this.#handInk.getAttribute('d') ?? '',
+      system: this.#sysInk.getAttribute('d') ?? '',
+    };
+    this.#clear?.addEventListener('click', () => {
+      this.#wipe();
+      this.#hand?.focus({ preventScroll: true });
+    });
 
     this.#findPen();
     this.dataset['live'] = '';
@@ -111,7 +133,7 @@ class HeroPadElement extends HTMLElement {
     this.#hand.setPointerCapture(event.pointerId);
     this.#drawing = true;
     this.dataset['drawing'] = '';
-    this.#drawn = [this.#at(event)];
+    this.#strokes.push([this.#at(event)]);
     this.#render();
   };
 
@@ -120,10 +142,13 @@ class HeroPadElement extends HTMLElement {
     this.#placePen(point);
     if (!this.#drawing) return;
 
+    const stroke = this.#strokes[this.#strokes.length - 1];
+    if (!stroke) return;
+
     /* Samples closer than this say nothing the line does not already say. */
-    const last = this.#drawn[this.#drawn.length - 1];
+    const last = stroke[stroke.length - 1];
     if (last && Math.hypot(point[0] - last[0], point[1] - last[1]) < CELL / 12) return;
-    this.#drawn.push(point);
+    stroke.push(point);
     this.#render();
   };
 
@@ -165,10 +190,7 @@ class HeroPadElement extends HTMLElement {
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.#drawn = [];
-      this.#caret = [CELL, H / 2];
-      this.#placePen(this.#caret);
-      this.#render({ announce: true });
+      this.#wipe();
       return;
     }
 
@@ -178,7 +200,10 @@ class HeroPadElement extends HTMLElement {
 
     this.#caret = [clamp(this.#caret[0] + move[0], W), clamp(this.#caret[1] + move[1], H)];
     this.#placePen(this.#caret);
-    this.#drawn.push([...this.#caret] as unknown as Point);
+    /* The arrows draw one continuous line; Enter starts a fresh pad. */
+    const stroke = this.#strokes[this.#strokes.length - 1] ?? [];
+    if (this.#strokes.length === 0) this.#strokes.push(stroke);
+    stroke.push([...this.#caret] as unknown as Point);
     this.#render({ announce: true });
   };
 
@@ -204,30 +229,64 @@ class HeroPadElement extends HTMLElement {
     plate.setAttribute('height', String(box.height + pad));
   }
 
+  /**
+   * Puts the pad back to the still it shipped with. The only way to lose a
+   * line: nothing a visitor draws is thrown away by drawing again.
+   */
+  #wipe(): void {
+    this.#strokes = [];
+    this.#caret = [CELL, H / 2];
+    this.#placePen(this.#caret);
+    this.#handInk?.setAttribute('d', this.#example.hand);
+    this.#sysInk?.setAttribute('d', this.#example.system);
+    if (this.#clear) this.#clear.hidden = true;
+    say(this.#region, 'The pad is clear.');
+  }
+
   #render({ announce = false }: { announce?: boolean } = {}): void {
     if (!this.#handInk || !this.#sysInk) return;
 
-    if (this.#drawn.length < 2) {
-      /* Nothing drawn yet, or just cleared: back to the example in the markup. */
+    const last = this.#strokes.length - 1;
+    const hand: string[] = [];
+    const system: string[] = [];
+    let turns = 0;
+
+    for (let i = 0; i <= last; i += 1) {
+      const stroke = this.#strokes[i];
+      if (!stroke || stroke.length < 2) continue;
+
+      /*
+       * The visitor's line gets no tremor added — their hand supplied it. The
+       * smoothing in handLine is enough to take the sampling out, and the one
+       * still under the pen keeps its own samples so it follows without lag.
+       */
+      const line = this.#drawing && i === last ? stroke : handLine(stroke, 2.1, CELL / 220);
+      hand.push(handPath(line));
+
+      const snapped = snapLine(line, xs, ys);
+      system.push(sysPath(snapped));
+      turns += Math.max(0, snapped.length - 1);
+    }
+
+    if (hand.length === 0) {
+      /* Nothing drawn yet, or just cleared: the example in the markup stands. */
       if (announce) say(this.#region, 'The pad is clear.');
       return;
     }
 
-    /*
-     * The visitor's line gets no tremor added — their hand supplied it. The
-     * smoothing in handPath is enough to take the sampling out.
-     */
-    const line = this.#drawing ? this.#drawn : handLine(this.#drawn, 2.1, CELL / 220);
-    this.#handInk.setAttribute('d', handPath(line));
+    /* Subpaths: one `d` carries every line, so the pads stay two elements. */
+    this.#handInk.setAttribute('d', hand.join(' '));
+    this.#sysInk.setAttribute('d', system.join(' '));
+    if (this.#clear) this.#clear.hidden = false;
 
-    const snapped = snapLine(line, xs, ys);
-    this.#sysInk.setAttribute('d', sysPath(snapped));
+    if (!announce) return;
 
-    if (announce && !calm()) {
-      const turns = Math.max(0, snapped.length - 1);
-      say(this.#region, `Your line, snapped to ${turns} ${turns === 1 ? 'move' : 'moves'}.`);
-    } else if (announce) {
-      say(this.#region, 'Your line, snapped to the grid.');
+    const lines = hand.length;
+    const many = lines > 1 ? `${lines} lines, ` : '';
+    if (!calm()) {
+      say(this.#region, `${many}snapped to ${turns} ${turns === 1 ? 'move' : 'moves'}.`);
+    } else {
+      say(this.#region, `${many}snapped to the grid.`);
     }
   }
 }

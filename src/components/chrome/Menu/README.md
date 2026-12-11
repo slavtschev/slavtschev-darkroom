@@ -38,8 +38,22 @@ Each row is a number (`01`, `02`…) and a word. The number is replaced by the
 `Square` on the current page, and on hover or focus — the two share one place,
 one fading as the other arrives, so nothing shifts.
 
-Opening stages: the panel fades (`menu.fade`), then each row draws its hairline
-and lifts its word out of a mask, `menu.stagger` apart. Closing just fades.
+Opening stages: the panel's ground fades up (`menu.fade`), and only then does
+each row draw its hairline and lift its word out of a mask, `menu.stagger`
+apart. Closing is the same move backwards — the element holds the disclosure
+open for one fade so it can play, then shuts it.
+
+None of this used to run. A `<details>` goes from not rendered to rendered,
+and a transition with no start style has nothing to leave, so the whole panel
+simply appeared, hairlines and words included; the tokens described a
+choreography the page never performed. `@starting-style` is what gives it a
+state to leave. With no script the disclosure still opens and shuts at once,
+which is the honest fallback.
+
+The lockup in the panel takes no `cap` and no `script`: it is the header's
+lockup, in the same bar at the same height, so opening the menu cannot change
+the logo's size, position or proportions. Passing anything there is what made
+it shrink.
 
 ## Accessibility
 

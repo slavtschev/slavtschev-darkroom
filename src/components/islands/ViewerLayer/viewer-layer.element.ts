@@ -77,6 +77,8 @@ class ViewerLayerElement extends HTMLElement {
   #board = '';
   #open = false;
   #pending: AbortController | null = null;
+  /** The page's own overflow and padding, held while the layer is open. */
+  #locked: [string, string] | null = null;
 
   #onClick = (event: MouseEvent) => this.#intercept(event);
   #onPop = () => this.#readAddress();
@@ -157,7 +159,15 @@ class ViewerLayerElement extends HTMLElement {
        * custom element upgrades here and the stepper is the same one the
        * piece's own page would have had.
        */
-      this.#sheet.replaceChildren(document.importNode(piece, true));
+      /*
+       * Marked as being in the layer, which is what switches the piece from
+       * a document to the window-filling stage. The attribute is set here
+       * rather than in the markup because it is true of this copy only — the
+       * piece's own page keeps reading top to bottom.
+       */
+      const copy = document.importNode(piece, true);
+      copy.setAttribute('data-in-layer', '');
+      this.#sheet.replaceChildren(copy);
       this.#layer.setAttribute(
         'aria-label',
         page.querySelector('h1')?.textContent?.trim() ?? 'Piece',
@@ -168,6 +178,7 @@ class ViewerLayerElement extends HTMLElement {
       history.pushState({ [MINE]: true, board: this.#board }, '', path);
 
       this.#layer.showModal();
+      this.#lockPage();
       this.#open = true;
       this.#focusFirst();
       say(this.querySelector('[role="status"]'), '');
@@ -232,9 +243,37 @@ class ViewerLayerElement extends HTMLElement {
    */
   #afterClose(): void {
     this.#open = false;
+    this.#unlockPage();
     this.#sheet?.replaceChildren();
     this.#restore(this.#cameFrom);
     this.#cameFrom = null;
+  }
+
+  /*
+   * The page behind stops scrolling while a piece is open, and keeps its
+   * width: the space the scrollbar had is held, so nothing shifts behind the
+   * layer as it opens (Work.dc.html, lockPage).
+   *
+   * A modal dialog takes the keyboard and makes the rest inert by itself, but
+   * it does not stop the page scrolling under it, and the canvas is explicit
+   * that the viewer is not a thing you scroll past.
+   */
+  #lockPage(): void {
+    if (this.#locked) return;
+    const de = document.documentElement;
+    const bar = Math.max(0, window.innerWidth - de.clientWidth);
+    this.#locked = [de.style.overflow, de.style.paddingRight];
+    de.style.overflow = 'hidden';
+    if (bar) de.style.paddingRight = `${bar}px`;
+  }
+
+  #unlockPage(): void {
+    if (!this.#locked) return;
+    const de = document.documentElement;
+    const [overflow, padding] = this.#locked;
+    de.style.overflow = overflow;
+    de.style.paddingRight = padding;
+    this.#locked = null;
   }
 
   /** Back and forward: the address decides whether the layer is open. */

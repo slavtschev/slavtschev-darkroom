@@ -328,5 +328,117 @@ const factNames = ['Client', 'Type', 'Year'];
     .to-case {
       margin: 0;
     }
+
+    /*
+     * In the layer, the piece fills the window (Work.dc.html).
+     *
+     * On its own page the viewer stays a document: a shared link, and a page
+     * with no script, should read top to bottom. Opened over the board it
+     * becomes what the canvas draws — a stage with the words beside it, the
+     * stepper under the stage, and nothing that scrolls. The layer sets the
+     * attribute when it adopts the piece, so one component serves both and
+     * neither is a fork (§7.2).
+     */
+    .host[data-in-layer] {
+      display: grid;
+      block-size: 100%;
+      min-block-size: 0;
+      container: viewer / inline-size;
+    }
+
+    .host[data-in-layer] .viewer {
+      display: grid;
+      gap: 0;
+      block-size: 100%;
+      min-block-size: 0;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .host[data-in-layer] .head {
+      grid-row: 1;
+      padding: var(--viewer-col-pad);
+      padding-inline-end: calc(var(--viewer-close-size) + 2 * var(--viewer-col-pad));
+    }
+
+    .host[data-in-layer] .work {
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-block-size: 0;
+      padding: var(--viewer-stage-pad);
+    }
+
+    .host[data-in-layer] .words {
+      grid-row: 3;
+      padding-inline: var(--viewer-col-pad);
+      padding-block-end: var(--viewer-col-pad);
+    }
+
+    .host[data-in-layer] .end {
+      grid-row: 4;
+      padding: var(--viewer-col-pad);
+    }
+
+    /* The stage holds one picture, whole, in the space it is given. */
+    .host[data-in-layer] .slides {
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    .host[data-in-layer] .slide {
+      block-size: 100%;
+      min-block-size: 0;
+      background: none;
+    }
+
+    .host[data-in-layer] .slide :global(.media) {
+      block-size: 100%;
+      aspect-ratio: auto;
+    }
+
+    .host[data-in-layer] .slide :global(.poster),
+    .host[data-in-layer] .slide :global(.clip) {
+      block-size: 100%;
+      inline-size: 100%;
+      object-fit: contain;
+    }
+
+    /*
+     * Wide: the words move beside the stage, in the column the canvas puts
+     * them in, and the stage takes the whole height next to them.
+     */
+    @container viewer (width >= 60rem) {
+      .host[data-in-layer] .viewer {
+        grid-template-columns: minmax(0, 1fr) var(--viewer-side);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+
+      .host[data-in-layer] .work {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+      }
+
+      .host[data-in-layer] .head {
+        grid-column: 2;
+        grid-row: 1;
+        border-inline-start: var(--border-hairline);
+      }
+
+      .host[data-in-layer] .words {
+        grid-column: 2;
+        grid-row: 2;
+        padding-block-start: var(--viewer-col-pad);
+        border-inline-start: var(--border-hairline);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .host[data-in-layer] .end {
+        grid-column: 2;
+        grid-row: 3;
+        border-inline-start: var(--border-hairline);
+      }
+    }
   }
 </style>

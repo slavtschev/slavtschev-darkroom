@@ -133,9 +133,16 @@ const islands = [
   {
     name: 'HeroPad',
     where: '/',
-    adds: 'A pad to draw on: your line, and the same line snapped to the grid.',
-    keys: 'Tab to the pad, then the arrow keys draw; Shift moves a whole cell; Enter clears it.',
+    adds: 'A pad to draw on: every line you draw, and the same lines snapped to the grid. Only Clear takes them away.',
+    keys: 'Tab to the pad, then the arrow keys draw; Shift moves a whole cell; Enter clears it, as does the Clear button.',
     still: 'One line drawn and the same line snapped, worked out at build time.',
+  },
+  {
+    name: 'Cta',
+    where: '/',
+    adds: 'Three words of the closing line keep changing \u2014 one slot at a time, so the sentence always reads.',
+    keys: 'Nothing to operate: it is a sentence, not a control. A pointer over it holds it still.',
+    still: 'The line as written: the first word of every slot.',
   },
   {
     name: 'Found',

@@ -136,6 +136,28 @@ const pages = defineCollection({
         note: z.string().optional(),
       })
       .optional(),
+    /*
+     * The closing line, as a sentence in pieces. A piece is either fixed
+     * words or a slot: a list of words that take the same place in turn. The
+     * first word of each slot is the line as written, which is what the page
+     * says before any script runs and what it keeps under reduced motion.
+     *
+     * Every word is content. How a slot swaps — and that it swaps at all —
+     * is not (§3.1).
+     */
+    cta: z
+      .object({
+        parts: z
+          .array(
+            z.union([
+              z.object({ text: z.string() }),
+              z.object({ words: z.array(z.string()).min(1) }),
+            ]),
+          )
+          .min(1),
+        note: z.string().optional(),
+      })
+      .optional(),
     heads: z.record(z.string(), head).default({}),
     /* Info -------------------------------------------------------------- */
     found: z

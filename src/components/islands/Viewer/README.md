@@ -2,6 +2,14 @@
 
 One piece, its slides, and the way back to the board.
 
+**Two shapes, one component.** On its own page the viewer is a document: a
+shared link, and a page with no script, read top to bottom. Opened over the
+board, `ViewerLayer` sets `data-in-layer` on the copy it adopts and the same
+markup becomes what the canvas draws — a stage filling the window with the
+words beside it (`viewer.side`, 320–460px) above 60rem, the stepper under the
+stage, and nothing that scrolls. The only inset is `viewer.stage-pad` around
+the slide. Neither shape is a fork; the attribute is true of the copy only.
+
 **The static half is a whole page.** `/pieces/<slug>` renders the piece with
 every slide down the page: that is what a visitor arriving from a shared link
 or a search result gets, and what anyone with no script gets (§7.4).

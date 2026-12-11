@@ -37,7 +37,13 @@ const { nav, settings, current, deep, accent } = Astro.props;
     <div class="panel">
       <div class="bar">
         <a class="home" href="/" aria-label={`${settings.name.spoken}, home`}>
-          <Lockup label={settings.name.spoken} cap="var(--lockup-cap-phone)" script="latin" />
+          {/*
+            No cap and no script here on purpose. This lockup stands exactly
+            where the header's does, at the same height in the same bar, so
+            any difference between the two reads as the logo resizing when the
+            menu opens. Identical props are what keep it still.
+          */}
+          <Lockup label={settings.name.spoken} />
         </a>
       </div>
 
@@ -164,6 +170,16 @@ const { nav, settings, current, deep, accent } = Astro.props;
       transform: rotate(-45deg);
     }
 
+    /*
+     * The panel arrives; it does not appear.
+     *
+     * The ground fades up over menu.fade, and only then does the first row
+     * move — which is what the fade token has always said it was for. None of
+     * that used to run: a <details> goes from not rendered to rendered, and a
+     * transition with no start style has nothing to transition from, so the
+     * whole panel, hairlines and words included, was simply there. The
+     * @starting-style below is what gives it a state to leave.
+     */
     .panel {
       position: fixed;
       z-index: var(--z-menu);
@@ -174,6 +190,36 @@ const { nav, settings, current, deep, accent } = Astro.props;
       overscroll-behavior: contain;
       color: var(--color-ink);
       background-color: var(--color-surface);
+      opacity: 0;
+      transition: opacity var(--menu-fade) var(--motion-quick-easing);
+    }
+
+    .menu[open] .panel {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .menu[open] .panel {
+        opacity: 0;
+      }
+
+      .menu[open] .list::before,
+      .menu[open] .row::after {
+        transform: scaleX(0);
+      }
+
+      .menu[open] .label-inner {
+        transform: translateY(110%);
+      }
+    }
+
+    /*
+     * Closing is the same move backwards. The element holds the panel open
+     * for one fade so this can play; with no script the disclosure still
+     * shuts at once, which is the honest fallback.
+     */
+    .host[data-closing] .panel {
+      opacity: 0;
     }
 
     .bar {
@@ -222,7 +268,7 @@ const { nav, settings, current, deep, accent } = Astro.props;
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform var(--menu-draw) var(--motion-quick-easing);
-      transition-delay: calc(var(--local-i, 0) * var(--menu-stagger));
+      transition-delay: calc(var(--menu-fade) + var(--local-i, 0) * var(--menu-stagger));
     }
 
     .list::before {
@@ -298,7 +344,7 @@ const { nav, settings, current, deep, accent } = Astro.props;
       display: block;
       transform: translateY(110%);
       transition: transform var(--motion-settle-duration) var(--motion-quick-easing);
-      transition-delay: calc(var(--local-i) * var(--menu-stagger));
+      transition-delay: calc(var(--menu-fade) + var(--local-i) * var(--menu-stagger));
     }
 
     .menu[open] .label-inner {

@@ -80,6 +80,40 @@ function lineOf(text, index) {
   return text.slice(0, index).split('\n').length;
 }
 
+/**
+ * The cascade order is declared in two places, and has to be: index.css needs
+ * it so its own @import layers land in order, and BaseLayout needs it in the
+ * <head> so that nothing added to the document later — a page bundle Astro
+ * put in <body>, a stylesheet ViewerLayer adopts — can get there first and
+ * fix a different order. CSS honours only the first declaration, so if these
+ * two ever disagree the one in the head wins silently and the other is a lie.
+ */
+async function checkLayerOrder(root) {
+  const statement = /@layer\s+([^;{]+);/;
+  const read = async (file) => {
+    const text = await readFile(join(root, file), 'utf8');
+    const found = statement.exec(text);
+    if (!found) throw new Error(`check:layers  ${file} declares no @layer order`);
+    return found[1]
+      .split(',')
+      .map((name) => name.trim())
+      .join(', ');
+  };
+
+  const sheet = await read('src/styles/index.css');
+  const head = await read('src/layouts/BaseLayout.astro');
+  if (sheet === head) {
+    console.log(`check:layers  ok  (${head})`);
+    return true;
+  }
+
+  console.error('\ncheck:layers  the cascade order is declared twice, differently\n');
+  console.error(`  src/styles/index.css        ${sheet}`);
+  console.error(`  src/layouts/BaseLayout.astro  ${head}\n`);
+  console.error('Make them match. See CLAUDE.md §6.4.\n');
+  return false;
+}
+
 async function main() {
   const declared = await declaredTokens();
   const problems = [];
@@ -110,8 +144,11 @@ async function main() {
     }
   }
 
+  const layersOk = await checkLayerOrder(root);
+
   if (problems.length === 0) {
     console.log(`check:tokens  ok  (${declared.size} tokens declared)`);
+    if (!layersOk) process.exitCode = 1;
     return;
   }
 
