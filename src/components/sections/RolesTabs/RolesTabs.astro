@@ -30,7 +30,7 @@ const { roles } = Astro.props;
           {indexLabel(index + 1)}
         </Text>
         <Text as="span" variant="label" tone="muted">
-          {role.data.place} · {role.data.years}
+          {[role.data.place, role.data.years].filter(Boolean).join(' · ')}
         </Text>
       </div>
 

@@ -1,7 +1,7 @@
 {
   "status": "live",
-  "placeholder": true,
-  "name": "[Claude]",
-  "group": "[Build]",
-  "order": 6
+  "placeholder": false,
+  "name": "Claude",
+  "group": "AI",
+  "order": 9
 }

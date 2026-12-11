@@ -302,7 +302,13 @@ const roles = defineCollection({
     ...state,
     title: z.string(),
     place: z.string(),
-    years: z.string(),
+    /*
+     * A role may be undated. One of Dimitar's is: the canvas gives the move
+     * from design support to video and automation at Storytel as a change of
+     * role, not a change of year, and writing a year to satisfy the schema
+     * would be inventing one.
+     */
+    years: z.string().optional(),
     text: z.string(),
     links: z
       .array(

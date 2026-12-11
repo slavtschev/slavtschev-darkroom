@@ -7,6 +7,30 @@ system goes here (CLAUDE.md §12).
 
 ## 2026-12-09 — Phase 0 and 1
 
+### A role may be undated, and the tools are the real nineteen
+
+The roles and tools are Dimitar's now (About.dc.html). Two things followed.
+
+**`years` is optional.** One of the five roles has no year in the canvas: the
+move from design support to video and automation at Storytel is given as a
+change of role, not of year. The schema required a string, and writing one to
+satisfy it would have been inventing a date. `RolesTabs` joins place and years
+with " · " only when there are both, so that role reads "Storytel".
+
+**The tool ids changed.** The six placeholder tools became the nineteen he
+named, in six groups, so `illustrator`, `code` and `cinema-4d` no longer
+exist. Three placeholder pieces referenced them and the build failed on the
+broken references — correctly. They now point at `photoshop` and
+`extendscript`, real tools of the same kind. The pieces are still
+placeholders; only their references moved.
+
+Marks: Figma and Webflow carry the SVG from his own repo, lifted from the
+canvas rather than retyped. The Adobe apps deliberately have none — the canvas
+gives them a monogram badge instead of a reproduced logo, and that badge is
+not built here: it needs a schema field and an 8px/700 setting, and §2 loads
+Satoshi at 400 and 500 only. They show their names, which is what the canvas
+does for the other thirteen anyway.
+
 ### Code blocks are one ink, not a syntax palette
 
 Writing the first real note put the first real code block on the site, and axe
