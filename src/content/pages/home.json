@@ -1,23 +1,23 @@
 {
   "status": "live",
-  "placeholder": true,
+  "placeholder": false,
   "hero": {
     "parts": [
       {
-        "text": "[A line about the work,",
+        "text": "I design workflows,",
         "quiet": false
       },
       {
-        "text": "and the thinking under it.]",
+        "text": "not just visuals.",
         "quiet": true
       }
     ],
-    "note": "[A short note beside the line.]"
+    "note": "Designer working across creative production, motion, digital design, and automation."
   },
   "cta": {
     "parts": [
       {
-        "text": "Let\u2019s "
+        "text": "Let’s "
       },
       {
         "words": ["design", "draw", "shape", "name"]
@@ -37,20 +37,19 @@
       {
         "text": " together."
       }
-    ],
-    "note": "[A short note beside the invitation.]"
+    ]
   },
   "heads": {
     "cases": {
       "label": "Case studies",
-      "note": "[How many, and from when]"
+      "note": "How the work gets made"
     },
     "notes": {
       "label": "Notes",
-      "note": "[What they are about]"
+      "note": "Written as I go"
     }
   },
   "seo": {
-    "description": "[What this site is, in one sentence.]"
+    "description": "Dimitar Slavchev designs workflows, not just visuals — a designer in Sofia working across creative production, motion, digital design and automation."
   }
 }

@@ -42,6 +42,52 @@ function readState(source) {
   return { placeholder, live };
 }
 
+/**
+ * Where the bracket is, or null.
+ *
+ * A bracket only counts inside a piece of copy. JSON is parsed and its string
+ * values are read, because the source text of a perfectly good entry is full
+ * of brackets that are JSON's own: `"words": ["design", "draw"]` is an array,
+ * not an unwritten line. The line scan that came first called that a bug the
+ * moment Home's copy went in.
+ *
+ * MDX has no such structure to lean on, so it is still read by the line — but
+ * a frontmatter array (`tags: ['one', 'two']`) is skipped for the same reason.
+ */
+function findBracket(path, source) {
+  const at = (text) => {
+    const lines = source.split('\n');
+    const i = lines.findIndex((line) => line.includes(text));
+    return { line: i + 1, text: (i >= 0 ? lines[i] : text).trim() };
+  };
+
+  if (path.endsWith('.json')) {
+    let data;
+    try {
+      data = JSON.parse(source);
+    } catch {
+      return BRACKET.test(source) ? at(BRACKET.exec(source)[0]) : null;
+    }
+    for (const value of strings(data)) {
+      if (BRACKET.test(value)) return at(value);
+    }
+    return null;
+  }
+
+  const arrayLine = /^\s*[\w-]+\s*:\s*\[.*\]\s*$/;
+  const lines = source.split('\n');
+  const i = lines.findIndex((line) => !arrayLine.test(line) && BRACKET.test(line));
+  return i < 0 ? null : { line: i + 1, text: lines[i].trim() };
+}
+
+/** Every string in a parsed JSON value, keys excluded. */
+function* strings(value) {
+  if (typeof value === 'string') yield value;
+  else if (Array.isArray(value)) for (const item of value) yield* strings(item);
+  else if (value && typeof value === 'object')
+    for (const item of Object.values(value)) yield* strings(item);
+}
+
 const marked = [];
 const brackets = [];
 
@@ -56,10 +102,9 @@ for await (const path of walk(CONTENT)) {
   }
 
   /* Not marked, but still full of brackets: the dangerous case. */
-  if (live && BRACKET.test(source)) {
-    const lines = source.split('\n');
-    const at = lines.findIndex((text) => BRACKET.test(text));
-    brackets.push({ where, line: at + 1, text: lines[at]?.trim() ?? '' });
+  if (live) {
+    const found = findBracket(path, source);
+    if (found) brackets.push({ where, ...found });
   }
 }
 

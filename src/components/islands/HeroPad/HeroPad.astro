@@ -110,7 +110,7 @@ const crop = [
           <rect class="pen" data-pen />
         </g>
       </svg>
-      <figcaption class="caption">Hand</figcaption>
+      <figcaption class="caption">Your hand</figcaption>
     </figure>
 
     <figure class="pad" data-pad="system">
@@ -124,7 +124,7 @@ const crop = [
         <path class="grid" d={grid} />
         <path class="stroke" data-ink="system" d={sysD} />
       </svg>
-      <figcaption class="caption">System</figcaption>
+      <figcaption class="caption">The system</figcaption>
     </figure>
 
     {/*
@@ -141,7 +141,13 @@ const crop = [
   </dm-hero-pad>
 
   {note && (
-    <Text as="p" variant="label" tone="muted" class="note">
+    /*
+     * Text, not Label. The note is a sentence about the work, and §6.2 is
+     * explicit that a Label is never a sentence — twelve words in uppercase
+     * at +0.08em is a line nobody reads. The canvas sets it as body copy at
+     * 1.45 too (SnapPanes.dc.html). A short placeholder hid this.
+     */
+    <Text as="p" variant="text" tone="muted" class="note">
       {note}
     </Text>
   )}
