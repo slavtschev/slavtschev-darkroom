@@ -27,7 +27,7 @@
  */
 
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
@@ -38,6 +38,37 @@ const root = join(here, '..');
 /** The two widths every fluid scale is measured between (CLAUDE.md §9). */
 const VIEWPORT_MIN = 390;
 const VIEWPORT_MAX = 1440;
+
+/**
+ * The width at which the design stops growing: the frame, plus a side margin
+ * on each side of it. Past here `grid.side` takes over from `grid.side-base`
+ * and the content column is pinned at `grid.frame`, so nothing but the
+ * margins changes however wide the screen gets.
+ *
+ * Every fluid scale runs on the slope its 390 and 1440 values set, and used
+ * to stop at 1440 — which left a 1920 screen showing 1440-sized type in a
+ * 1600 column. It now carries that same slope on to this width before it
+ * clamps, so the whole system reaches full size exactly when the frame does.
+ * Read from the tokens rather than written down, because §2 says the frame
+ * may change and must stay one token.
+ */
+const VIEWPORT_CAP = readFrameWidth();
+
+function readFrameWidth() {
+  const px = (value) => Number(String(value).replace('px', ''));
+  const size = JSON.parse(readFileSync(join(here, 'primitives/size.json'), 'utf8')).size;
+  const grid = JSON.parse(readFileSync(join(here, 'semantic/grid.json'), 'utf8')).grid;
+
+  const ref = /^\{([^{}]+)\}$/;
+  const resolve = (value) => {
+    const found = ref.exec(String(value).trim());
+    if (!found) return px(value);
+    const key = String(found[1]).split('.').slice(1).join('.');
+    return px(size[key].$value);
+  };
+
+  return resolve(grid.frame.$value) + 2 * resolve(grid['side-base'].$value.max);
+}
 
 /** Browser default font size, used only to express px references in rem. */
 const ROOT_FONT_SIZE = 16;
@@ -72,14 +103,24 @@ function toPx(value) {
 /** px -> rem, so type and spacing still answer to the reader's own font size. */
 const rem = (px) => `${round(px / ROOT_FONT_SIZE)}rem`;
 
-/** A clamp() passing through (VIEWPORT_MIN, min) and (VIEWPORT_MAX, max). */
+/**
+ * A clamp() on the line through (VIEWPORT_MIN, min) and (VIEWPORT_MAX, max),
+ * held at `min` below and carried on to VIEWPORT_CAP above.
+ *
+ * The pair in the token is the design: the value at 390 and the value at
+ * 1440. The ceiling is not a third number to choose — it is where that same
+ * line has got to by the time the frame fills the screen, so a style that
+ * barely grows across the fluid range (Text, 17 to 18) barely grows past it
+ * either, and one that climbs (Title, 36 to 88) keeps climbing.
+ */
 function fluidClamp(minPx, maxPx) {
   if (minPx === maxPx) return rem(minPx);
   const slope = ((maxPx - minPx) / (VIEWPORT_MAX - VIEWPORT_MIN)) * 100; // vw
   const intercept = minPx - (slope / 100) * VIEWPORT_MIN;
+  const ceiling = intercept + (slope / 100) * VIEWPORT_CAP;
   const preferred =
     round(intercept) === 0 ? `${round(slope)}vw` : `calc(${rem(intercept)} + ${round(slope)}vw)`;
-  return `clamp(${rem(minPx)}, ${preferred}, ${rem(maxPx)})`;
+  return `clamp(${rem(minPx)}, ${preferred}, ${rem(round(ceiling, 2))})`;
 }
 
 // ---------------------------------------------------------------------------

@@ -885,14 +885,49 @@ something to settle with Dimitar.
 The footer's address row is `space-between`: the email at the left edge, Copy
 against the right.
 
-### Still open
+### 1920: the system scales, the frame stays at 1600
 
-**1920.** Dimitar asks for the layout to "properly support 1920px screens".
-This is not a change that can be made safely without him: §2 settles
-`grid.frame` at 1600px, and `At1920.dc.html` measures the alternatives and
-marks "stop at 1600" as the recommendation. Raising the frame reopens a
-settled decision; keeping it and scaling type and spacing past 1440 is a
-different piece of work. Nothing done pending his answer.
+Dimitar's call, after the question was put to him: keep `grid.frame` at
+1600px, and make type and spacing go on scaling past 1440 so a wide screen
+reads as the finished design rather than a 1440 one stretched or stranded.
+
+Every fluid scale used to stop at 1440. The content column does not: with
+`grid.side-base` capped at 48px, it keeps growing until the viewport is
+1600 + 48 + 48 = **1696px**, where `grid.side` takes over and pins the column
+at the frame. So between 1440 and 1696 the column grew while the type stayed
+put, and at 1920 you were looking at 1440-sized type in a 1600 column.
+
+The ramp now runs to 1696. Not by moving the 1440 anchor — the pair in each
+token is still the design, and the value at 1440 is unchanged to the pixel —
+but by carrying the same slope on and clamping there. Each style therefore
+grows by as much as its own scale says it should:
+
+| Style     | 390 | 1440 |  1696 |
+| --------- | --: | ---: | ----: |
+| Display   |  44 |  220 | 262.9 |
+| Title     |  36 |   88 | 100.7 |
+| Statement |  26 |   40 |  43.4 |
+| Heading   |  22 |   32 |  34.4 |
+| Lead      |  19 |   24 |  25.2 |
+| Text      |  17 |   18 |  18.2 |
+| Small     |  17 |   17 |    17 |
+| Label     |  12 |   12 |    12 |
+
+Reading sizes are physiological, not proportional, so Text barely moves and
+Small and Label do not move at all. Display type is sized to its column, so it
+climbs with it. That fell out of the existing slopes rather than being chosen.
+
+`space.section` and `space.section-minor` had the same early ceiling and were
+raised with it, to 192 and 112 — the next rungs, close to where their own vw
+slopes reach by 1696.
+
+`grid.side-base` was deliberately **not** extended. Its 48px maximum is what
+makes the frame land exactly at 1696; letting it grow too would push the
+crossover out and leave the column short of the frame.
+
+1696 is derived in `tokens/build.mjs` from `grid.frame` and `grid.side-base`
+rather than written down, because §2 says the frame may change and must stay
+one token. CLAUDE.md §6.2 and §9 are updated to match.
 
 ## 2026-12-11 — Deployment, and the robots.txt that was missing
 

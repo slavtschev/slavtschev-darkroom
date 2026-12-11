@@ -54,12 +54,12 @@ you need, the answer is a new semantic role or a component dial — never a prim
 
 Standard DTCG types work as you would expect. Four are ours:
 
-| `$type`      | `$value`                                                     | Becomes                                                                  |
-| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `fluid`      | `{ min, max }`                                               | A `clamp()` that hits `min` at 390px and `max` at 1440px                 |
-| `fluidSpace` | `{ min, max, preferred }`                                    | `clamp(min, preferred, max)`                                             |
-| `typography` | `{ family, size, lineHeight, weight, tracking, transform? }` | `-family`, `-size`, `-line-height`, `-weight`, `-tracking`, `-transform` |
-| `transition` | `{ duration, easing, delay? }`                               | `-duration`, `-easing`, `-delay`                                         |
+| `$type`      | `$value`                                                     | Becomes                                                                                                        |
+| ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `fluid`      | `{ min, max }`                                               | A `clamp()` that hits `min` at 390px and `max` at 1440px, then carries the same slope to its ceiling at 1696px |
+| `fluidSpace` | `{ min, max, preferred }`                                    | `clamp(min, preferred, max)`                                                                                   |
+| `typography` | `{ family, size, lineHeight, weight, tracking, transform? }` | `-family`, `-size`, `-line-height`, `-weight`, `-tracking`, `-transform`                                       |
+| `transition` | `{ duration, easing, delay? }`                               | `-duration`, `-easing`, `-delay`                                                                               |
 
 Never hand-write a `clamp()` in a component. If a size should be fluid, it is a
 `fluid` token and the build does the arithmetic — which `tests/interaction` then

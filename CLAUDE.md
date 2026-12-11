@@ -156,7 +156,7 @@ The build emits CSS custom properties named after the path: `--color-ink`, `--ty
 
 Case-study brand colours are content, not tokens. Each entry carries `fill`, `edgeOnLight` and `edgeOnDark`, set as `--case-fill` and `--case-edge` on the card or page. Today: Yettel `#B4FF00` (edge `#002340` on light), Storytel `#FF5C28`, Polyglot `#D2F25F` (edge `#0E1A14` on light).
 
-**Type.** One family, Satoshi, at weights 400 and 500. Sizes run from the 390 px value to the 1440 px value, fluid in between.
+**Type.** One family, Satoshi, at weights 400 and 500. Sizes run from the 390 px value to the 1440 px value, fluid in between, and keep going on the same slope to **1696 px** — the frame (1600) plus a side margin each side of it, which is the width at which the design stops growing. Past 1696 only the margins grow.
 
 | Style     | Size (390 → 1440)                  | Line height                | Weight               | Tracking           | Use                                          |
 | --------- | ---------------------------------- | -------------------------- | -------------------- | ------------------ | -------------------------------------------- |
@@ -169,7 +169,9 @@ Case-study brand colours are content, not tokens. Each entry carries `fill`, `ed
 | Small     | 17, chips 15                       | 1                          | 500 links, 400 years | 0                  | Navigation, links, years                     |
 | Label     | 12                                 | 16px                       | 500                  | +0.08em, uppercase | Section heads and meta. Never a sentence     |
 
-Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, max)` across 390 → 1440 px. Do not hand-write `clamp()` in components.
+Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, ceiling)` on the line through 390 → 1440 px, where the ceiling is the value that line reaches at 1696 px. The pair in the token is the design (the value at 390 and at 1440); the ceiling is not a third number to choose. A style that barely grows across the range barely grows past it (Text 17 → 18 → 18.2); one that climbs keeps climbing (Title 36 → 88 → 100.7). Do not hand-write `clamp()` in components.
+
+1696 is read from the tokens, not written down: `grid.frame` + 2 × the maximum of `grid.side-base`. Change the frame and the ramp follows.
 
 **Space:** `space.8`, `12`, `16`, `24`, `48`, `64`, `96`, `160` (primitives), plus these semantic roles:
 
@@ -388,7 +390,7 @@ Real copy for some of these exists in the canvas files (case lines, note drafts,
 ## 9. Responsive behaviour
 
 - **390px is the phone reference; 1440px is the desktop reference; 1920px must look intended.** The frame stops content at 1600px.
-- Type and spacing are fluid between 390 and 1440px through tokens.
+- Type and spacing are fluid from 390px and reach full size at 1696px, where the frame and its margins fill the screen. Beyond that nothing changes but the side margins, so 1920 is the finished design with room around it rather than a 1440 design stretched or stranded.
 - Sections place content by column-span tokens (`span.text` = 7, `span.media` = 8, `span.aside` = 4, etc.), not by pixel widths.
 - Images: Astro `<Image>`/`<Picture>` with `sizes` derived from the column span; AVIF and WebP; explicit width and height to avoid layout shift. Loops are muted, inline `<video>` with a poster, paused under reduced motion, and only loaded once near the view.
 - Hover-only behaviour always has a focus equivalent, and on touch either a tap equivalent or a when-in-view equivalent.

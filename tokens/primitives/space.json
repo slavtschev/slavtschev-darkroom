@@ -41,9 +41,19 @@
       "$type": "dimension",
       "$value": "96px"
     },
+    "112": {
+      "$type": "dimension",
+      "$value": "112px",
+      "$description": "The rung above 96, for a continuing section on a screen wider than the reference."
+    },
     "160": {
       "$type": "dimension",
       "$value": "160px"
+    },
+    "192": {
+      "$type": "dimension",
+      "$value": "192px",
+      "$description": "The rung above 160, for a major section on a screen wider than the reference."
     }
   }
 }
