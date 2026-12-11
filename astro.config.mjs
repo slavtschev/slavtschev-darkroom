@@ -5,10 +5,15 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * The production origin. Dimitar has not named the domain yet, so it lives here
- * and only here (CLAUDE.md §2, "Open: the domain"). Change this one line when he does.
+ * The production origin. Dimitar has not named the domain yet (CLAUDE.md §2,
+ * "Open: the domain"), so until he does this is the address Vercel gave the
+ * project: a real origin that the canonical URLs, `og:url`, the sitemap and
+ * `robots.txt` can all agree on, instead of example.com pointing nowhere.
+ *
+ * It is interim, not the decision. It lives here and only here, so naming the
+ * domain stays one line.
  */
-const SITE = 'https://example.com';
+const SITE = 'https://slavtschev-darkroom.vercel.app';
 
 export default defineConfig({
   site: SITE,

@@ -833,6 +833,20 @@ Nothing is disallowed. `/system` and `/404` are kept out of the index by their
 own `noindex`, and a crawler has to fetch a page to read that: disallowing the
 path would hide the tag that does the work.
 
+### The origin is the Vercel one, for now
+
+`SITE` was `https://example.com`, which made every canonical, `og:url`, sitemap
+entry and the `Sitemap:` line point at a domain that is not his and does not
+serve the site. It is now `https://slavtschev-darkroom.vercel.app` — Dimitar's
+call, 2026-12-11 — so the metadata at least agrees with where the site is.
+
+This is a placeholder for a decision, not the decision. §2 still has the domain
+open, and the comment in `astro.config.mjs` says so.
+
+The SEO tests were written against the canonical the build emits rather than a
+fixed origin, so all 411 tests passed through this change without an edit —
+which is the whole reason they were written that way.
+
 ### Why it went unnoticed
 
 Nothing tested it. Every page rendered, the build passed, and Lighthouse scored
@@ -845,11 +859,11 @@ tests keep their meaning once the real domain is set.
 
 ## Still open
 
-- **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
-  Until it is named, every canonical, every `og:url`, the sitemap and the
-  `Sitemap:` line in `robots.txt` all point at example.com. One line fixes all
-  of them, and it is the last thing blocking a correct production deploy once
-  the content is real.
+- **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,
+  the address Vercel gave the project — interim, not the decision (2026-12-11).
+  Every canonical, every `og:url`, the sitemap and the `Sitemap:` line in
+  `robots.txt` follow that one constant, so naming the real domain is still a
+  one-line change and the metadata stays self-consistent until then.
 - **Satoshi's self-hosting licence.** `--type-family-sans` falls through to `system-ui`
   today; no font files are in `public/fonts/` yet. Dropping or adding Satoshi is one
   line in `tokens/semantic/type.json`.
