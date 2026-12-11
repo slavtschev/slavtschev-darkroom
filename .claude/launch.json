@@ -3,11 +3,8 @@
   "configurations": [
     {
       "name": "site",
-      "runtimeExecutable": "/bin/sh",
-      "runtimeArgs": [
-        "-c",
-        "PATH=/private/tmp/claude-501/s/223491224758/scratchpad/toolchain/node-v26.15.0-darwin-arm64/bin:$PATH exec npm run dev -- --port 4321"
-      ],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4321"],
       "port": 4321
     }
   ]
