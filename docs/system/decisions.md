@@ -813,9 +813,8 @@ a second live region repeating it is a stutter.
   setting. One token either way. See above.
 - **The card cover without its gradients.** Worth judging on a real Home page in
   phase 5, not on /system. See above.
-- **`ThemeToggle` and `NextLink`** are in §7.1's pattern layer and still unbuilt.
-  Nothing on the site switches the theme by hand yet; `CaseEnd` draws its own
-  Next from a `Row`, so `NextLink` may not be needed at all.
+- **`NextLink`** is §7.1's last unbuilt pattern. `CaseEnd` draws its own Next
+  from a `Row`, so it may not be needed at all — Dimitar's word.
 - **The phone breakpoint** is settled at 700px, but the brief still says both
   numbers. §6.2 or §7.3 should be corrected.
 - **The piece card's fields** — §7.3's client/type/year against the canvas's
@@ -824,7 +823,6 @@ a second live region repeating it is a stutter.
   phase 6 list; it needs Dimitar's word on whether it is wanted at all.
 - **The pad's grid on phones** — one grid everywhere, against the canvas's two.
   See above.
-- **`NextLink`** is now the only unbuilt thing in §7.1.
 - **Is `ThemeToggle` a pattern or an island?** §7.1 says pattern; it behaves
   like an island. See above.
 - **Lighthouse is run by hand** (`npm run audit:lighthouse`), not in the test
