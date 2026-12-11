@@ -798,14 +798,63 @@ a second live region repeating it is a stutter.
 
 ---
 
+## 2026-12-11 — Deployment, and the robots.txt that was missing
+
+### The repo and the Vercel project
+
+`slavtschev/slavtschev-darkroom` on GitHub, public, and a Vercel project of the
+same name on the `slavtschev` team. Astro and Node 26 were both detected from
+the repo; no adapter, matching §2. Pushes auto-deploy: `main` as production,
+every other branch as a preview. A `preview` branch exists so there is a live
+URL to look at while the content is still placeholder.
+
+**Production fails, on purpose.** `scripts/guard-production.mjs` stops every
+production build while a `live` entry is still `placeholder: true`, which is
+all 28 of them. That is §8 working, not a fault to fix. Production also still
+carries `https://example.com` in every canonical and in the sitemap until the
+domain is named.
+
+**Vercel Authentication is off** (Dimitar's call, 2026-12-11), so the preview
+URLs open without a Vercel login. Vercel still sends `x-robots-tag: noindex`
+on preview deployments, so the placeholder content cannot be indexed.
+
+### robots.txt is a route, not a file in `public/`
+
+§4 asks the build to generate `sitemap.xml`, `robots.txt`, canonical URLs and
+the social meta. Four of those existed; **`robots.txt` did not**, for seven
+phases. `/robots.txt` fell through to the 404 page.
+
+It is now `src/pages/robots.txt.ts`, an endpoint, because the only thing it has
+to say is where the sitemap lives — and that address comes from `site`, which
+§2 keeps in one constant. A static file in `public/` would be a second place to
+remember on the day the domain is named.
+
+Nothing is disallowed. `/system` and `/404` are kept out of the index by their
+own `noindex`, and a crawler has to fetch a page to read that: disallowing the
+path would hide the tag that does the work.
+
+### Why it went unnoticed
+
+Nothing tested it. Every page rendered, the build passed, and Lighthouse scored
+SEO 100 without the file, because its SEO audit does not require one to exist.
+`tests/interaction/seo.spec.ts` now covers the whole §4 group — robots.txt, the
+sitemap, canonicals against `og:url`, the social meta, and `/system` being both
+`noindex` and absent from the sitemap. None of it hard-codes the origin: each
+test compares what it finds against the canonical the build emitted, so the
+tests keep their meaning once the real domain is set.
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` holds `https://example.com` in one constant.
+  Until it is named, every canonical, every `og:url`, the sitemap and the
+  `Sitemap:` line in `robots.txt` all point at example.com. One line fixes all
+  of them, and it is the last thing blocking a correct production deploy once
+  the content is real.
 - **Satoshi's self-hosting licence.** `--type-family-sans` falls through to `system-ui`
   today; no font files are in `public/fonts/` yet. Dropping or adding Satoshi is one
   line in `tokens/semantic/type.json`.
-- **The GitHub repository and the Vercel project** are not created. The repo is
-  initialised locally with a first commit.
+- **A custom domain** is not attached to the Vercel project. The site is
+  reachable only on `*.vercel.app` until one is.
 - **`tokens/directions/_example.json`** proves the direction mechanism and is not a
   proposal. Delete it once a real direction exists.
 - **`src/components/sections/Placeholder/`** has no uses left. Delete the folder.
