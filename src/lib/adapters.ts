@@ -87,6 +87,8 @@ export async function pieceToCard(entry: Piece): Promise<CardData> {
     title: entry.data.client,
     meta: [type?.data.name, entry.data.year].filter((value): value is string => Boolean(value)),
     href: href.piece(entry.data.slug),
+    /* A piece opens in the viewer, over the board; the card says so on hover. */
+    action: 'Open',
     media: first
       ? { poster: first.media, clip: first.clip, alt: first.alt, ratio: first.ratio }
       : undefined,

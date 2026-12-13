@@ -20,6 +20,10 @@
       "$type": "duration",
       "$value": "90ms"
     },
+    "120": {
+      "$type": "duration",
+      "$value": "120ms"
+    },
     "140": {
       "$type": "duration",
       "$value": "140ms"
@@ -56,6 +60,10 @@
     "640": {
       "$type": "duration",
       "$value": "640ms"
+    },
+    "700": {
+      "$type": "duration",
+      "$value": "700ms"
     },
     "2600": {
       "$type": "duration",

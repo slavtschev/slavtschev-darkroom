@@ -35,7 +35,7 @@ const { items, labelledBy, empty = 'Nothing of this type yet.' } = Astro.props;
 ) : (
   <ul class="board" data-board aria-labelledby={labelledBy}>
     {items.map((item, index) => (
-      <li class="cell" data-rv>
+      <li class="cell" data-rv style={`--local-i: ${index}`}>
         <Card
           data={item}
           variant="piece"
@@ -62,6 +62,30 @@ const { items, labelledBy, empty = 'Nothing of this type yet.' } = Astro.props;
 
     .cell {
       min-width: 0;
+    }
+
+    /*
+     * A filter was chosen: the pieces it brings up rise 8px and fade in, a
+     * beat apart, five beats at most (the canvas's board). FilterBar sets
+     * the attribute on the board it has just put in; a board loaded as a
+     * page arrives with the page instead.
+     */
+    .board[data-arriving] > .cell {
+      animation: board-rise var(--motion-swap-duration) var(--motion-swap-easing) backwards;
+      animation-delay: calc(min(var(--local-i, 0), var(--board-steps)) * var(--board-step));
+    }
+
+    @keyframes board-rise {
+      from {
+        opacity: 0;
+        translate: 0 var(--board-rise);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .board[data-arriving] > .cell {
+        animation: none;
+      }
     }
 
     @container page (width >= 43.75rem) {

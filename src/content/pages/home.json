@@ -12,7 +12,7 @@
         "quiet": true
       }
     ],
-    "note": "Designer working across creative production, motion, digital design, and automation."
+    "note": "Designer working across digital design, motion, creative production and automation."
   },
   "cta": {
     "parts": [
@@ -30,14 +30,13 @@
   "heads": {
     "cases": {
       "label": "Case studies",
-      "note": "How the work gets made"
+      "note": "What I’ve done and learned."
     },
     "notes": {
-      "label": "Notes",
-      "note": "Written as I go"
+      "label": "Notes"
     }
   },
   "seo": {
-    "description": "Dimitar Slavchev designs workflows, not just visuals — a designer in Sofia working across creative production, motion, digital design and automation."
+    "description": "Dimitar Slavchev designs workflows, not just visuals — a designer in Sofia working across digital design, motion, creative production and automation."
   }
 }

@@ -78,19 +78,65 @@
     }
 
     /* It arrives from the board, so it grows the last little way into place. */
+
+    /*
+     * Opening: the sheet fades in quickly and grows from 97% over the swap
+     * beat, from the middle of the card that was pressed — the script sets
+     * that point — and the piece in it a touch more, from 96%, so it settles
+     * a moment after (the canvas's board). Closing is one quick fade and a
+     * 1.5% shrink.
+     */
     .layer[open] .sheet {
-      animation: layer-in var(--motion-settle-duration) var(--motion-page-easing);
+      transform-origin: var(--local-from-x, 50%) var(--local-from-y, 50%);
+      animation:
+        layer-fade var(--viewer-fade) linear both,
+        layer-grow var(--motion-swap-duration) var(--motion-swap-easing) both;
     }
 
-    @keyframes layer-in {
+    .layer[open] .sheet :global([data-slides]) {
+      animation: layer-art var(--motion-swap-duration) var(--motion-swap-easing) both;
+    }
+
+    .layer[open] .sheet[data-leaving] {
+      animation:
+        layer-fade-out var(--viewer-close) linear both,
+        layer-shrink var(--viewer-close) var(--motion-swap-easing) both;
+    }
+
+    @keyframes layer-fade {
       from {
         opacity: 0;
-        transform: scale(var(--viewer-open-from));
+      }
+    }
+
+    @keyframes layer-grow {
+      from {
+        scale: var(--viewer-open-from);
+      }
+    }
+
+    @keyframes layer-art {
+      from {
+        scale: var(--viewer-art-from);
+      }
+    }
+
+    @keyframes layer-fade-out {
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes layer-shrink {
+      to {
+        scale: var(--viewer-close-to);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .layer[open] .sheet {
+      .layer[open] .sheet,
+      .layer[open] .sheet[data-leaving],
+      .layer[open] .sheet :global([data-slides]) {
         animation: none;
       }
     }

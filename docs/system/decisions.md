@@ -1195,6 +1195,83 @@ the viewer — the canvas does not show them.
   `outside`. The canvas's "See the photographs ↗" waits for a real address
   (see Still open).
 
+## 2026-12-13 — First real copy, a staggered Home, a smoother closing line, the canvas's interactions
+
+**Copy.** Dimitar's own words went in: the Home hero note and the case-studies
+note, the three case-study names and lines, and both notes' titles and lines.
+The plugin note has its whole body; the delegation note has only its title and
+line. Every one of them stays `placeholder: true` — the case bodies, the years,
+the notes' dates and tags are still to come — so production still waits, as
+Dimitar chose.
+
+- **Real slugs.** `case-one/two/three` became `yettel`, `storytel` and
+  `polyglot`, ordered as the Home copy lists them (Storytel, Polyglot,
+  Yettel); `note-one`/`note-two` became `after-effects-plugin` and
+  `what-i-delegate-to-ai`. Nothing had shipped to production under the old
+  slugs, so there are no redirects.
+- **The Vibe Flow note is `draft`, not deleted.** It told the same story as
+  the new plugin note, from an earlier draft. Drafts never build in
+  production; it is in the folder if any of it is wanted.
+- **The roles now link their case studies**, as the canvas's About does:
+  Intern and Creative production → Yettel, Design support → Storytel, Video
+  production and automation → Storytel and Polyglot.
+- **A line may be thirteen words.** The canvas's rule was twelve; three of
+  Dimitar's own lines (Yettel, both notes) run to thirteen. The limit follows
+  the copy. Why: the rule exists to keep a line to one card's width, and his
+  thirteen-word lines do.
+- **The plugin note's title** is the Home copy's ("How I built an After
+  Effects plugin for video localisation."). The article's own first line ("What
+  building an After Effects plugin taught me") differs; which one the note
+  carries is Dimitar's call (see Still open).
+- **The Notes section has no note** beside its label: the Home copy gives it
+  none.
+
+**Home grid → staggered two columns.** After Ramotion's work grid, by
+Dimitar's choice; it replaced the large-medium-small rows of the morning.
+Every card spans two grid rows and the second card starts on row 2, so the
+right column drops and the cards interleave like bricks — with the DOM order,
+the tab order and the visual order still the same. CSS only; nothing measured.
+Large (4:3, the full column) and small (square, two thirds of the column from
+1200px, against the outer edge) alternate in a four-beat pattern so the two
+columns never agree. `span.large/medium/small` and `card.ratio-lead-mid` are
+gone; `card.gap-y-cases`, `card.gap-x-cases` and `card.width-small` are new.
+Why bricks and not two separate column lists: two lists read 1, 3, 2 to a
+keyboard; the brick grid reads 1, 2, 3, which is also how the page reads.
+
+**The closing line → a swap that follows the word.** The typewriter kept the
+slot at the longest word's width, which left a visible gap after "build". Now
+the old word lifts out (240ms), the new one rises in (from 140ms), and the
+slot eases to the new word's own width over 520ms on the page's curve, so
+there is always exactly one space before " together.". The rest of the line
+glides with it — the one thing that moves — and the line is held at the
+height of its tallest version, so nothing below it ever does. The caret, the
+letter-by-letter timing and their tokens are gone.
+
+**Interactions, checked against the canvas, part by part.** Already matching:
+the header, menu, footer and Copy, the Lockup, the motion controller, notes'
+contents, the case top and end rules, Found, ThreeSquares, HeroPad, and the
+Info tabs (click, arrows, Home/End, the rise). What differed, and now matches:
+
+- **Case cards' hover square** takes the case's own colours, filled, at full
+  strength (Card.dc.html); a Row's number becomes a filled square too
+  (Row.dc.html). New `Square` state `reveal` for both.
+- **A cover comes forward 1.4% while its loop plays** (`media.lift`, 700ms).
+- **Pieces board:** a card says "Open" in place of its facts when pointed at
+  (`CardData.action`); a pressed card's cover settles 1.5% (`card.press`); a
+  chosen filter brings its pieces up 8px, 30ms apart, five steps at most
+  (`board.*`).
+- **Viewer layer:** grows from the middle of the card that was pressed (fade
+  140ms, grow from 97% over 240ms, the piece from 96%) and closes with a quick
+  fade and a 1.5% shrink (`viewer.fade`, `viewer.art-from`, `viewer.close`,
+  `viewer.close-to`).
+- **Viewer:** a horizontal swipe steps; a click on the bare stage beside the
+  work closes, like Escape.
+- **Info tabs:** the rise is 240ms, not 180, and choosing the open role again
+  does nothing, as in the canvas.
+
+Not ported, deliberately: the canvas Card's pointer-following highlight and
+darkened edges over a playing cover. Both are gradients (§3.8).
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,
@@ -1220,8 +1297,6 @@ the viewer — the canvas does not show them.
   numbers. §6.2 or §7.3 should be corrected.
 - **The piece card's fields** — §7.3's client/type/year against the canvas's
   richer board. See above.
-- **`RolesTabs` renders a list, not tabs.** The tab behaviour is not in §11's
-  phase 6 list; it needs Dimitar's word on whether it is wanted at all.
 - **The pad's grid on phones** — one grid everywhere, against the canvas's two.
   See above.
 - **Is `ThemeToggle` a pattern or an island?** §7.1 says pattern; it behaves
@@ -1231,5 +1306,11 @@ the viewer — the canvas does not show them.
   pass is in `npm test`.
 - **"See the photographs ↗"** on Info needs an address. Add it to
   `pages/info.json` → `outside.link` and it appears.
+- **The plugin note's title**: the Home copy's "How I built an After Effects
+  plugin for video localisation." or the article's own "What building an After
+  Effects plugin taught me". One field, `title`, in
+  `src/content/notes/after-effects-plugin.mdx`.
+- **The two notes' dates and tags** are placeholders; the dates set their order
+  (newest first), so the delegation note is dated later on purpose.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

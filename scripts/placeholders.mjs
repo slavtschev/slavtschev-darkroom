@@ -28,7 +28,7 @@ const INK = '#5E5E5E';
 /** Every picture the seeds refer to, and the shape each one has. */
 const WANTED = [
   /* Case-study covers: 16:10, the feature card's crop. */
-  ...['case-one', 'case-two', 'case-three'].map((slug) => ({
+  ...['storytel', 'polyglot', 'yettel'].map((slug) => ({
     path: `caseStudies/${slug}/media/cover.png`,
     w: 1600,
     h: 1000,

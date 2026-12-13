@@ -18,7 +18,9 @@ class RolesElement extends HTMLElement {
   #onClick = (event: MouseEvent) => {
     const row = (event.target as Element | null)?.closest<HTMLElement>('[data-row]');
     if (!row) return;
-    this.#show(Number(row.dataset['to'] ?? 0));
+    const to = Number(row.dataset['to'] ?? 0);
+    /* The open role, chosen again, stays as it is: nothing new to read. */
+    if (to !== this.#at) this.#show(to);
     row.focus();
   };
 
@@ -39,7 +41,7 @@ class RolesElement extends HTMLElement {
     else return;
 
     event.preventDefault();
-    this.#show(next);
+    if (next !== this.#at) this.#show(next);
     this.#rows[next]?.focus();
   };
 
@@ -99,9 +101,8 @@ class RolesElement extends HTMLElement {
     if (!panel || quiet || calm()) return;
 
     /*
-     * Restart the rise even when the same role is chosen again: removing the
-     * attribute and setting it after a frame is what makes the animation
-     * play a second time.
+     * Removing the attribute and setting it again after a frame is what makes
+     * the rise play for a panel that has played it before.
      */
     requestAnimationFrame(() => {
       panel.setAttribute('data-playing', '');

@@ -60,11 +60,13 @@ earlier is undone.
 
 ## States
 
-| State          | What it looks like                                  |
-| -------------- | --------------------------------------------------- |
-| closed         | nothing; the cards are links                        |
-| open           | the piece filling the window, no padding, no scroll |
-| reduced motion | it appears instead of growing into place            |
+| State          | What it looks like                                                                                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| closed         | nothing; the cards are links                                                                                                                                                                             |
+| opening        | the sheet fades in over `viewer.fade` (140ms, linear) and grows from 97% over `motion.swap`, from the middle of the card that was pressed; the piece inside grows from 96%, so it settles a moment after |
+| open           | the piece filling the window, no padding, no scroll                                                                                                                                                      |
+| closing        | one quick fade and a 1.5% shrink over `viewer.close` (160ms); the dialog closes when it is done                                                                                                          |
+| reduced motion | it appears and goes, with no growing or shrinking                                                                                                                                                        |
 
 ## Accessibility
 

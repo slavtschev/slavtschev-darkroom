@@ -13,21 +13,34 @@ Cards on the 12-column grid, in one of two arrangements.
 | `as`          | heading level       | `'h3'`   |
 | `priority`    | `boolean`           | `false`  |
 
-`cases` is the Home arrangement, after ramotion.com's (Dimitar, December
-2026): from 1200px, rows of three — large, medium, small, left to right
-(`span.large` 5, `span.medium` 4, `span.small` 3), every cover 4:3 so the
-three step down in height — and the fourth starts a new row at the left.
-From 720 to 1199px the first card is a full row at 3:2 and the others go two
-across; below 720, one column. `even` is `across` equal columns.
+`cases` is the Home arrangement, after Ramotion's work grid (Dimitar,
+December 2026): an asymmetric, editorial two-column grid.
+
+- **Columns.** From 700px, two columns with `card.gap-x-cases` (64) between
+  them. Odd cards go left, even cards right.
+- **Stagger.** Every card spans two grid rows and the second card starts on
+  row 2, so the cards interleave like bricks and the right column starts
+  about half a card lower. The rows size themselves; nothing is measured by
+  script, and the reading order, the tab order and the order down the page
+  are the same thing.
+- **Sizes.** A four-beat pattern: cards 1 and 4 of every four are large
+  (`lead`, 4:3, the full column), 2 and 3 small (`feature`, square). So the
+  left column reads large, small, large… and the right small, large, small…
+- **Small cards from 1200px** are two thirds of their column
+  (`card.width-small`) and keep to the outer edge — left in the left column,
+  right in the right — so the middle of the page stays open.
+- Below 700px, one column; every cover 4:3.
+
+`even` is `across` equal columns.
 
 `priority` loads the first two covers eagerly — for a grid above the fold.
 
 ## States
 
-| State | What it looks like                   |
-| ----- | ------------------------------------ |
-| empty | renders nothing; the section says so |
-| one   | the large card alone, five columns   |
+| State | What it looks like                       |
+| ----- | ---------------------------------------- |
+| empty | renders nothing; the section says so     |
+| one   | the large card alone, in the left column |
 
 ## Accessibility
 

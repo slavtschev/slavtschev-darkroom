@@ -57,10 +57,10 @@ quietly change which one greets you.
 
 ## Motion
 
-Choosing a role plays its words in: each line 8px up, `motion.settle`, 30ms
-apart (`roles.step`), which is what the canvas does. The animation is
-restarted on every choice, including choosing the same role again, so the
-gesture always answers. Under `prefers-reduced-motion` nothing moves and the
+Choosing a role plays its words in: each line 8px up over `motion.swap`
+(240ms), 30ms apart (`roles.step`), which is what the canvas does. Every new
+choice plays; choosing the role that is already open leaves it as it is, as in
+the canvas. Under `prefers-reduced-motion` nothing moves and the
 panel simply appears.
 
 ## Accessibility

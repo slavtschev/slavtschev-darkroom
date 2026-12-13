@@ -30,7 +30,7 @@ interface Props {
 }
 
 const { data, variant = 'feature', as = 'h3', priority = false, sizes } = Astro.props;
-const { title, line, meta = [], href, media, accent } = data;
+const { title, line, meta = [], href, media, accent, action } = data;
 
 /* `text` is a note shown as a card: words only, never a cover. */
 const showsMedia = variant !== 'text';
@@ -50,9 +50,9 @@ const metaBelow = variant === 'text';
  * its own proportions is what opening it is for.
  */
 const RATIO: Record<CardVariant, string | undefined> = {
-  /* Set in CSS below: the lead's crop depends on the page, not on the card. */
-  lead: 'var(--local-cover-ratio)',
-  feature: 'var(--card-ratio-feature)',
+  lead: 'var(--card-ratio-lead)',
+  /* Set in CSS below: a small card's crop depends on the page, not on the card. */
+  feature: 'var(--local-cover-ratio)',
   compact: 'var(--card-ratio-compact)',
   piece: 'var(--card-ratio-piece)',
   text: undefined,
@@ -78,10 +78,20 @@ const Title = as;
   <div class="words">
     <div class="line-one">
       <Text as={Title} variant="statement" wrap="balance" class="title">
-        <Square size="dot" state="off" place="before" accent={accent} />
+        <Square size="dot" state={accent ? 'reveal' : 'off'} place="before" accent={accent} />
         {title}
       </Text>
-      {!metaBelow && <Meta items={meta} />}
+      {!metaBelow &&
+        (action && href ? (
+          <span class="facts">
+            <Meta items={meta} />
+            <span class="action" aria-hidden="true">
+              {action}
+            </span>
+          </span>
+        ) : (
+          <Meta items={meta} />
+        ))}
     </div>
     {line && (
       <Text as="p" variant="text" tone="muted" wrap="pretty" class="line">
@@ -101,6 +111,7 @@ const Title = as;
       gap: var(--card-media-gap);
       color: inherit;
       text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* The cover takes the height its neighbours leave, so a row of cards lines up. */
@@ -155,6 +166,70 @@ const Title = as;
     }
 
     /*
+     * The facts and the word for what a click does share one place, so
+     * swapping them moves nothing. The word is for the eye only: the link
+     * already says where it goes.
+     */
+    .facts {
+      display: inline-grid;
+      justify-items: end;
+    }
+
+    .facts > :global(*) {
+      grid-area: 1 / 1;
+    }
+
+    .action {
+      visibility: hidden;
+      font-family: var(--type-small-family);
+      font-size: var(--type-small-size);
+      font-weight: var(--type-small-weight);
+      line-height: var(--type-small-line-height);
+      color: var(--color-ink);
+    }
+
+    @media (hover: hover) {
+      a.card:hover .facts > :global(.meta) {
+        visibility: hidden;
+      }
+
+      a.card:hover .action {
+        visibility: visible;
+      }
+    }
+
+    a.card:focus-visible .facts > :global(.meta) {
+      visibility: hidden;
+    }
+
+    a.card:focus-visible .action {
+      visibility: visible;
+    }
+
+    /*
+     * A piece card pressed: the cover settles 1.5%, so the click is felt
+     * before the viewer opens from it. Inside the cover's own box, so
+     * nothing around it moves.
+     */
+    .card[data-variant='piece'] .cover {
+      transition: scale var(--card-press-duration) var(--motion-quick-easing);
+    }
+
+    .card[data-variant='piece']:active .cover {
+      scale: var(--card-press);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card[data-variant='piece'] .cover {
+        transition: none;
+      }
+
+      .card[data-variant='piece']:active .cover {
+        scale: none;
+      }
+    }
+
+    /*
      * A narrow card — the small one of a Home row — puts its years under
      * the title rather than beside it, and steps the title down to Heading,
      * so the name is not broken a word to a line by the years next to it.
@@ -191,19 +266,18 @@ const Title = as;
 
     /*
      * The one viewport query in a component (§9 prefers container queries).
-     * The lead's crop follows the page, not the card: at full width it is a
-     * row of its own and takes the wider 3:2, and from 1200px up it is the
-     * large card of a row of three and takes 4:3 like the other two. The
-     * card's own width does not distinguish those two cases, so the page
-     * has to say.
+     * A small card is square beside a large one, but on a phone there is no
+     * beside: every card is the whole column, and a square there is just a
+     * tall picture. The card's own width does not tell those apart — a
+     * phone's column is wider than a small card at 1440 — so the page says.
      */
-    .card[data-variant='lead'] .cover {
-      --local-cover-ratio: var(--card-ratio-lead-mid);
+    .card[data-variant='feature'] .cover {
+      --local-cover-ratio: var(--card-ratio-lead);
     }
 
-    @media (width >= 1200px) {
-      .card[data-variant='lead'] .cover {
-        --local-cover-ratio: var(--card-ratio-lead);
+    @media (width >= 43.75rem) {
+      .card[data-variant='feature'] .cover {
+        --local-cover-ratio: var(--card-ratio-feature);
       }
     }
 

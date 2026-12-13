@@ -24,6 +24,11 @@ export type CardData = {
   accent?: Accent | undefined;
   /** Its place in the order, for a row's number. Comes from `order`, never typed. */
   index?: number | undefined;
+  /**
+   * What a click does, in a word: "Open". Shown in the facts' place while the
+   * card is pointed at or focused, where a click is not a page but a viewer.
+   */
+  action?: string | undefined;
 };
 
 /** 01, 02 … — a row's number is always two digits. */

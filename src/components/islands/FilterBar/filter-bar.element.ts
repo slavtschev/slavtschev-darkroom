@@ -10,7 +10,6 @@
  * filter that silently did nothing would be worse than a page load.
  */
 import { calm, define, say } from '~/lib/island';
-import { motion } from '~/lib/tokens';
 
 const BOARD = '[data-board]';
 const BAR = '[data-filters]';
@@ -134,17 +133,16 @@ class FilterBarElement extends HTMLElement {
   }
 
   /**
-   * The new board arrives in place, not from below: these are the same pieces
-   * rearranged, not a section being read for the first time. Under reduced
-   * motion it simply appears.
+   * The new board arrives in place: the pieces it brings up rise 8px, a beat
+   * apart, as the canvas's board has it — a short rise, not the page's, since
+   * these are pieces rearranged, not a section read for the first time.
+   * Under reduced motion it simply appears.
    */
   #settle(board: Element): void {
     board.querySelectorAll('[data-rv]').forEach((cell) => cell.removeAttribute('data-rv'));
     if (calm()) return;
-    board.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: motion.quick.duration,
-      easing: motion.quick.easing,
-    });
+    /* The board's own CSS plays the rise; this only says it is arriving. */
+    if (board instanceof HTMLElement) board.dataset['arriving'] = '';
   }
 }
 

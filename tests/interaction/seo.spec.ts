@@ -74,7 +74,14 @@ test.describe('sitemap', () => {
 });
 
 test.describe('page meta', () => {
-  const PAGES = ['/', '/pieces', '/info', '/notes', '/work/case-one', '/notes/note-one'];
+  const PAGES = [
+    '/',
+    '/pieces',
+    '/info',
+    '/notes',
+    '/work/storytel',
+    '/notes/after-effects-plugin',
+  ];
 
   for (const path of PAGES) {
     test(`${path} carries a canonical that matches og:url`, async ({ page }) => {

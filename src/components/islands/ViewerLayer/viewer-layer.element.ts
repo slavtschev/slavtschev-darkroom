@@ -10,6 +10,7 @@
  * the link has always gone to a page that shows the piece.
  */
 import { calm, define, say } from '~/lib/island';
+import { viewer } from '~/lib/tokens';
 import { LEAVE } from '~/components/islands/Viewer/viewer.element';
 
 /** Set on the history entry the layer pushes, so popstate can tell them apart. */
@@ -79,6 +80,7 @@ class ViewerLayerElement extends HTMLElement {
   #pending: AbortController | null = null;
   /** The page's own overflow and padding, held while the layer is open. */
   #locked: [string, string] | null = null;
+  #leaving = false;
 
   #onClick = (event: MouseEvent) => this.#intercept(event);
   #onPop = () => this.#readAddress();
@@ -188,6 +190,7 @@ class ViewerLayerElement extends HTMLElement {
       if (!this.#open) this.#board = location.pathname + location.search;
       history.pushState({ [MINE]: true, board: this.#board }, '', path);
 
+      this.#growFrom(this.#cameFrom);
       this.#layer.showModal();
       this.#lockPage();
       this.#open = true;
@@ -219,6 +222,24 @@ class ViewerLayerElement extends HTMLElement {
      * done, or the second call would walk the history back one step too far
      * and leave the site.
      */
+    if (!this.#open || this.#leaving) return;
+
+    /* The sheet fades and shrinks first; the dialog closes when it has gone. */
+    const sheet = this.#sheet;
+    if (sheet && !calm()) {
+      this.#leaving = true;
+      sheet.dataset['leaving'] = '';
+      window.setTimeout(() => {
+        this.#leaving = false;
+        delete sheet.dataset['leaving'];
+        this.#shut();
+      }, viewer.close);
+      return;
+    }
+    this.#shut();
+  }
+
+  #shut(): void {
     if (!this.#open) return;
     this.#open = false;
 
@@ -240,6 +261,25 @@ class ViewerLayerElement extends HTMLElement {
     } else {
       this.#restore(back);
     }
+  }
+
+  /**
+   * The point the sheet grows from: the middle of the card that was pressed,
+   * in the sheet's own coordinates — which, the sheet filling the window,
+   * are the window's. Opened from the address instead, it grows from the
+   * middle.
+   */
+  #growFrom(card: HTMLElement | null): void {
+    const sheet = this.#sheet;
+    if (!sheet) return;
+    if (!card) {
+      sheet.style.removeProperty('--local-from-x');
+      sheet.style.removeProperty('--local-from-y');
+      return;
+    }
+    const box = card.getBoundingClientRect();
+    sheet.style.setProperty('--local-from-x', `${box.left + box.width / 2}px`);
+    sheet.style.setProperty('--local-from-y', `${box.top + box.height / 2}px`);
   }
 
   #restore(card: HTMLElement | null): void {

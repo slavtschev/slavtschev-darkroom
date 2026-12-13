@@ -31,9 +31,10 @@ It takes the head, the bar and the board as its slot.
 
 ## States
 
-| State       | What happens                                              |
-| ----------- | --------------------------------------------------------- |
-| `data-busy` | the board on show is held back while the next one arrives |
+| State       | What happens                                                                          |
+| ----------- | ------------------------------------------------------------------------------------- |
+| `data-busy` | the board on show is held back while the next one arrives                             |
+| arrived     | the new board gets `data-arriving`, and its pieces rise in a beat apart (Board's CSS) |
 
 Held, not blanked: a board that vanished and came back would read as a page
 change, which is the thing this avoids.

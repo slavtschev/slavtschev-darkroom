@@ -18,22 +18,24 @@ set larger (CLAUDE.md §7.3).
 
 ## Variants
 
-| Variant   | Where                                     | Cover                                                                                                                         |
-| --------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `lead`    | first case study on Home                  | 4:3 from 1200px, 3:2 below; bigger title and line                                                                             |
-| `feature` | other case studies on Home                | 4:3, becomes a loop when pointed at; in the wide row's small card the years go under the title and the title steps to Heading |
-| `compact` | related work at the end of a case or note | 3:2, or none                                                                                                                  |
-| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is                                                               |
-| `text`    | a note shown as a card                    | none; the reading time drops below the line                                                                                   |
+| Variant   | Where                                     | Cover                                                           |
+| --------- | ----------------------------------------- | --------------------------------------------------------------- |
+| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; a step-larger line                          |
+| `feature` | a small card on Home (2 and 3 of every 4) | square from 700px, 4:3 on a phone; a loop when pointed at       |
+| `compact` | related work at the end of a case or note | 3:2, or none                                                    |
+| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is |
+| `text`    | a note shown as a card                    | none; the reading time drops below the line                     |
 
 ## States
 
-| State      | What happens                                     |
-| ---------- | ------------------------------------------------ |
-| no `media` | `Media` renders a `Slot` at the right ratio      |
-| no `href`  | a `<div>`, not a link; nothing answers a pointer |
-| hover      | the mark rises in the gap before the title       |
-| focus      | the same mark, plus the page's focus ring        |
+| State      | What happens                                                |
+| ---------- | ----------------------------------------------------------- |
+| no `media` | `Media` renders a `Slot` at the right ratio                 |
+| no `href`  | a `<div>`, not a link; nothing answers a pointer            |
+| hover      | the mark rises in the gap before the title                  |
+| focus      | the same mark, plus the page's focus ring                   |
+| pressed    | a `piece` cover settles to 98.5% (`card.press`)             |
+| `action`   | on hover or focus, the word ("Open") takes the facts' place |
 
 Both empty states are handled here, so no page asks.
 
@@ -41,15 +43,31 @@ Both empty states are handled here, so no page asks.
 
 `Square` is always rendered, out of the flow, at `--square-show: 0`. Hover and
 focus set it to 1. Nothing is added or removed, so the title never moves — and
-it needs no script. With an `accent` it takes the case study's own colours.
+it needs no script. With an `accent` it arrives **filled in the case study's
+own colours, at full strength** (`state="reveal"`), as the canvas's Card has
+it; without one it is the hollow outline every other link uses.
+
+## What a click does
+
+`CardData.action` is a word for what a click does when it is not "go to a
+page" — the board's pieces say "Open", because a click opens the viewer over
+the board. It sits in the same grid cell as the facts and swaps with them on
+hover and focus, so nothing moves. It is `aria-hidden`: the link already says
+where it goes.
+
+## Not ported: light and depth
+
+The canvas's Card also lays a soft radial highlight that follows the pointer
+and a darkened edge over a cover while its loop plays. Both are gradients,
+which §3.8 rules out, so they are left out; the cover's 1.4% lift
+(`media.lift`, in Media) is kept.
 
 ## The one viewport query
 
 CLAUDE.md §9 asks for container queries, and this component has one exception:
-the lead's crop. It follows the _page_, not the card — at full width the lead
-is a row of its own and takes the wider 3:2, and from 1200px up it sits in
-five columns beside two others and takes the taller 4:3. The card's own width
-cannot tell those apart (a full row at 1199px is wider than five columns at
+a small card's crop. Beside a large card it is square; on a phone, where every
+card is the whole column, it takes the large card's 4:3. The card's own width
+cannot tell those apart (a phone's column is wider than a small card at
 1440px), so the page has to say. Logged in `docs/system/decisions.md`.
 
 ## Open: the lead's title size

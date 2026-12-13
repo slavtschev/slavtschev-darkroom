@@ -7,8 +7,8 @@
  * roughly a screen and a half and writes them in order. This is for looking,
  * not for asserting: the tests in tests/ are what hold the site still.
  *
- *   npm run look -- /work/case-one            every width, both themes
- *   npm run look -- /notes/note-one 1440 dark one of them
+ *   npm run look -- /work/storytel            every width, both themes
+ *   npm run look -- /notes/after-effects-plugin 1440 dark one of them
  *
  * The images go to .look/, which git ignores.
  */

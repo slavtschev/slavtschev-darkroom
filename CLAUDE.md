@@ -263,23 +263,23 @@ type CardData = {
 };
 ```
 
-| Variant   | Where                                     | Shows                          | Media and behaviour                                                                                                  |
-| --------- | ----------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `lead`    | First case study on Home                  | Title (Statement), years, line | 4:3 at ≥1200px, 3:2 at mid widths, anchored left. On wide screens it is the large card of the row (5 columns)        |
-| `feature` | Other case studies on Home                | Title, years, line             | 4:3. Poster turns into a short loop on hover or focus (and when in view on touch). The brand square appears on hover |
-| `compact` | Related work at the end of a case or note | Title, line                    | Small cover or none                                                                                                  |
-| `piece`   | Pieces board                              | Client, type, year             | The piece's own ratio. Click opens the viewer                                                                        |
-| `text`    | A note shown as a card                    | Title, line, reading time      | None                                                                                                                 |
+| Variant   | Where                                     | Shows                          | Media and behaviour                                                                                              |
+| --------- | ----------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `lead`    | A large card on Home (1 and 4 of every 4) | Title (Statement), years, line | 4:3 at every width, the full column                                                                              |
+| `feature` | A small card on Home (2 and 3 of every 4) | Title, years, line             | Square from 700px (4:3 on a phone). Poster turns into a short loop on hover or focus (and when in view on touch) |
+| `compact` | Related work at the end of a case or note | Title, line                    | Small cover or none                                                                                              |
+| `piece`   | Pieces board                              | Client, type, year             | Square. Hover says "Open"; pressing settles the cover 1.5%; click opens the viewer                               |
+| `text`    | A note shown as a card                    | Title, line, reading time      | None                                                                                                             |
 
-`Row` is the list sibling. It takes the same `CardData` and renders number, title and line, years, and an arrow. There's no image. Hover moves the arrow 3px, and the number becomes the Signal square. Any collection can be shown as cards or rows without new code.
+`Row` is the list sibling. It takes the same `CardData` and renders number, title and line, years, and an arrow. There's no image. Hover moves the arrow 3px, and the number becomes the Signal square (or the case's colours). A case card's hover square takes the case's colours too. Any collection can be shown as cards or rows without new code.
 
-Home grid (after ramotion.com, Dimitar's reference, December 2026; it replaces `Home.dc.html`'s lead-and-two):
+Home grid (after Ramotion's work grid, Dimitar's reference, December 2026; it replaces `Home.dc.html`'s lead-and-two and the large-medium-small rows tried before it): an asymmetric, editorial two-column grid.
 
-- **≥1200px:** rows of three — large, medium, small, left to right (`span.large` 5, `span.medium` 4, `span.small` 3 columns), all 4:3 so they step down in height, aligned at the top; the fourth card starts a new row at the left.
-- **720–1199px:** the lead is a full row (3:2); the others sit two across.
-- **<720px:** one column.
+- **≥700px:** two columns, the right one starting lower: every card spans two grid rows and the second starts on row 2, so they interleave like bricks and the reading order stays the visual order. Odd cards left, even right; 1 and 4 of every four large (4:3, the full column), 2 and 3 small (square).
+- **≥1200px:** a small card is two thirds of its column, against the column's outer edge.
+- **<700px:** one column, every cover 4:3.
 
-The gap is 56px vertical, 24px horizontal.
+The gap is 48px vertical (`card.gap-y-cases`), 64px between the columns (`card.gap-x-cases`).
 
 ### 7.4 Chrome and islands
 
@@ -356,7 +356,7 @@ All schemas live in `src/content.config.ts` (Astro 7 content layer: `defineColle
 
 | Collection                                    | Fields                                                                                                                                                                                         | References                 |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `caseStudies` (folder per entry, `index.mdx`) | slug, title, order, status, years, kind, role, line (≤ 12 words), lesson (closing line), cover { poster, clip?, alt, backdrop }, colours { fill, edgeOnLight, edgeOnDark }, seo, redirectsFrom | pieces[], notes[]          |
+| `caseStudies` (folder per entry, `index.mdx`) | slug, title, order, status, years, kind, role, line (≤ 13 words), lesson (closing line), cover { poster, clip?, alt, backdrop }, colours { fill, edgeOnLight, edgeOnDark }, seo, redirectsFrom | pieces[], notes[]          |
 | `notes` (`.mdx`)                              | slug, title, status, date, line, tags[], seo                                                                                                                                                   | related: caseStudy or note |
 | `pieces`                                      | slug, title, client, type → `pieceTypes`, year, line, formats[], tools[], slides[] { media, alt, ratio }, seo                                                                                  | caseStudy?                 |
 | `roles`                                       | title, place, years, text, links[], order                                                                                                                                                      | caseStudies[]              |

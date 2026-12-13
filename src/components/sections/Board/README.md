@@ -20,11 +20,12 @@ are one component rather than two routes that drift apart.
 
 ## States
 
-| State   | What it looks like               |
-| ------- | -------------------------------- |
-| empty   | the `empty` line, in Lead, muted |
-| ≥700px  | two across                       |
-| ≥1056px | three across                     |
+| State           | What it looks like                                                                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| empty           | the `empty` line, in Lead, muted                                                                                                                                 |
+| ≥700px          | two across                                                                                                                                                       |
+| ≥1056px         | three across                                                                                                                                                     |
+| `data-arriving` | set by FilterBar on a board it has just put in: the pieces rise 8px (`board.rise`) and fade in over `motion.swap`, 30ms apart (`board.step`), five steps at most |
 
 ## Accessibility
 

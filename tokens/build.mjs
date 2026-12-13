@@ -450,16 +450,18 @@ export const menu = {
   draw: ${ms('menu-draw')},
 } as const;
 
+/** The piece viewer's layer, in milliseconds. */
+export const viewer = {
+  /** The sheet fading and shrinking away as it closes. */
+  close: ${ms('viewer-close')},
+} as const;
+
 /** The closing invitation's timing, in milliseconds. */
 export const cta = {
   /** How long a word stays, whole. */
   hold: ${ms('cta-hold')},
-  /** Between one letter typed and the next. */
-  type: ${ms('cta-type')},
-  /** Between one letter taken back and the next. */
-  remove: ${ms('cta-delete')},
-  /** The empty slot between two words. */
-  pause: ${ms('cta-pause')},
+  /** One change of word, whole: the slot's glide to the new width. */
+  swap: ${ms('cta-swap')},
 } as const;
 
 /** Sizes an island computes geometry from, in px. */

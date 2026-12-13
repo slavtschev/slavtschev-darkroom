@@ -9,7 +9,7 @@ What this file should end up covering:
 - **Case and punctuation.** Sentence case or title case in headings. Whether a card
   line ends in a full stop. Which dash, and whether it is spaced.
 - **Labels.** They are never sentences (§6.2). What makes a good one.
-- **Card lines.** The schema caps a case-study line at 12 words. What those 12 words
+- **Card lines.** The schema caps a case-study line at 13 words. What those 13 words
   are for.
 - **Link text.** Links are words with an arrow, so the words have to carry it.
 - **Alt text.** Required on every image by schema. What to write when the image is

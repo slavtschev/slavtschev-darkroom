@@ -2,15 +2,15 @@
 /**
  * The closing invitation: "Let's design together.", then build, then scale.
  *
- * One word changes, and only one is ever there. The script takes it back a
- * letter at a time and types the next one in its place, a caret at the end,
- * on a loop — the typewriter Dimitar asked for, kept to Statement and the one
- * Signal word, with nothing else on the line moving.
+ * One word changes, and only one is ever legible. The old word lifts out,
+ * the new one rises into its place, and the slot eases from one word's width
+ * to the other's in the same beat — so the space before " together." is
+ * always one space, whichever word is there. The rest of the line glides with
+ * it; nothing above or below the line moves, because the line keeps the
+ * height of its tallest version.
  *
- * The slot is as wide as its longest word from first paint and stays so:
- * every word sits invisibly in the same grid cell, and the typed one is laid
- * over them. Deleting, typing and the short words leave slack after the word,
- * never a shift in " together." or anything below it.
+ * (It replaced a typewriter, which held the slot at the longest word's width
+ * and left a gap after the short ones. Dimitar, December 2026.)
  *
  * Server-rendered complete. With no script, and under reduced motion, the
  * line reads with its first word: "Let's design together." A screen reader
@@ -40,13 +40,15 @@ const spoken = parts.map((part) => (isSlot(part) ? part.words.join(', ') : part.
       {parts.map((part) =>
         isSlot(part) ? (
           <span class="slot" data-slot data-turns={JSON.stringify(part.words)}>
-            {part.words.map((word) => (
-              <span class="sizer">{word}</span>
-            ))}
-            <span class="typed">
-              <span data-typed>{part.words[0]}</span>
-              <span class="caret"></span>
+            <span class="word" data-word data-state="on">
+              {part.words[0]}
             </span>
+            <span class="word" data-word data-state="gone"></span>
+            {part.words.map((word) => (
+              <span class="sizer" data-sizer>
+                {word}
+              </span>
+            ))}
           </span>
         ) : (
           <span>{part.text}</span>
@@ -84,59 +86,69 @@ const spoken = parts.map((part) => (isSlot(part) ? part.words.join(', ') : part.
     }
 
     /*
-     * One cell, as wide as the longest word: each word is in it, unseen,
-     * and the typed word is laid over them from the start. The width is
-     * set once by the words themselves, so it is the same with or without
-     * the script and never changes while it runs.
+     * One cell holding two words, the one shown and the one on its way, laid
+     * over each other. With no script there is only the first, and the slot
+     * is simply as wide as it.
      */
     .slot {
+      position: relative;
       display: inline-grid;
-      grid-template-columns: max-content;
-      justify-items: start;
-      vertical-align: bottom;
+      grid-template-columns: minmax(0, 1fr);
       white-space: nowrap;
       color: var(--color-signal);
     }
 
-    .sizer,
-    .typed {
+    .word {
       grid-area: 1 / 1;
+      justify-self: start;
     }
 
-    .sizer {
+    .word[data-state='gone'] {
       visibility: hidden;
-    }
-
-    .typed {
-      position: relative;
     }
 
     /*
-     * The caret is out of the flow, just after the last letter, so it is
-     * never what widens the slot. It shows only while the script runs.
+     * Every word, unseen and out of the flow, so the script can read each
+     * one's width in the type as set — never what sizes the slot.
      */
-    .caret {
+    .sizer {
       position: absolute;
-      inset-block: var(--cta-caret-inset);
-      inset-inline-start: 100%;
-      inline-size: var(--cta-caret-width);
-      margin-inline-start: var(--cta-caret-gap);
-      background: currentcolor;
+      inset-block-start: 0;
+      inset-inline-start: 0;
       visibility: hidden;
+      pointer-events: none;
     }
 
-    .host[data-live] .caret {
-      visibility: visible;
+    /*
+     * Running: the script sets the slot's width to the word in it, and the
+     * width eases between words on the page's own curve. The old word lifts
+     * out quickly; the new one rises in a moment later, slower, so the eye
+     * follows it into place.
+     */
+    .host[data-live] .slot {
+      transition: inline-size var(--cta-swap) var(--motion-page-easing);
     }
 
-    /* Held: the caret blinks. Typing or deleting: it stays lit. */
-    .host[data-live][data-phase='hold'] .caret {
-      animation: cta-blink calc(2 * var(--cta-blink)) step-end infinite;
+    .host[data-live] .word[data-state='out'] {
+      animation: cta-out var(--cta-out) var(--motion-quick-easing) forwards;
     }
 
-    @keyframes cta-blink {
-      50% {
+    .host[data-live] .word[data-state='in'] {
+      animation: cta-in calc(var(--cta-swap) - var(--cta-in-delay)) var(--motion-page-easing)
+        var(--cta-in-delay) backwards;
+    }
+
+    @keyframes cta-out {
+      to {
         opacity: 0;
+        translate: 0 calc(-1 * var(--cta-lift));
+      }
+    }
+
+    @keyframes cta-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--cta-lift);
       }
     }
 

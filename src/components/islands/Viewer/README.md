@@ -62,8 +62,16 @@ The stepper's buttons are in the markup, `hidden` until the script runs: with
 no script every slide is already down the page, which is the honest way to
 show four pictures, and a prev/next pair that did nothing would not be.
 
-A piece with one slide is left exactly as the page has it. One slide is not a
-sequence.
+3. **Swipes and the bare stage.** A press on the stage that travels more than
+   48px across, and clearly more across than down, steps (left for the next,
+   right for the previous); a vertical drag is the page scrolling and is left
+   alone. A click on the stage _beside_ the work — the letterbox of a
+   contained picture, measured from the picture's own proportions — raises
+   `dm-viewer:leave`, the same as Escape. A click on the picture does nothing.
+   Both as the canvas's viewer has them.
+
+A piece with one slide is left exactly as the page has it — one slide is not a
+sequence — but it still hears Escape and the bare-stage click.
 
 ## Accessibility
 

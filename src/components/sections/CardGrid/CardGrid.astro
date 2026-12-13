@@ -4,9 +4,10 @@
  *
  * Two arrangements, because the work asks for two:
  *
- *   `cases`   The Home grid (CLAUDE.md §7.3). At the widest, rows of large,
- *             medium and small — 5, 4 and 3 columns — starting again from
- *             the left; the first card is still the lead in type.
+ *   `cases`   The Home grid (CLAUDE.md §7.3). Two columns, staggered: the
+ *             right one starts lower, and the cards alternate large and
+ *             small in a four-beat pattern — large, small / small, large —
+ *             so no two neighbours are the same size or share a top.
  *   `even`    Every card the same, as many across as fit. Related work, a
  *             board of pieces.
  *
@@ -39,13 +40,25 @@ const {
   labelledBy,
 } = Astro.props;
 
-const leads = arrangement === 'cases';
+const cases = arrangement === 'cases';
+
+/*
+ * Large or small, by place. Counting from one: 1 and 4 are large, 2 and 3
+ * small, and the pattern repeats every four. Odd cards sit in the left
+ * column, even in the right, so the left reads large, small, large… and the
+ * right small, large, small… — the two columns never agree.
+ */
+function isLarge(index: number): boolean {
+  const beat = index % 4;
+  return beat === 0 || beat === 3;
+}
 
 function sizesFor(index: number): string {
-  if (!leads) return `${Math.round(100 / across)}vw`;
-  /* Large, medium, small: 5, 4 and 3 of 12 columns at the widest. */
-  const wide = ['42vw', '34vw', '25vw'][index % 3];
-  return index === 0 ? `(min-width: 75rem) ${wide}, 100vw` : `(min-width: 75rem) ${wide}, 50vw`;
+  if (!cases) return `${Math.round(100 / across)}vw`;
+  /* A column is half the frame; a small card is two thirds of one from 1200 up. */
+  return isLarge(index)
+    ? '(min-width: 43.75rem) 50vw, 100vw'
+    : '(min-width: 75rem) 33vw, (min-width: 43.75rem) 50vw, 100vw';
 }
 ---
 
@@ -57,10 +70,10 @@ function sizesFor(index: number): string {
   aria-labelledby={labelledBy}
 >
   {items.map((item, index) => (
-    <li class="cell" data-lead={leads && index === 0 ? '' : undefined} data-rv>
+    <li class="cell" data-size={cases ? (isLarge(index) ? 'large' : 'small') : undefined} data-rv>
       <Card
         data={item}
-        variant={leads ? (index === 0 ? 'lead' : 'feature') : 'compact'}
+        variant={cases ? (isLarge(index) ? 'lead' : 'feature') : 'compact'}
         as={as}
         priority={priority && index === 0}
         sizes={sizesFor(index)}
@@ -115,52 +128,47 @@ function sizesFor(index: number): string {
     /* ── cases ───────────────────────────────────────────────────────── */
 
     /*
-     * Between the phone and the wide grid: the lead takes the full row, the
-     * rest sit two across. The lead's cover changes shape for it — that is
-     * Card's business, not this grid's.
+     * From 700 up: two columns, the right one dropped. Every card spans two
+     * rows and the second starts on row 2, so the cards interleave like
+     * bricks — 1 on rows 1–2, 2 on 2–3, 3 on 3–4 — and the reading order,
+     * the tab order and the order down the page stay the same thing. The
+     * rows size themselves to the cards; nothing is measured by script.
+     * After Ramotion's work grid, by Dimitar's choice (December 2026).
      */
     @media (width >= 43.75rem) {
       .grid[data-arrangement='cases'] {
-        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--card-gap-y-cases) var(--card-gap-x-cases);
+        align-items: start;
       }
 
       .grid[data-arrangement='cases'] > .cell {
-        grid-column: span var(--span-half);
+        grid-column: 1;
+        grid-row-end: span 2;
       }
 
-      .grid[data-arrangement='cases'] > .cell[data-lead] {
-        grid-column: 1 / -1;
+      .grid[data-arrangement='cases'] > .cell:nth-child(even) {
+        grid-column: 2;
+      }
+
+      .grid[data-arrangement='cases'] > .cell:nth-child(2) {
+        grid-row-start: 2;
       }
     }
 
     /*
-     * The wide grid. The lead holds columns 1–8 for as many rows as there are
-     * cards beside it; those cards take 9–12, one to a row. Anything after
-     * them falls below, a third of the width each.
-     */
-
-    /*
-     * At 1200 and over, a row is large, medium, small — 5, 4 and 3 of 12
-     * columns, left to right — and the next row starts again from the left.
-     * Every cover is 4:3, so the three read as one picture at three sizes,
-     * tops level and words under each (Ramotion's homepage, by Dimitar's
-     * choice; it replaced the canvas's lead with two beside it).
+     * From 1200 up a small card is narrower than its column and keeps to the
+     * outer edge — left in the left column, right in the right — so the
+     * middle of the page stays open and the two columns read as two.
      */
     @media (width >= 75rem) {
-      .grid[data-arrangement='cases'] {
-        align-items: start;
+      .grid[data-arrangement='cases'] > .cell[data-size='small'] {
+        inline-size: var(--card-width-small);
+        justify-self: start;
       }
 
-      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 1) {
-        grid-column: 1 / span var(--span-large);
-      }
-
-      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 2) {
-        grid-column: span var(--span-medium);
-      }
-
-      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 3) {
-        grid-column: span var(--span-small);
+      .grid[data-arrangement='cases'] > .cell[data-size='small']:nth-child(even) {
+        justify-self: end;
       }
     }
   }

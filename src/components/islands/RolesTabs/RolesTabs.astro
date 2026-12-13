@@ -229,12 +229,12 @@ const open = current >= 0 ? current : Math.max(0, roles.length - 1);
     }
 
     /*
-     * Choosing one plays its words in: each line 8px up, 30ms apart, as the
-     * canvas has it. The step is the same whichever role is chosen, so every
-     * choice plays rather than only the ones that change the markup.
+     * Choosing one plays its words in: each line 8px up over 240ms, 30ms
+     * apart, as the canvas has it. Every new choice plays; choosing the role
+     * that is already open does nothing, as in the canvas.
      */
     .host[data-live] .panel[data-playing] > * {
-      animation: roles-rise var(--motion-settle-duration) var(--motion-settle-easing) backwards;
+      animation: roles-rise var(--motion-swap-duration) var(--motion-swap-easing) backwards;
       animation-delay: calc(var(--roles-step) * var(--local-index, 0));
     }
 

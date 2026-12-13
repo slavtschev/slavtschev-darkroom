@@ -45,9 +45,9 @@ test.describe('numbers are positions', () => {
     );
 
     expect(pairs).toEqual([
-      { number: '01', title: '[Case study one]' },
-      { number: '02', title: '[Case study two]' },
-      { number: '03', title: '[Case study three]' },
+      { number: '01', title: 'Storytel' },
+      { number: '02', title: 'Polyglot' },
+      { number: '03', title: 'Yettel' },
     ]);
   });
 });
@@ -58,8 +58,8 @@ test.describe('next is the following case study', () => {
     const specimen = page.locator(`${CONTENT} .specimen`).filter({ hasText: 'Next' });
     const first = specimen.locator('.case').first();
 
-    await expect(first.locator('.caption')).toHaveText(/after \[Case study one\]/i);
-    await expect(first.locator('.title')).toHaveText('[Case study two]');
+    await expect(first.locator('.caption')).toHaveText(/after Storytel/i);
+    await expect(first.locator('.title')).toHaveText('Polyglot');
   });
 
   test('after the last comes the first — it wraps', async ({ page }) => {
@@ -68,7 +68,7 @@ test.describe('next is the following case study', () => {
     const wrap = specimen.locator('.case').nth(1);
 
     await expect(wrap.locator('.caption')).toHaveText(/wraps/i);
-    await expect(wrap.locator('.title')).toHaveText('[Case study one]');
+    await expect(wrap.locator('.title')).toHaveText('Storytel');
   });
 });
 
@@ -88,8 +88,8 @@ test.describe('notes', () => {
       .locator('a.row')
       .evaluateAll((rows) => rows.map((row) => row.getAttribute('href')));
 
-    /* note-two is dated 2026-11-28, note-one 2026-10-14. */
-    expect(links).toEqual(['/notes/note-two', '/notes/note-one']);
+    /* The delegation note is dated 2026-12-10, the plugin note 2026-11-28. */
+    expect(links).toEqual(['/notes/what-i-delegate-to-ai', '/notes/after-effects-plugin']);
   });
 
   test('a card shows a reading time, a row shows the year', async ({ page }) => {

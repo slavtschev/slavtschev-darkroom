@@ -29,16 +29,18 @@ const slug = z
   );
 
 /**
- * One line about the entry, under twelve words.
+ * One line about the entry, thirteen words at most.
  *
  * The same line appears on the card, the row, the 404 and Next, so it has to
- * read in all four. The limit is the canvas's own content rule 06.
+ * read in all four. The canvas's content rule 06 said twelve; Dimitar's own
+ * lines for Yettel and both notes run to thirteen, so the limit follows the
+ * copy (December 2026).
  */
 const line = z
   .string()
   .refine(
-    (text) => text.trim().split(/\s+/).length <= 12,
-    'A line is twelve words at the outside — it has to fit on a card and in a row.',
+    (text) => text.trim().split(/\s+/).length <= 13,
+    'A line is thirteen words at the outside — it has to fit on a card and in a row.',
   );
 
 /** Where a renamed entry used to live, so the old address still works (§4). */

@@ -229,32 +229,45 @@ test.describe('ThreeSquares', () => {
 });
 
 test.describe('Cta', () => {
-  test('types one word at a time, and nothing else on the line moves', async ({ page }) => {
+  test('one word changes in place, always one space before the rest, the line never taller', async ({
+    page,
+  }) => {
     await page.goto('/');
     const cta = page.locator('dm-cta');
     await cta.scrollIntoViewIfNeeded();
     await expect(cta).toHaveAttribute('data-live', '');
 
-    /* A screen reader hears the whole sentence once, never the letters. */
+    /* A screen reader hears the whole sentence once, every word in it. */
     await expect(cta.locator('.visually-hidden')).toHaveText(
       /^Let.s design, build, scale together\.$/,
     );
 
-    const typed = cta.locator('[data-typed]');
-    const tail = cta.locator('[data-slot] + span');
-    const seen = new Set<string>();
-    const lefts = new Set<number>();
-    for (let i = 0; i < 40; i += 1) {
-      seen.add((await typed.textContent()) ?? '');
-      lefts.add(Math.round(((await tail.boundingBox())?.x ?? 0) * 10));
-      await page.waitForTimeout(120);
-    }
+    /* Sample through two changes: the word shown, its gap to the tail, the line's height. */
+    const samples = await cta.evaluate(async (host) => {
+      const cells = [...host.querySelectorAll<HTMLElement>('[data-word]')];
+      const tail = host.querySelector('[data-slot] + span')!;
+      const line = host.querySelector('.line')!;
+      const out: { word: string; gap: number; height: number; settled: boolean }[] = [];
+      for (let i = 0; i < 70; i += 1) {
+        const on = cells.find((c) => c.dataset['state'] === 'on' || c.dataset['state'] === 'in')!;
+        out.push({
+          word: on.textContent ?? '',
+          gap: tail.getBoundingClientRect().left - on.getBoundingClientRect().right,
+          height: line.getBoundingClientRect().height,
+          settled: cells.some((c) => c.dataset['state'] === 'on'),
+        });
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return out;
+    });
 
-    /* It deleted the first word and typed the next one. */
-    expect([...seen].some((s) => s.length > 0 && s.length < 'design'.length)).toBe(true);
-    expect(seen.has('')).toBe(true);
-    /* And " together." stayed exactly where it was the whole time. */
-    expect(lefts.size).toBe(1);
+    const settled = samples.filter((s) => s.settled);
+    /* It moved on from the first word… */
+    expect(new Set(settled.map((s) => s.word)).size).toBeGreaterThan(1);
+    /* …each word, once settled, sits one plain space from " together."… */
+    for (const s of settled) expect(Math.abs(s.gap)).toBeLessThan(1);
+    /* …and the line, so the page under it, never changed height. */
+    expect(new Set(samples.map((s) => Math.round(s.height))).size).toBe(1);
   });
 
   test('under reduced motion it reads the line as written', async ({ browser }) => {
@@ -265,7 +278,7 @@ test.describe('Cta', () => {
     await cta.scrollIntoViewIfNeeded();
     await page.waitForTimeout(3200);
     await expect(cta).not.toHaveAttribute('data-live', '');
-    await expect(cta.locator('[data-typed]')).toHaveText('design');
+    await expect(cta.locator('[data-word][data-state="on"]')).toHaveText('design');
     await context.close();
   });
 });
@@ -440,5 +453,99 @@ test.describe('FilterBar', () => {
     await page.goto('/pieces/type/identity');
     await expect(page.locator('[data-board] .cell')).toHaveCount(2);
     await expect(page.locator('[data-filters] [aria-current="page"]')).toContainText('Identity');
+  });
+});
+
+test.describe('The board, as the canvas has it', () => {
+  test('a piece card says "Open" only when pointed at; a filter brings its pieces up', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'Pointer behaviour.');
+    await page.goto('/pieces');
+    const first = page.locator('[data-board] a.card').first();
+    await expect(first.locator('.action')).toBeHidden();
+    await first.hover();
+    await expect(first.locator('.action')).toBeVisible();
+    await expect(first.locator('.meta')).toBeHidden();
+
+    await page.locator('[data-filters] a[href="/pieces/type/identity"]').click();
+    await expect(page).toHaveURL(/\/pieces\/type\/identity$/);
+    const board = page.locator('[data-board]');
+    await expect(board).toHaveAttribute('data-arriving', '');
+    const animation = await board
+      .locator('.cell')
+      .first()
+      .evaluate((cell) => getComputedStyle(cell).animationName);
+    expect(animation).toBe('board-rise');
+  });
+
+  test('a swipe steps the viewer; a vertical drag does not', async ({ page }) => {
+    await page.goto('/pieces/piece-one');
+    const counter = page.locator('dm-viewer [data-at-label]');
+    await expect(counter).toHaveText('1');
+
+    const swipe = (dx: number, dy: number) =>
+      page.locator('dm-viewer [data-slides]').evaluate(
+        (stage, [dx, dy]) => {
+          const box = stage.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          const at = { bubbles: true, isPrimary: true };
+          stage.dispatchEvent(new PointerEvent('pointerdown', { ...at, clientX: x, clientY: y }));
+          stage.dispatchEvent(
+            new PointerEvent('pointerup', { ...at, clientX: x + dx, clientY: y + dy }),
+          );
+        },
+        [dx, dy] as const,
+      );
+
+    await swipe(30, 120);
+    await expect(counter).toHaveText('1');
+    await swipe(-120, 6);
+    await expect(counter).toHaveText('2');
+  });
+
+  test('the layer grows from the card, and a click beside the work closes it', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name === 'phone',
+      'The layer is the same on a phone; one width is enough.',
+    );
+    await page.goto('/pieces');
+    const card = page.locator('[data-board] a.card').first();
+    const box = await card.boundingBox();
+    await card.click();
+    const layer = page.locator('[data-layer]');
+    await expect(layer).toHaveAttribute('open', '');
+
+    const origin = await page
+      .locator('[data-sheet]')
+      .evaluate((sheet) => getComputedStyle(sheet).transformOrigin.split(' ').map(parseFloat));
+    expect(Math.abs((origin[0] ?? 0) - ((box?.x ?? 0) + (box?.width ?? 0) / 2))).toBeLessThan(2);
+
+    /*
+     * The middle of the wider letterbox — stage, not work. Where the picture
+     * happens to fill the stage exactly there is no bare stage to click.
+     */
+    const clicked = await page
+      .locator('[data-sheet] [data-slide] img')
+      .first()
+      .evaluate((img: HTMLImageElement) => {
+        const box = img.getBoundingClientRect();
+        const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+        const spareX = (box.width - img.naturalWidth * scale) / 2;
+        const spareY = (box.height - img.naturalHeight * scale) / 2;
+        if (Math.max(spareX, spareY) < 8) return false;
+        const at =
+          spareX > spareY
+            ? { clientX: box.left + spareX / 2, clientY: box.top + box.height / 2 }
+            : { clientX: box.left + box.width / 2, clientY: box.top + spareY / 2 };
+        img.dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
+        return true;
+      });
+    test.skip(!clicked, 'The picture fills the stage at this width: no bare stage.');
+    await expect(layer).not.toHaveAttribute('open', '');
+    await expect(page).toHaveURL(/\/pieces$/);
   });
 });

@@ -17,9 +17,12 @@ interface Props {
   /**
    * `on` is the filled, present state. `quiet` is the hollow outline that
    * answers a pointer or a focus ring. `off` is drawn but not shown, which is
-   * what lets it arrive without a reflow.
+   * what lets it arrive without a reflow, hollow. `reveal` is drawn but not
+   * shown too, and arrives filled — Signal, or a case study's own colours —
+   * where pointing at a thing is choosing it: a list row's number, a case
+   * study's card.
    */
-  state?: 'on' | 'quiet' | 'off';
+  state?: 'on' | 'quiet' | 'off' | 'reveal';
   /**
    * `before` puts it in the gap ahead of a label — a nav link, an address.
    * `inline` puts it at the start of its own box, where it takes the place of
@@ -107,6 +110,15 @@ const { size = 'mark', state = 'on', place = 'before', accent } = Astro.props;
 
     .square[data-state='quiet'] {
       opacity: 0.5;
+    }
+
+    /*
+     * Filled and whole, in Signal or in the accent the base rule already
+     * drew it in. Only its arrival is shared with `off`.
+     */
+    .square[data-state='reveal'] {
+      opacity: var(--square-show);
+      transform: scale(calc(0.4 + var(--square-show) * 0.6));
     }
   }
 </style>

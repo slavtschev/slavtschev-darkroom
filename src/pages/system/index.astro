@@ -71,7 +71,7 @@ const SPECIMEN: CardData = {
   title: '[Case study one]',
   line: '[One line about it, no more than twelve words.]',
   meta: ['2018–2024'],
-  href: '/work/case-one',
+  href: '/work/storytel',
   accent: { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' },
   media: { poster: ratio1610, alt: '', clip: undefined },
   index: 2,
@@ -297,8 +297,11 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         <SystemCase caption="mark · quiet">
           <Square size="mark" state="quiet" />
         </SystemCase>
-        <SystemCase caption="mark · off">
+        <SystemCase caption="mark · off (arrives hollow on hover)">
           <Square size="mark" state="off" />
+        </SystemCase>
+        <SystemCase caption="mark · reveal (arrives filled on hover — point at a Row below)">
+          <Square size="mark" state="reveal" />
         </SystemCase>
         <SystemCase caption="dot · on">
           <Square size="dot" />
@@ -521,17 +524,17 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="Card"
-        line="One component, five weights. Nothing is added to a lead; it is the same card set larger."
+        line="One component, five weights. Nothing is added to a lead; it is the same card set larger. A case card's hover square takes the case's colours; a piece card says Open."
         path="src/components/patterns/Card/README.md"
       >
-        <SystemCase caption="lead · 4:3 here, 3:2 under 1200px" wide span={0.66}>
+        <SystemCase caption="lead · a large Home card, 4:3 at every width" wide span={0.66}>
           <Card
             data={{ ...SPECIMEN, media: { poster: ratio43, alt: '' } }}
             variant="lead"
             sizes="66vw"
           />
         </SystemCase>
-        <SystemCase caption="feature · 16:10" wide span={0.45}>
+        <SystemCase caption="feature · a small Home card, square from 700px" wide span={0.45}>
           <Card data={SPECIMEN} variant="feature" sizes="45vw" />
         </SystemCase>
         <SystemCase caption="compact · related work" wide span={0.3}>
@@ -561,7 +564,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
               title: '[Note one]',
               line: '[What the note is about.]',
               meta: ['4 min'],
-              href: '/notes/note-one',
+              href: '/notes/after-effects-plugin',
             }}
             variant="text"
           />
@@ -640,7 +643,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="CardGrid"
-        line="The Home arrangement: the lead across 8 columns and two rows, the next two at 9–12."
+        line="The Home arrangement: two columns, the right one dropped, large and small alternating — after Ramotion's work grid."
         path="src/components/sections/CardGrid/README.md"
       >
         <SystemCase caption="cases · the Home shape" wide span={1}>
@@ -748,7 +751,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         line={`${cases.length} entries, ordered by \`order\`. Drafts are ${SHOWS_DRAFTS ? 'shown' : 'left out'}.`}
         path="src/lib/adapters.ts"
       >
-        <SystemCase caption="lead · the first one" wide span={0.66}>
+        <SystemCase caption="lead · a large one (1 and 4 of every 4)" wide span={0.66}>
           <Card data={caseCards[0]!} variant="lead" sizes="66vw" />
         </SystemCase>
         {caseCards.slice(1).map((data) => (

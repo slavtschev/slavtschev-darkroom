@@ -30,8 +30,8 @@ const PAGES = [
   { path: '/info', name: 'info' },
   { path: '/notes', name: 'notes' },
   { path: '/404', name: 'not-found' },
-  { path: '/work/case-one', name: 'case-study' },
-  { path: '/notes/note-one', name: 'note' },
+  { path: '/work/storytel', name: 'case-study' },
+  { path: '/notes/after-effects-plugin', name: 'note' },
   { path: '/pieces/piece-one', name: 'piece' },
   { path: '/pieces/type/identity', name: 'pieces-filtered' },
 ] as const;

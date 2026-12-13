@@ -1,54 +1,61 @@
 /**
- * The closing invitation, upgraded: a typewriter on one word.
+ * The closing invitation, upgraded: one word that changes in place.
  *
- * The line is complete in the HTML with its first word. This takes that word
- * back a letter at a time, leaves the slot empty for a beat, types the next
- * word in, holds it, and goes round again. The slot's width was set by the
- * markup and is not touched here, so nothing around the word moves.
+ * The line is complete in the HTML with its first word. This measures every
+ * word in the type as set, holds the line at the height of its tallest
+ * version, and then, every few seconds, lifts the word out, brings the next
+ * one in, and moves the slot to the new word's width — one beat, eased, so
+ * the space before the rest of the sentence is always a single space.
  *
  * It runs only while the line is on screen, holds still while a pointer is
  * over it, and does not start at all under reduced motion, where the first
- * word is the end state. The phase is kept in an attribute, so the caret's
- * blink is CSS's business, not this script's.
+ * word is the end state. Which word is going and which arriving is kept in
+ * attributes, so the motion itself is CSS's business.
  */
 import { cta } from '~/lib/tokens';
 
 const still = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type Phase = 'hold' | 'delete' | 'pause' | 'type';
-
 class CtaElement extends HTMLElement {
   #words: string[] = [];
-  #target: HTMLElement | null = null;
-  /** The word being shown, or being typed towards. */
+  #slot: HTMLElement | null = null;
+  #line: HTMLElement | null = null;
+  /** The two word cells: the one shown, and the one the next word goes into. */
+  #cells: HTMLElement[] = [];
+  #sizers: HTMLElement[] = [];
   #at = 0;
-  /** How many of its letters are on screen. */
   #shown = 0;
-  #phase: Phase = 'hold';
   #timer = 0;
+  #settle = 0;
   #running = false;
   #held = false;
   #seen: IntersectionObserver | null = null;
+  #resized: ResizeObserver | null = null;
 
   connectedCallback(): void {
     if (still()) return;
 
-    const slot = this.querySelector<HTMLElement>('[data-slot]');
-    this.#target = this.querySelector<HTMLElement>('[data-typed]');
+    this.#slot = this.querySelector<HTMLElement>('[data-slot]');
+    this.#line = this.querySelector<HTMLElement>('.line');
+    this.#cells = [...this.querySelectorAll<HTMLElement>('[data-word]')];
+    this.#sizers = [...this.querySelectorAll<HTMLElement>('[data-sizer]')];
     try {
-      this.#words = JSON.parse(slot?.dataset['turns'] ?? '[]') as string[];
+      this.#words = JSON.parse(this.#slot?.dataset['turns'] ?? '[]') as string[];
     } catch {
       this.#words = [];
     }
-    if (!this.#target || this.#words.length < 2) return;
+    if (!this.#slot || !this.#line || this.#cells.length < 2 || this.#words.length < 2) return;
 
-    this.#shown = this.#words[0]?.length ?? 0;
+    this.#measure();
     this.dataset['live'] = '';
-    this.#set('hold');
 
     this.addEventListener('pointerenter', this.#hold);
     this.addEventListener('pointerleave', this.#release);
+
+    /* The type is fluid: a new width is a new set of word widths. */
+    this.#resized = new ResizeObserver(() => this.#measure());
+    this.#resized.observe(this);
 
     this.#seen = new IntersectionObserver(
       (entries) => {
@@ -64,8 +71,9 @@ class CtaElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#stop();
+    window.clearTimeout(this.#settle);
     this.#seen?.disconnect();
-    this.#seen = null;
+    this.#resized?.disconnect();
     this.removeEventListener('pointerenter', this.#hold);
     this.removeEventListener('pointerleave', this.#release);
   }
@@ -83,63 +91,66 @@ class CtaElement extends HTMLElement {
   #start(): void {
     if (this.#running || this.#held) return;
     this.#running = true;
-    /* Coming back to a held word gives it its whole hold again. */
-    this.#later(this.#phase === 'hold' ? cta.hold : this.#beat());
+    this.#timer = window.setTimeout(() => this.#turn(), cta.hold);
   }
 
   #stop(): void {
     this.#running = false;
     window.clearTimeout(this.#timer);
-    this.#timer = 0;
   }
 
-  #later(ms: number): void {
-    window.clearTimeout(this.#timer);
-    this.#timer = window.setTimeout(() => this.#tick(), ms);
+  #width(index: number): number {
+    return this.#sizers[index]?.getBoundingClientRect().width ?? 0;
   }
 
-  #set(phase: Phase): void {
-    this.#phase = phase;
-    this.dataset['phase'] = phase;
+  /**
+   * Read each word's width, and the line's height with each word in it, then
+   * hold the line at the tallest: on a narrow screen a longer word can take
+   * the line onto another row, and the page under it must not jump when it
+   * does.
+   */
+  #measure(): void {
+    const slot = this.#slot;
+    const line = this.#line;
+    if (!slot || !line) return;
+
+    slot.style.transition = 'none';
+    line.style.minBlockSize = '';
+    let tallest = 0;
+    this.#words.forEach((_, index) => {
+      slot.style.inlineSize = `${this.#width(index)}px`;
+      tallest = Math.max(tallest, line.getBoundingClientRect().height);
+    });
+    line.style.minBlockSize = `${tallest}px`;
+    slot.style.inlineSize = `${this.#width(this.#at)}px`;
+    /* Read once so the reset width is laid out before the transition returns. */
+    void slot.offsetWidth;
+    slot.style.transition = '';
   }
 
-  #beat(): number {
-    if (this.#phase === 'delete') return cta.remove;
-    if (this.#phase === 'pause') return cta.pause;
-    if (this.#phase === 'type') return cta.type;
-    return cta.hold;
-  }
-
-  #draw(): void {
-    if (this.#target)
-      this.#target.textContent = (this.#words[this.#at] ?? '').slice(0, this.#shown);
-  }
-
-  #tick(): void {
+  #turn(): void {
     if (!this.#running) return;
-    const word = this.#words[this.#at] ?? '';
+    const slot = this.#slot;
+    const out = this.#cells[this.#shown];
+    const into = this.#cells[1 - this.#shown];
+    if (!slot || !out || !into) return;
 
-    switch (this.#phase) {
-      case 'hold':
-        this.#set('delete');
-        break;
-      case 'delete':
-        this.#shown -= 1;
-        this.#draw();
-        if (this.#shown <= 0) this.#set('pause');
-        break;
-      case 'pause':
-        this.#at = (this.#at + 1) % this.#words.length;
-        this.#set('type');
-        break;
-      case 'type':
-        this.#shown += 1;
-        this.#draw();
-        if (this.#shown >= word.length) this.#set('hold');
-        break;
-    }
+    this.#at = (this.#at + 1) % this.#words.length;
+    into.textContent = this.#words[this.#at] ?? '';
 
-    this.#later(this.#beat());
+    out.dataset['state'] = 'out';
+    into.dataset['state'] = 'in';
+    slot.style.inlineSize = `${this.#width(this.#at)}px`;
+    this.#shown = 1 - this.#shown;
+
+    /* Once the beat is over, the old cell is put away and the new one is simply on. */
+    window.clearTimeout(this.#settle);
+    this.#settle = window.setTimeout(() => {
+      out.dataset['state'] = 'gone';
+      into.dataset['state'] = 'on';
+    }, cta.swap);
+
+    this.#timer = window.setTimeout(() => this.#turn(), cta.swap + cta.hold);
   }
 }
 

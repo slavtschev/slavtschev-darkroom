@@ -1,5 +1,15 @@
 {
   "card": {
+    "press": {
+      "$type": "number",
+      "$value": 0.985,
+      "$description": "A piece card's cover while it is pressed: it settles 1.5%, so the click is felt before the viewer opens from it (the canvas's board)."
+    },
+    "press-duration": {
+      "$type": "duration",
+      "$value": "{duration.120}",
+      "$description": "The cover settling under a press, and coming back."
+    },
     "gap-y": {
       "$type": "dimension",
       "$value": "{space.56}",
@@ -57,17 +67,27 @@
     "ratio-lead": {
       "$type": "raw",
       "$value": "4 / 3",
-      "$description": "The lead card at 1200px and over."
-    },
-    "ratio-lead-mid": {
-      "$type": "raw",
-      "$value": "3 / 2",
-      "$description": "The lead card between 720 and 1200px, where it is a full row."
+      "$description": "A large card on Home, at every width: 1 and 4 of every four, and every card on a phone."
     },
     "ratio-feature": {
       "$type": "raw",
-      "$value": "4 / 3",
-      "$description": "Every case-study cover on Home after the first. 4:3, the same as the lead's at full width, so a row of three sizes reads as one set scaled, not three crops (Ramotion's homepage does the same)."
+      "$value": "1 / 1",
+      "$description": "A small card on Home, from 700 up: 2 and 3 of every four. Square against the large card's 4:3, so the two sizes differ in shape as well as width and the columns never line up (Ramotion's work grid). On a phone it takes the large card's 4:3."
+    },
+    "gap-y-cases": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$description": "Between rows of the staggered Home grid. Every card spans two rows, so this is also the gap inside a card's area; the space between two cards in one column is at least this."
+    },
+    "gap-x-cases": {
+      "$type": "dimension",
+      "$value": "{space.64}",
+      "$description": "Between the two columns of the Home grid. Wider than the gutter: two columns read as two only if the middle stays open."
+    },
+    "width-small": {
+      "$type": "raw",
+      "$value": "calc(100% * 2 / 3)",
+      "$description": "A small Home card from 1200 up: two thirds of its column — four of the six columns a half holds — set against the column's outer edge."
     },
     "ratio-compact": {
       "$type": "raw",
@@ -395,6 +415,16 @@
     }
   },
   "media": {
+    "lift": {
+      "$type": "number",
+      "$value": 1.014,
+      "$description": "How far a cover comes forward while its loop plays: 1.4%, so the move from still to moving is felt in the picture as well as seen in it (the canvas's Card)."
+    },
+    "lift-duration": {
+      "$type": "duration",
+      "$value": "{duration.700}",
+      "$description": "The cover coming forward, and settling back. Slow on purpose: it should arrive after the loop has started, not announce it."
+    },
     "fill": {
       "$type": "color",
       "$value": "{color.raised}",
@@ -500,6 +530,23 @@
       "$description": "Between one word of the Info hero being found and the next. Slower than motion.stagger, because these are words being read, not blocks arriving."
     }
   },
+  "board": {
+    "rise": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "How far the pieces a filter brings up rise as they arrive (Work.dc.html)."
+    },
+    "step": {
+      "$type": "duration",
+      "$value": "30ms",
+      "$description": "Between one piece arriving and the next, after a filter is chosen. Five steps at most, so a long board is all there in a quarter of a second."
+    },
+    "steps": {
+      "$type": "number",
+      "$value": 5,
+      "$description": "How many pieces wait their turn; the sixth and after arrive with the fifth."
+    }
+  },
   "cta": {
     "hold": {
       "$type": "duration",
@@ -511,47 +558,52 @@
       "$value": "{type.measure.title}",
       "$description": "The invitation's measure, the title one: it is a line, not a paragraph."
     },
-    "type": {
-      "$type": "duration",
-      "$value": "{duration.90}",
-      "$description": "Between one letter being typed and the next."
-    },
-    "delete": {
-      "$type": "duration",
-      "$value": "{duration.45}",
-      "$description": "Between one letter being taken back and the next: quicker than typing, as a person deleting is."
-    },
-    "pause": {
-      "$type": "duration",
-      "$value": "{duration.300}",
-      "$description": "The empty slot, between the last letter of one word going and the first of the next arriving."
-    },
-    "blink": {
+    "swap": {
       "$type": "duration",
       "$value": "{duration.520}",
-      "$description": "Half a beat of the caret while a word is held. It stays lit while it is typing."
+      "$description": "One change of word, whole: the slot easing from the old word's width to the new one's, so the space after the word is always one space. The page's own beat — slow enough to read as a glide, not a jump."
     },
-    "caret-width": {
-      "$type": "dimension",
-      "$value": "{size.3}",
-      "$description": "The caret's stroke: a little heavier than a hairline, so it reads at Statement size."
+    "out": {
+      "$type": "duration",
+      "$value": "{duration.240}",
+      "$description": "The old word lifting out. Over before the slot has finished moving, so the two words are never both legible."
     },
-    "caret-gap": {
-      "$type": "dimension",
-      "$value": "{size.2}",
-      "$description": "Between the last letter and the caret."
+    "in-delay": {
+      "$type": "duration",
+      "$value": "{duration.140}",
+      "$description": "How long after the old word starts to go the new one starts to arrive: the two overlap a little, so there is never an empty slot."
     },
-    "caret-inset": {
+    "lift": {
       "$type": "dimension",
-      "$value": "0.14em",
-      "$description": "How far the caret stops short of the line box, top and bottom, so it is as tall as the letters rather than the leading."
+      "$value": "0.28em",
+      "$description": "How far a word travels, out upward and in from below. In em, so it is the same share of the letter at every size."
     }
   },
   "viewer": {
     "open-from": {
       "$type": "number",
       "$value": 0.97,
-      "$description": "How small the piece starts when the layer opens, so it reads as arriving from the card rather than replacing the page."
+      "$description": "How small the sheet starts when the layer opens, grown from the middle of the card that was pressed, so it reads as arriving from the card rather than replacing the page."
+    },
+    "art-from": {
+      "$type": "number",
+      "$value": 0.96,
+      "$description": "The piece itself starts a touch smaller than the sheet around it, so it settles a moment after (Work.dc.html)."
+    },
+    "fade": {
+      "$type": "duration",
+      "$value": "{duration.140}",
+      "$description": "The sheet fading in, linear: quicker than it grows, so it is solid before it has finished arriving."
+    },
+    "close": {
+      "$type": "duration",
+      "$value": "{duration.160}",
+      "$description": "Closing: one quick fade and a small shrink, quicker than opening — leaving should never be waited for."
+    },
+    "close-to": {
+      "$type": "number",
+      "$value": 0.985,
+      "$description": "How far the sheet shrinks as it goes."
     },
     "side": {
       "$type": "dimension",

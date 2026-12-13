@@ -56,21 +56,6 @@
     "half": {
       "$type": "number",
       "$value": 6
-    },
-    "large": {
-      "$type": "number",
-      "$value": 5,
-      "$description": "The first card of a row of case studies on Home. Large, medium and small are 5, 4 and 3 of 12: the proportions Ramotion's homepage gives its three cover sizes (about 1.75 : 1.4 : 1), fitted to one row."
-    },
-    "medium": {
-      "$type": "number",
-      "$value": 4,
-      "$description": "The second card of a row of case studies."
-    },
-    "small": {
-      "$type": "number",
-      "$value": 3,
-      "$description": "The third card of a row of case studies."
     }
   }
 }

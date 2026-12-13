@@ -127,6 +127,9 @@ const Wrapper = clip ? 'dm-media' : 'div';
       block-size: 100%;
       object-fit: var(--local-fit);
       object-position: var(--local-focal);
+      transition:
+        opacity var(--motion-swap-duration) var(--motion-swap-easing),
+        scale var(--media-lift-duration) var(--motion-quick-easing);
     }
 
     .media[data-fit='cover'] {
@@ -146,16 +149,29 @@ const Wrapper = clip ? 'dm-media' : 'div';
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity var(--motion-swap-duration) var(--motion-swap-easing);
     }
 
     .media[data-playing] .clip {
       opacity: 1;
     }
 
+    /*
+     * While the loop plays the picture comes forward a little, poster and
+     * loop together, inside the frame — the frame itself never grows, so
+     * nothing around the card moves. The transition is on the rule above.
+     */
+    .media[data-playing] :is(.poster, .clip) {
+      scale: var(--media-lift);
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .poster,
       .clip {
         transition: none;
+      }
+
+      .media[data-playing] :is(.poster, .clip) {
+        scale: none;
       }
     }
   }

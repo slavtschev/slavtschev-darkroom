@@ -32,8 +32,8 @@ const PAGES = [
   { path: '/pieces/piece-one', name: 'piece' },
   { path: '/info', name: 'info' },
   { path: '/notes', name: 'notes' },
-  { path: '/notes/note-one', name: 'note' },
-  { path: '/work/case-one', name: 'case study' },
+  { path: '/notes/after-effects-plugin', name: 'note' },
+  { path: '/work/storytel', name: 'case study' },
   { path: '/404', name: 'not found' },
   { path: '/system', name: 'system' },
 ] as const;

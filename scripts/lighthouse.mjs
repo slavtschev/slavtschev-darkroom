@@ -20,8 +20,8 @@ const ORIGIN = `http://localhost:${PORT}`;
 /** The pages whose performance the brief holds to a number, and the rest. */
 const PAGES = [
   { path: '/', name: 'home', performance: 95 },
-  { path: '/work/case-one', name: 'case study', performance: 95 },
-  { path: '/notes/note-one', name: 'note', performance: 95 },
+  { path: '/work/storytel', name: 'case study', performance: 95 },
+  { path: '/notes/after-effects-plugin', name: 'note', performance: 95 },
   { path: '/pieces', name: 'pieces' },
   { path: '/pieces/piece-one', name: 'piece' },
   { path: '/info', name: 'info' },
