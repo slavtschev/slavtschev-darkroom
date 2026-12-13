@@ -43,17 +43,22 @@ for (const tool of tools) {
 
 <style>
   @layer components {
+    /*
+     * The groups in columns, each its label over its chips (About.dc.html):
+     * two across on a phone, three from a tablet up. The chips wrap inside
+     * their own column, so a long group grows down, never across.
+     */
     .groups {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--tools-gap-y) var(--tools-gap-x);
     }
 
     .group {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-stack) var(--card-gap-x);
-      padding-block: var(--space-row);
-      border-block-end: var(--rule-row);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inset);
+      min-width: 0;
     }
 
     .chips {
@@ -66,16 +71,8 @@ for (const tool of tools) {
     }
 
     @container page (width >= 43.75rem) {
-      .group {
-        grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-      }
-
-      .group > :global(:first-child) {
-        grid-column: span var(--span-third);
-      }
-
-      .chips {
-        grid-column: span var(--span-media);
+      .groups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
   }

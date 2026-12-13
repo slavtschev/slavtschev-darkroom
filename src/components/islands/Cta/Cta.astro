@@ -1,23 +1,20 @@
 ---
 /**
- * The closing invitation: one sentence, three of whose words keep changing.
+ * The closing invitation: "Let's design together.", then build, then scale.
  *
- * "Let's design, build, grow together." is the line. Each of the three verbs
- * is a slot holding a short list of words that take its place in turn — one
- * slot at a time, never two at once, so the sentence is always readable and
- * the eye is never asked to follow two things.
+ * One word changes, and only one is ever there. The script takes it back a
+ * letter at a time and types the next one in its place, a caret at the end,
+ * on a loop — the typewriter Dimitar asked for, kept to Statement and the one
+ * Signal word, with nothing else on the line moving.
  *
- * The treatment is the system's, not a new one: the sentence is set in
- * Statement, the slot that is changing is the only thing in Signal, and the
- * swap is the 240ms fade `motion.settle` already names for a phrase changing
- * (§10.1 — one gesture per section; here the gesture is the page's own).
+ * The slot is as wide as its longest word from first paint and stays so:
+ * every word sits invisibly in the same grid cell, and the typed one is laid
+ * over them. Deleting, typing and the short words leave slack after the word,
+ * never a shift in " together." or anything below it.
  *
- * Server-rendered complete: the first word of every slot is in the HTML, so
- * with no script, and under reduced motion, the page simply reads the line as
- * written: "Let's design, build, scale together."
- *
- * Each slot is as wide as its longest word and holds that width, so a swap
- * moves nothing but the word itself.
+ * Server-rendered complete. With no script, and under reduced motion, the
+ * line reads with its first word: "Let's design together." A screen reader
+ * hears the whole sentence once, every word in it, and never the letters.
  */
 import Text from '~/components/primitives/Text/Text.astro';
 
@@ -32,62 +29,30 @@ const { parts, note } = Astro.props;
 
 const isSlot = (part: Part): part is { words: string[] } => 'words' in part;
 
-/*
- * A slot takes the punctuation that follows it, so the comma travels with
- * the word rather than waiting at a fixed point for it.
- *
- * The slot is as wide as its longest word and holds that width, which is
- * what keeps the rest of the line still. The cost is a little slack after a
- * short word — and slack between a word and its own comma reads as a
- * mistake, while the same slack after the comma reads as a word-space. So
- * the comma goes inside.
- */
-const PUNCTUATION = /^([,.;:!?]+)(.*)$/s;
-
-/* A fresh list: the content entry is shared across the build, never edited. */
-const line: Part[] = [];
-for (const [index, part] of parts.entries()) {
-  if (isSlot(part)) {
-    const next = parts[index + 1];
-    const found = next && !isSlot(next) ? PUNCTUATION.exec(next.text) : null;
-    const mark = found?.[1];
-    line.push(mark ? { words: part.words.map((word) => word + mark) } : part);
-    continue;
-  }
-
-  /* Punctuation this part opened with has gone into the slot before it. */
-  const previous = parts[index - 1];
-  const taken = previous && isSlot(previous) ? PUNCTUATION.exec(part.text) : null;
-  line.push(taken ? { text: taken[2] ?? '' } : part);
-}
+/* What a screen reader hears: the sentence with every word in its place. */
+const spoken = parts.map((part) => (isSlot(part) ? part.words.join(', ') : part.text)).join('');
 ---
 
 <dm-cta class="host" data-rv="" data-continues>
   <p class="line">
-    {line.map((part) =>
-      isSlot(part) ? (
-        <span class="slot" data-slot>
-          {/*
-              Every word is in the markup, stacked in one grid cell. The one
-              showing is the only one that is read: the rest are hidden from
-              the accessibility tree as well as the page, so a screen reader
-              hears one sentence, not four verbs in a row.
-            */}
-          {part.words.map((word, i) => (
-            <span
-              class="word"
-              data-word
-              data-here={i === 0 ? '' : undefined}
-              aria-hidden={i === 0 ? undefined : 'true'}
-            >
-              {word}
+    <span class="visually-hidden">{spoken}</span>
+    <span aria-hidden="true">
+      {parts.map((part) =>
+        isSlot(part) ? (
+          <span class="slot" data-slot data-turns={JSON.stringify(part.words)}>
+            {part.words.map((word) => (
+              <span class="sizer">{word}</span>
+            ))}
+            <span class="typed">
+              <span data-typed>{part.words[0]}</span>
+              <span class="caret"></span>
             </span>
-          ))}
-        </span>
-      ) : (
-        <span>{part.text}</span>
-      ),
-    )}
+          </span>
+        ) : (
+          <span>{part.text}</span>
+        ),
+      )}
+    </span>
   </p>
 
   {note && (
@@ -102,9 +67,7 @@ for (const [index, part] of parts.entries()) {
     /*
      * The closing line continues the page rather than opening a new part of
      * it, so it is marked `data-continues` and the sections stack gives it
-     * the continuing gap. It adds none of its own: with a section gap above
-     * it and the footer's below, a two-line invitation sat in the middle of
-     * an empty screen.
+     * the continuing gap. It adds none of its own.
      */
     .host {
       display: block;
@@ -118,67 +81,67 @@ for (const [index, part] of parts.entries()) {
       font-weight: var(--type-statement-weight);
       line-height: var(--type-statement-line-height);
       letter-spacing: var(--type-statement-tracking);
-      text-wrap: balance;
     }
 
     /*
-     * With no script the slot is just the word: one in the flow, the rest
-     * not rendered, so the sentence is spaced exactly as it is written.
+     * One cell, as wide as the longest word: each word is in it, unseen,
+     * and the typed word is laid over them from the start. The width is
+     * set once by the words themselves, so it is the same with or without
+     * the script and never changes while it runs.
      */
     .slot {
-      display: inline;
-    }
-
-    .word {
-      display: none;
+      display: inline-grid;
+      grid-template-columns: max-content;
+      justify-items: start;
+      vertical-align: bottom;
+      white-space: nowrap;
       color: var(--color-signal);
     }
 
-    .word[data-here] {
-      display: inline;
+    .sizer,
+    .typed {
+      grid-area: 1 / 1;
+    }
+
+    .sizer {
+      visibility: hidden;
+    }
+
+    .typed {
+      position: relative;
     }
 
     /*
-     * Once the script has it, the words stack in one cell so they can cross.
-     * The cell is as wide as the longest of them and stays that way: a grid
-     * column takes the widest thing in it, and nothing here changes that.
-     * The slot keeping one width is the whole point — the sentence is set
-     * once and then only the word inside it changes, so no comma, no word
-     * after it and nothing further down the page moves when it does.
-     * Animating the width instead, as this did, drags the tail of the line
-     * on every swap.
+     * The caret is out of the flow, just after the last letter, so it is
+     * never what widens the slot. It shows only while the script runs.
      */
-    .host[data-live] .slot {
-      display: inline-grid;
-      grid-template-columns: 1fr;
-      justify-items: start;
-      vertical-align: baseline;
+    .caret {
+      position: absolute;
+      inset-block: var(--cta-caret-inset);
+      inset-inline-start: 100%;
+      inline-size: var(--cta-caret-width);
+      margin-inline-start: var(--cta-caret-gap);
+      background: currentcolor;
+      visibility: hidden;
     }
 
-    .host[data-live] .word {
-      display: block;
-      grid-area: 1 / 1;
-      inline-size: max-content;
-      opacity: 0;
-      transition: opacity var(--cta-swap) var(--motion-settle-easing);
+    .host[data-live] .caret {
+      visibility: visible;
     }
 
-    .host[data-live] .word[data-here] {
-      opacity: 1;
+    /* Held: the caret blinks. Typing or deleting: it stays lit. */
+    .host[data-live][data-phase='hold'] .caret {
+      animation: cta-blink calc(2 * var(--cta-blink)) step-end infinite;
+    }
+
+    @keyframes cta-blink {
+      50% {
+        opacity: 0;
+      }
     }
 
     .note {
       margin-block-start: var(--space-stack);
-    }
-
-    /*
-     * Nothing moves under reduced motion: the line as written is the end
-     * state, and the element does not start its turn at all (see the script).
-     */
-    @media (prefers-reduced-motion: reduce) {
-      .host[data-live] .word {
-        transition: none;
-      }
     }
   }
 </style>

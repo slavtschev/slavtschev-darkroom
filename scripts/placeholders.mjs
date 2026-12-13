@@ -71,11 +71,14 @@ const WANTED = [
     })),
   ),
 
-  /* Photographs: 3:2, the shape a camera gives you. */
+  /*
+   * Photographs: landscape 3:2 and portrait 4:5 in turn, as the canvas's
+   * strip has them, so the strip shows what it does with mixed shapes.
+   */
   ...[1, 2, 3, 4].map((n) => ({
     path: `photographs/media/photograph-${n}.png`,
-    w: 1500,
-    h: 1000,
+    w: n % 2 ? 1500 : 1000,
+    h: n % 2 ? 1000 : 1250,
     label: 'Photograph',
   })),
 ];

@@ -4,17 +4,19 @@
       "$type": "fluidSpace",
       "$value": {
         "min": "{space.96}",
-        "preferred": "11vw"
+        "preferred": "11vw",
+        "max": "{space.160}"
       },
-      "$description": "Between major sections, and before the footer. The ceiling is computed: where the slope has got to by the time the frame fills the window, so it moves with the frame rather than being written down."
+      "$description": "Between major sections, and before the footer. 96 to 160, as §6.2 sets it: it stops at 160 even though the frame now runs to 1920, because past that a gap reads as the page ending rather than as a pause."
     },
     "section-minor": {
       "$type": "fluidSpace",
       "$value": {
         "min": "{space.64}",
-        "preferred": "6.7vw"
+        "preferred": "6.7vw",
+        "max": "{space.96}"
       },
-      "$description": "A section continuing the one before it. The ceiling is computed: where the slope has got to by the time the frame fills the window, so it moves with the frame rather than being written down."
+      "$description": "A section continuing the one before it. 64 to 96, as §6.2 sets it."
     },
     "head-gap": {
       "$type": "dimension",

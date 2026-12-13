@@ -13,9 +13,9 @@ appear, so a new group needs no code (§8).
 
 ## States
 
-| State | What it looks like                           |
-| ----- | -------------------------------------------- |
-| any   | group name left, chips right, hairline under |
+| State | What it looks like                                                      |
+| ----- | ----------------------------------------------------------------------- |
+| any   | groups in three columns (two on a phone), each its label over its chips |
 
 ## Accessibility
 

@@ -228,6 +228,48 @@ test.describe('ThreeSquares', () => {
   });
 });
 
+test.describe('Cta', () => {
+  test('types one word at a time, and nothing else on the line moves', async ({ page }) => {
+    await page.goto('/');
+    const cta = page.locator('dm-cta');
+    await cta.scrollIntoViewIfNeeded();
+    await expect(cta).toHaveAttribute('data-live', '');
+
+    /* A screen reader hears the whole sentence once, never the letters. */
+    await expect(cta.locator('.visually-hidden')).toHaveText(
+      /^Let.s design, build, scale together\.$/,
+    );
+
+    const typed = cta.locator('[data-typed]');
+    const tail = cta.locator('[data-slot] + span');
+    const seen = new Set<string>();
+    const lefts = new Set<number>();
+    for (let i = 0; i < 40; i += 1) {
+      seen.add((await typed.textContent()) ?? '');
+      lefts.add(Math.round(((await tail.boundingBox())?.x ?? 0) * 10));
+      await page.waitForTimeout(120);
+    }
+
+    /* It deleted the first word and typed the next one. */
+    expect([...seen].some((s) => s.length > 0 && s.length < 'design'.length)).toBe(true);
+    expect(seen.has('')).toBe(true);
+    /* And " together." stayed exactly where it was the whole time. */
+    expect(lefts.size).toBe(1);
+  });
+
+  test('under reduced motion it reads the line as written', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('/');
+    const cta = page.locator('dm-cta');
+    await cta.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(3200);
+    await expect(cta).not.toHaveAttribute('data-live', '');
+    await expect(cta.locator('[data-typed]')).toHaveText('design');
+    await context.close();
+  });
+});
+
 test.describe('RolesTabs', () => {
   test('the roles are tabs: one open, arrows walk them, one tab stop', async ({ page }) => {
     await page.goto('/info');
@@ -283,8 +325,9 @@ test.describe('the viewer over the board', () => {
     expect(shown.filter((v) => v === 'visible')).toHaveLength(1);
 
     await page.keyboard.press('ArrowRight');
-    await expect(layer.locator('[data-at-label]')).toHaveText('02');
-    await expect(layer.locator('[role="status"]')).toContainText('Slide 2');
+    await expect(layer.locator('[data-at-label]')).toHaveText('2');
+    /* The caption under the stage is the slide's own description. */
+    await expect(layer.locator('[data-caption]')).toContainText('slide 2');
 
     await page.keyboard.press('Escape');
     await expect(layer).toBeHidden();

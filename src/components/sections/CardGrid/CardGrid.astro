@@ -4,9 +4,9 @@
  *
  * Two arrangements, because the work asks for two:
  *
- *   `cases`   The Home grid (CLAUDE.md §7.3). The first case study leads: at
- *             the widest it takes 8 columns and the height of the two cards
- *             beside it. The arithmetic is below.
+ *   `cases`   The Home grid (CLAUDE.md §7.3). At the widest, rows of large,
+ *             medium and small — 5, 4 and 3 columns — starting again from
+ *             the left; the first card is still the lead in type.
  *   `even`    Every card the same, as many across as fit. Related work, a
  *             board of pieces.
  *
@@ -41,16 +41,11 @@ const {
 
 const leads = arrangement === 'cases';
 
-/*
- * In the `cases` grid the lead spans two rows — but only when there are two
- * cards to sit beside it. With a single other card it spans one, or the row
- * track collapses and the lead is left stretched against nothing.
- */
-const leadRows = Math.min(2, Math.max(1, items.length - 1));
-
 function sizesFor(index: number): string {
   if (!leads) return `${Math.round(100 / across)}vw`;
-  return index === 0 ? '(min-width: 75rem) 66vw, 100vw' : '(min-width: 75rem) 33vw, 50vw';
+  /* Large, medium, small: 5, 4 and 3 of 12 columns at the widest. */
+  const wide = ['42vw', '34vw', '25vw'][index % 3];
+  return index === 0 ? `(min-width: 75rem) ${wide}, 100vw` : `(min-width: 75rem) ${wide}, 50vw`;
 }
 ---
 
@@ -58,7 +53,6 @@ function sizesFor(index: number): string {
   class="grid"
   data-arrangement={arrangement}
   data-across={across}
-  style={leads ? `--local-lead-rows: ${leadRows}` : undefined}
   aria-label={label}
   aria-labelledby={labelledBy}
 >
@@ -144,19 +138,29 @@ function sizesFor(index: number): string {
      * cards beside it; those cards take 9–12, one to a row. Anything after
      * them falls below, a third of the width each.
      */
+
+    /*
+     * At 1200 and over, a row is large, medium, small — 5, 4 and 3 of 12
+     * columns, left to right — and the next row starts again from the left.
+     * Every cover is 4:3, so the three read as one picture at three sizes,
+     * tops level and words under each (Ramotion's homepage, by Dimitar's
+     * choice; it replaced the canvas's lead with two beside it).
+     */
     @media (width >= 75rem) {
-      .grid[data-arrangement='cases'] > .cell {
-        grid-column: span var(--span-third);
+      .grid[data-arrangement='cases'] {
+        align-items: start;
       }
 
-      .grid[data-arrangement='cases'] > .cell[data-lead] {
-        grid-column: 1 / span var(--span-media);
-        grid-row: 1 / span var(--local-lead-rows);
+      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 1) {
+        grid-column: 1 / span var(--span-large);
       }
 
-      .grid[data-arrangement='cases'] > .cell[data-lead] + .cell,
-      .grid[data-arrangement='cases'] > .cell[data-lead] + .cell + .cell {
-        grid-column: calc(var(--span-media) + 1) / span var(--span-aside);
+      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 2) {
+        grid-column: span var(--span-medium);
+      }
+
+      .grid[data-arrangement='cases'] > .cell:nth-child(3n + 3) {
+        grid-column: span var(--span-small);
       }
     }
   }

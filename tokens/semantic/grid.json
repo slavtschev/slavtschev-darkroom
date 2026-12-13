@@ -10,8 +10,8 @@
     },
     "frame": {
       "$type": "dimension",
-      "$value": "{size.1600}",
-      "$description": "The widest the layout grows, side margins included. Past it only the margins grow. Content inside it is the frame less two side margins: 1504 at a 1600 frame."
+      "$value": "{size.1920}",
+      "$description": "The widest the layout grows, side margins included. Up to it, type and spacing keep growing on the slopes set between 390 and 1440, so a 1920 window gets the design at 1920 rather than a 1600 page in a wide margin; past it only the margins grow. Content inside it is the frame less two side margins: 1824 at 1920."
     },
     "side-base": {
       "$type": "fluidSpace",
@@ -25,7 +25,7 @@
     "side": {
       "$type": "raw",
       "$value": "calc(var(--grid-side-base) + max(0px, (100vw - var(--grid-frame)) / 2))",
-      "$description": "The side margin. It is the base margin until the window reaches the frame, and past that it takes the whole of the overflow, so the content width holds still. At 1920 with a 1600 frame: 48 + 160 = 208, leaving 1504 of content (At1920.dc.html)."
+      "$description": "The side margin. It is the base margin until the window reaches the frame, and past that it takes the whole of the overflow, so the content width holds still. At a 1920 frame a 1920 window keeps the 48px base margin, the same as 1440; a 2560 window gets 48 + 320."
     }
   },
   "span": {
@@ -56,6 +56,21 @@
     "half": {
       "$type": "number",
       "$value": 6
+    },
+    "large": {
+      "$type": "number",
+      "$value": 5,
+      "$description": "The first card of a row of case studies on Home. Large, medium and small are 5, 4 and 3 of 12: the proportions Ramotion's homepage gives its three cover sizes (about 1.75 : 1.4 : 1), fitted to one row."
+    },
+    "medium": {
+      "$type": "number",
+      "$value": 4,
+      "$description": "The second card of a row of case studies."
+    },
+    "small": {
+      "$type": "number",
+      "$value": 3,
+      "$description": "The third card of a row of case studies."
     }
   }
 }

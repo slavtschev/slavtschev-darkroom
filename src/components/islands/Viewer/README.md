@@ -5,9 +5,14 @@ One piece, its slides, and the way back to the board.
 **Two shapes, one component.** On its own page the viewer is a document: a
 shared link, and a page with no script, read top to bottom. Opened over the
 board, `ViewerLayer` sets `data-in-layer` on the copy it adopts and the same
-markup becomes what the canvas draws — a stage filling the window with the
-words beside it (`viewer.side`, 320–460px) above 60rem, the stepper under the
-stage, and nothing that scrolls. The only inset is `viewer.stage-pad` around
+markup becomes what the canvas draws (`Work.dc.html`): above 60rem the stage
+fills the window on the left and a side column (`viewer.side`, the page margin
+plus three columns — 390px at 1440) holds, top to bottom, the kind line
+(client · type · year) with **Close ×** beside it, the title, the line and the
+formats; under the stage, the slide's caption, the counter `2 / 5` and the
+arrow pair, then a strip of square thumbnails; beside that, **Case study →**.
+Below 60rem the same parts stack: head, stage, stepper, words. Nothing
+scrolls. The only inset is `viewer.stage-pad` around
 the slide. Neither shape is a fork; the attribute is true of the copy only.
 
 **The static half is a whole page.** `/pieces/<slug>` renders the piece with
@@ -24,7 +29,6 @@ that: the slides are already a list, and the way back is already a link.
 | ------------- | ----------- | ------- |
 | `entry`       | `Piece`     | —       |
 | `type`        | `PieceType` | —       |
-| `tools`       | `Tool[]`    | `[]`    |
 | `relatedCase` | `CaseStudy` | —       |
 | `backHref`    | `string`    | —       |
 
@@ -66,8 +70,11 @@ sequence.
 - An `<article>` labelled by the piece's title.
 - Each slide is a `role="group"` with `aria-roledescription="slide"` and its
   place in the sequence.
-- An `aria-live` region says which slide is in view.
-- The counter is `01 / 04` for the eye; the region carries the words.
+- The caption under the stage is the slide's own alt text and is the
+  `aria-live` region: stepping says what the new slide shows.
+- The counter is `2 / 5` for the eye.
+- Each thumbnail is a link to its slide (so it works with no script) named
+  `Slide n: <alt>`; the current one carries `aria-current` and the ink ring.
 
 ## Do and don't
 

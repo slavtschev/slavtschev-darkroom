@@ -1,15 +1,22 @@
 # PhotoStrip
 
-Photographs along one line, each keeping its own shape.
+Photographs along one line, each keeping its own shape, then one line about
+them and, if there is one, a link to the rest.
 
-They sit on a common baseline rather than in equal boxes, so a portrait and a
-landscape stand together the way prints do on a shelf.
+Each photograph's column is as wide as its own ratio (1.5 for 3:2, 0.8 for
+4:5), so every print comes out the same height, the way prints stand on a
+shelf — `About.dc.html`'s `1.5fr 0.8fr 1.5fr 0.8fr`, read from the images.
 
 ## Props
 
-| Prop          | Type           | Default |
-| ------------- | -------------- | ------- |
-| `photographs` | `Photograph[]` | —       |
+| Prop          | Type              | Default |
+| ------------- | ----------------- | ------- |
+| `photographs` | `Photograph[]`    | —       |
+| `statement`   | `string`          | —       |
+| `link`        | `{ label, href }` | —       |
+
+`statement` and `link` come from `pages/info.json` → `outside`. A link to an
+`http` address gets ↗, any other →.
 
 ## States
 

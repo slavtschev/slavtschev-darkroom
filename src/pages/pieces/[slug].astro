@@ -14,7 +14,6 @@ export const getStaticPaths = (async () => {
 const { entry } = Astro.props;
 
 const type = await getEntry(entry.data.type);
-const tools = await resolve(entry.data.tools);
 const [relatedCase] = entry.data.caseStudy ? await resolve([entry.data.caseStudy]) : [];
 ---
 
@@ -23,5 +22,5 @@ const [relatedCase] = entry.data.caseStudy ? await resolve([entry.data.caseStudy
   description={entry.data.seo?.description ?? entry.data.line}
   bareTitle={false}
 >
-  <Viewer entry={entry} type={type} tools={tools} relatedCase={relatedCase} backHref={BOARD_ROOT} />
+  <Viewer entry={entry} type={type} relatedCase={relatedCase} backHref={BOARD_ROOT} />
 </PageLayout>

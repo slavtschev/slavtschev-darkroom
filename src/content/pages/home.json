@@ -20,19 +20,7 @@
         "text": "Let’s "
       },
       {
-        "words": ["design", "draw", "shape", "name"]
-      },
-      {
-        "text": ", "
-      },
-      {
-        "words": ["build", "make", "ship", "prove"]
-      },
-      {
-        "text": ", "
-      },
-      {
-        "words": ["scale", "grow", "last", "carry"]
+        "words": ["design", "build", "scale"]
       },
       {
         "text": " together."

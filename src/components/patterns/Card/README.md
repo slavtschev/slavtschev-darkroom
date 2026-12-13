@@ -18,13 +18,13 @@ set larger (CLAUDE.md §7.3).
 
 ## Variants
 
-| Variant   | Where                                     | Cover                                                           |
-| --------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `lead`    | first case study on Home                  | 4:3 from 1200px, 3:2 below; bigger title and line               |
-| `feature` | other case studies on Home                | 16:10, becomes a loop when pointed at                           |
-| `compact` | related work at the end of a case or note | 3:2, or none                                                    |
-| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is |
-| `text`    | a note shown as a card                    | none; the reading time drops below the line                     |
+| Variant   | Where                                     | Cover                                                                                                                         |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `lead`    | first case study on Home                  | 4:3 from 1200px, 3:2 below; bigger title and line                                                                             |
+| `feature` | other case studies on Home                | 4:3, becomes a loop when pointed at; in the wide row's small card the years go under the title and the title steps to Heading |
+| `compact` | related work at the end of a case or note | 3:2, or none                                                                                                                  |
+| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is                                                               |
+| `text`    | a note shown as a card                    | none; the reading time drops below the line                                                                                   |
 
 ## States
 
@@ -48,8 +48,8 @@ it needs no script. With an `accent` it takes the case study's own colours.
 CLAUDE.md §9 asks for container queries, and this component has one exception:
 the lead's crop. It follows the _page_, not the card — at full width the lead
 is a row of its own and takes the wider 3:2, and from 1200px up it sits in
-eight columns beside two others and takes the taller 4:3. The card's own width
-cannot tell those apart (a full row at 1199px is wider than eight columns at
+five columns beside two others and takes the taller 4:3. The card's own width
+cannot tell those apart (a full row at 1199px is wider than five columns at
 1440px), so the page has to say. Logged in `docs/system/decisions.md`.
 
 ## Open: the lead's title size

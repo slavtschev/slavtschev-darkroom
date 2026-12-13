@@ -1,22 +1,37 @@
 ---
 /**
- * PhotoStrip — photographs along one line, each keeping its own shape.
+ * PhotoStrip — photographs along one line, each keeping its own shape, then
+ * one line about them.
  *
- * They sit on a common baseline rather than in equal boxes, so a portrait and
- * a landscape stand together the way prints do on a shelf.
+ * Each photograph's column is as wide as its own ratio — 1.5 for a 3:2
+ * landscape, 0.8 for a 4:5 portrait — so every print in the strip comes out
+ * the same height, the way prints stand on a shelf (About.dc.html sets the
+ * columns 1.5fr 0.8fr 1.5fr 0.8fr; this is that, read from the images). On a
+ * phone they go two across, sitting on a common baseline.
  */
 import Media from '~/components/primitives/Media/Media.astro';
 import Text from '~/components/primitives/Text/Text.astro';
+import Link from '~/components/primitives/Link/Link.astro';
 import type { Photograph } from '~/lib/content';
 
 interface Props {
   photographs: readonly Photograph[];
+  statement?: string | undefined;
+  link?: { label: string; href: string } | undefined;
 }
 
-const { photographs } = Astro.props;
+const { photographs, statement, link } = Astro.props;
+
+const ratio = (photograph: Photograph): number => {
+  const { width, height } = photograph.data.image;
+  return width && height ? Math.round((width / height) * 1000) / 1000 : 1.5;
+};
+
+const columns = photographs.map((photograph) => `${ratio(photograph)}fr`).join(' ');
+const external = link ? /^https?:/.test(link.href) : false;
 ---
 
-<ul class="strip" data-rv>
+<ul class="strip" data-rv style={`--local-columns: ${columns}`}>
   {photographs.map((photograph) => (
     <li class="frame">
       <figure class="figure">
@@ -24,7 +39,7 @@ const { photographs } = Astro.props;
           poster={photograph.data.image}
           alt={photograph.data.alt}
           slotLabel="Photo"
-          sizes="(min-width: 43.75rem) 25vw, 50vw"
+          sizes="(min-width: 43.75rem) 30vw, 50vw"
         />
         <figcaption>
           <Text as="span" variant="label" tone="muted">
@@ -35,6 +50,21 @@ const { photographs } = Astro.props;
     </li>
   ))}
 </ul>
+
+{(statement || link) && (
+  <div class="after" data-rv>
+    {statement && (
+      <Text as="p" variant="statement" class="closing">
+        {statement}
+      </Text>
+    )}
+    {link && (
+      <Link href={link.href} kind={external ? 'external' : 'internal'}>
+        {link.label}
+      </Link>
+    )}
+  </div>
+)}
 
 <style>
   @layer components {
@@ -59,9 +89,23 @@ const { photographs } = Astro.props;
       gap: var(--space-inline);
     }
 
+    .after {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-stack) var(--space-block);
+      margin-block-start: var(--photos-statement-gap);
+    }
+
+    .after :global(.closing) {
+      margin: 0;
+      max-inline-size: var(--photos-statement-measure);
+    }
+
     @container page (width >= 43.75rem) {
       .strip {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: var(--local-columns);
       }
     }
   }

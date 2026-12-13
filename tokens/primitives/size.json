@@ -124,9 +124,9 @@
       "$type": "dimension",
       "$value": "1200px"
     },
-    "1600": {
+    "1920": {
       "$type": "dimension",
-      "$value": "1600px"
+      "$value": "1920px"
     }
   }
 }

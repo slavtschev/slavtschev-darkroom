@@ -1126,6 +1126,75 @@ sitemap, canonicals against `og:url`, the social meta, and `/system` being both
 test compares what it finds against the canonical the build emitted, so the
 tests keep their meaning once the real domain is set.
 
+## 2026-12-13 — Viewer, the 1920 frame, the Home row, the closing line, Info
+
+### The frame is 1920, not 1600
+
+Dimitar, looking at 1920: the margins were too large. `At1920.dc.html` had
+recommended stopping the layout at 1600, which gives 208 px margins at 1920.
+`grid.frame` is now `size.1920`: at 1920 the margins are 48 and the content
+1824; past 1920 the margins take the slack (288 at 2400). The fluid type ramp
+follows the frame, so its ceilings are where the 390 → 1440 line reaches 1920
+(Title 111.8, Statement 46.4, Text 18.46). Replaces: the 1600 frame.
+
+### The section gaps keep their caps
+
+With the frame at 1920 the two fluid section gaps, which left `max` to the
+ramp, would have reached 211 and 129 px. Both caps are written again —
+`space.section` stops at 160, `space.section-minor` at 96, the §6.2 values —
+which was most of the "too generous" Dimitar saw in the footer at 1920.
+
+### The footer's inner gaps are the canvas's 64
+
+`Footer.dc.html` puts 64 px between the address and the links. The footer
+had used `space.section-minor` (96 at 1440 and up) there and before the theme
+setting. Both are now `footer.end-gap` = 64. Measured, not guessed: at 1920
+the gaps above and below the closing line match 1440 exactly.
+
+### Home: large, medium, small
+
+Dimitar asked for ramotion.com's arrangement in place of a lead card and two
+stacked beside it. Measured there at 1440: three 4:3 covers in a row at
+roughly 1.75 : 1.4 : 1. On our grid that is `span.large` 5, `span.medium` 4,
+`span.small` 3, every feature cover 4:3 (was 16:10), tops aligned so the
+three step down in height, and the fourth card begins the next row on the
+left. The small card's words are narrow (about 314 px at 1440), so there, and
+only in the wide row, the years go under the title and the title steps down
+to Heading (`card.title-narrow`). Replaces: Home.dc.html's lead-and-two.
+
+### The closing line is a typewriter
+
+Dimitar: one word at a time, deleted and the next typed, on a loop, moving
+nothing else. "Let's design together." types design, build, scale. The slot
+holds the width of its longest word from first paint (every word sits
+invisibly in one grid cell, the typed one over them) and the caret is out of
+the flow. Timings are tokens (`cta.hold`, `type`, `delete`, `pause`,
+`blink`). A screen reader gets the whole sentence once, from a visually
+hidden copy. Replaces: three slots, each crossing between its own words.
+
+### The viewer is the canvas's
+
+`Work.dc.html` drawn exactly: the side column is the page margin plus three
+columns (390 at 1440), with kind line and Close at the top, then title, line
+and formats; the stepper under the stage is the slide's caption (its alt
+text, also the live region), the counter as `2 / 5`, and the arrow pair; then
+48 px square thumbnails; Case study → beside it. Tools are no longer shown in
+the viewer — the canvas does not show them.
+
+### Info, against the canvas
+
+- Roles: the list and the open role side by side (7 : 5), as the canvas has
+  it, not the panel under the list. The panel's title is Statement; its links
+  are the role's case studies, then its own links. The current role reads
+  "Storytel, now" in its row.
+- Tools: three columns of groups, each label over its chips (two on a phone).
+- Outside work: each photograph's column is as wide as its ratio, so prints of
+  mixed shapes stand at one height; two of the four placeholders are now 4:5
+  to show it. Under them, the statement from the canvas — "I photograph
+  documentary, street and experimental series." — in `pages/info.json` →
+  `outside`. The canvas's "See the photographs ↗" waits for a real address
+  (see Still open).
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,
@@ -1160,5 +1229,7 @@ tests keep their meaning once the real domain is set.
 - **Lighthouse is run by hand** (`npm run audit:lighthouse`), not in the test
   suite: it needs its own browser on a debugging port, and it is slow. The axe
   pass is in `npm test`.
+- **"See the photographs ↗"** on Info needs an address. Add it to
+  `pages/info.json` → `outside.link` and it appears.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.

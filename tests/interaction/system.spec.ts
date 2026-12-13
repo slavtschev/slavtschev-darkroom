@@ -134,11 +134,10 @@ test.describe('fluid scales', () => {
   });
 
   /*
-   * At1920.dc.html measures this: a 1920 window with the layout stopped at
-   * 1600 gives 208px margins and 1504px of content. The frame is the whole
-   * layout box, margins included — not the content width — so the content
-   * stops growing when the window reaches 1600, and past that the margins
-   * take all of the slack.
+   * The frame is 1920 (Dimitar, December 2026, over At1920.dc.html's 1600):
+   * a 1920 window keeps its 48px margins and 1824px of content. The frame is
+   * the whole layout box, margins included, so the content stops growing at
+   * 1920 and past that the margins take all of the slack.
    */
   test('the frame stops content and the margins take the slack', async ({ page }) => {
     await page.goto('/system');
@@ -159,13 +158,14 @@ test.describe('fluid scales', () => {
     expect(reference.content).toBeCloseTo(1344, 0);
 
     const wide = await measure(1920);
-    // 48 + (1920 - 1600) / 2
-    expect(wide.side).toBeCloseTo(208, 0);
+    expect(wide.side).toBeCloseTo(48, 0);
     // the frame less a side margin each side, and the same at any width past it
-    expect(wide.content).toBeCloseTo(1504, 0);
+    expect(wide.content).toBeCloseTo(1824, 0);
 
     const wider = await measure(2400);
-    expect(wider.content).toBeCloseTo(1504, 0);
+    // 48 + (2400 - 1920) / 2
+    expect(wider.side).toBeCloseTo(288, 0);
+    expect(wider.content).toBeCloseTo(1824, 0);
   });
 });
 

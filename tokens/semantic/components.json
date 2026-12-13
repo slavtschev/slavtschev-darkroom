@@ -66,8 +66,8 @@
     },
     "ratio-feature": {
       "$type": "raw",
-      "$value": "16 / 10",
-      "$description": "Every other case-study card."
+      "$value": "4 / 3",
+      "$description": "Every case-study cover on Home after the first. 4:3, the same as the lead's at full width, so a row of three sizes reads as one set scaled, not three crops (Ramotion's homepage does the same)."
     },
     "ratio-compact": {
       "$type": "raw",
@@ -78,6 +78,11 @@
       "$type": "number",
       "$value": "1 / 1",
       "$description": "The piece card's crop. Every piece is the same square so the board reads as one grid; the whole piece, in its own shape, is what the viewer is for."
+    },
+    "title-narrow": {
+      "$type": "dimension",
+      "$value": "{type.size.heading}",
+      "$description": "A card title in a card under 26rem wide — the small card of a Home row — so the name keeps to a line or two instead of being broken word by word."
     }
   },
   "square": {
@@ -321,6 +326,11 @@
       "$type": "dimension",
       "$value": "{space.28}",
       "$description": "Between the profile links."
+    },
+    "end-gap": {
+      "$type": "dimension",
+      "$value": "{space.64}",
+      "$description": "From the address to the row of links, and from the links to the theme setting. Sixty-four, as Footer.dc.html sets it; this was the fluid section-minor gap (96 at 1440 and up), which left the footer looser than the canvas."
     }
   },
   "lockup": {
@@ -491,33 +501,53 @@
     }
   },
   "cta": {
-    "swap": {
-      "$type": "duration",
-      "$value": "{duration.240}",
-      "$description": "One word crossing into the next. The 240ms a phrase swapping takes everywhere on the site (§6.2, motion.settle)."
-    },
     "hold": {
       "$type": "duration",
       "$value": "{duration.2600}",
-      "$description": "How long a word stays before the next slot turns. Long enough to read the whole sentence twice over."
+      "$description": "How long a word stays, whole, before it is taken back. Long enough to read the sentence twice."
     },
     "measure": {
       "$type": "dimension",
       "$value": "{type.measure.title}",
       "$description": "The invitation's measure, the title one: it is a line, not a paragraph."
+    },
+    "type": {
+      "$type": "duration",
+      "$value": "{duration.90}",
+      "$description": "Between one letter being typed and the next."
+    },
+    "delete": {
+      "$type": "duration",
+      "$value": "{duration.45}",
+      "$description": "Between one letter being taken back and the next: quicker than typing, as a person deleting is."
+    },
+    "pause": {
+      "$type": "duration",
+      "$value": "{duration.300}",
+      "$description": "The empty slot, between the last letter of one word going and the first of the next arriving."
+    },
+    "blink": {
+      "$type": "duration",
+      "$value": "{duration.520}",
+      "$description": "Half a beat of the caret while a word is held. It stays lit while it is typing."
+    },
+    "caret-width": {
+      "$type": "dimension",
+      "$value": "{size.3}",
+      "$description": "The caret's stroke: a little heavier than a hairline, so it reads at Statement size."
+    },
+    "caret-gap": {
+      "$type": "dimension",
+      "$value": "{size.2}",
+      "$description": "Between the last letter and the caret."
+    },
+    "caret-inset": {
+      "$type": "dimension",
+      "$value": "0.14em",
+      "$description": "How far the caret stops short of the line box, top and bottom, so it is as tall as the letters rather than the leading."
     }
   },
   "viewer": {
-    "close-size": {
-      "$type": "dimension",
-      "$value": "{size.44}",
-      "$description": "The close button's box. Forty-four is the smallest thing a thumb can be asked to hit."
-    },
-    "cross-size": {
-      "$type": "dimension",
-      "$value": "{size.16}",
-      "$description": "The crossed hairlines inside it."
-    },
     "open-from": {
       "$type": "number",
       "$value": 0.97,
@@ -525,8 +555,8 @@
     },
     "side": {
       "$type": "dimension",
-      "$value": "clamp(20rem, 26vw, 28.75rem)",
-      "$description": "The width of the piece's text column beside the stage, 320-460px. The canvas puts it where the hero description starts, column 10 of 12 (Work.dc.html)."
+      "$value": "clamp(20rem, calc(25vw + var(--grid-side) / 2 + var(--grid-gutter) / 4), 28.75rem)",
+      "$description": "The text column beside the stage. The canvas starts it at column 10 of 12, so it is a page margin plus three columns and three gutters, which works out to this; held between 320 and 460px (Work.dc.html)."
     },
     "stage-pad": {
       "$type": "dimension",
@@ -550,8 +580,38 @@
     },
     "thumb-rest": {
       "$type": "number",
-      "$value": 0.5,
-      "$description": "How far back a thumbnail that is not the one showing sits. The strip reads as one row with one of them chosen."
+      "$value": 0.55,
+      "$description": "How far back a thumbnail that is not the one showing sits (Work.dc.html)."
+    },
+    "head-size": {
+      "$type": "dimension",
+      "$value": "{space.56}",
+      "$description": "The least height of the row holding the meta line and Close."
+    },
+    "stage-min": {
+      "$type": "dimension",
+      "$value": "{size.220}",
+      "$description": "The least height the stage keeps on a narrow screen, where it shares the window with the words."
+    },
+    "thumb-min": {
+      "$type": "dimension",
+      "$value": "{size.28}",
+      "$description": "How small a thumbnail may get when a piece has more slides than fit."
+    },
+    "thumb-inset": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "The raised margin around the picture inside a thumbnail, so every version shows whole in the same square."
+    },
+    "thumb-ring": {
+      "$type": "dimension",
+      "$value": "{size.2}",
+      "$description": "The ink ring around the thumbnail showing."
+    },
+    "words-top": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "The space above the title in the text column, under the meta row (Work.dc.html)."
     }
   },
   "pad": {
@@ -596,8 +656,8 @@
   "roles": {
     "mark-column": {
       "$type": "dimension",
-      "$value": "{size.28}",
-      "$description": "The column holding a role's number, or the square that replaces it when the role is the one open."
+      "$value": "{size.48}",
+      "$description": "The column the number, or the Signal square, sits in at the head of each role (About.dc.html: 48, 32 on a phone)."
     },
     "rise": {
       "$type": "dimension",
@@ -608,6 +668,60 @@
       "$type": "duration",
       "$value": "30ms",
       "$description": "Between one line of a role and the next, as they rise."
+    },
+    "mark-column-narrow": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "The same column on a phone."
+    },
+    "row-pad-end": {
+      "$type": "dimension",
+      "$value": "{size.18}",
+      "$description": "Under a role's name, above its hairline: two more than above it, as the canvas sets the row."
+    },
+    "row-gap": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "Between a role's name and its place when the place drops under it on a phone."
+    },
+    "gap-x": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$description": "Between the list of roles and the open role's words beside it."
+    },
+    "gap-y": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "Between the list and the open role's words when they stack, on a phone."
+    },
+    "links-gap": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "Between two links under an open role (About.dc.html)."
+    }
+  },
+  "tools": {
+    "gap-y": {
+      "$type": "dimension",
+      "$value": "{size.28}",
+      "$description": "Between one row of tool groups and the next (About.dc.html)."
+    },
+    "gap-x": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$description": "Between two columns of tool groups."
+    }
+  },
+  "photos": {
+    "statement-gap": {
+      "$type": "dimension",
+      "$value": "{size.32}",
+      "$description": "From the photographs' captions to the line under them."
+    },
+    "statement-measure": {
+      "$type": "dimension",
+      "$value": "18em",
+      "$description": "The line under the photographs: short enough to stay two lines at Statement size."
     }
   }
 }

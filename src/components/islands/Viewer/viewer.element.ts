@@ -13,7 +13,7 @@
  *
  * The same element runs in both places, so there is one stepper to get right.
  */
-import { calm, define, say } from '~/lib/island';
+import { calm, define } from '~/lib/island';
 
 /** Raised when Escape is pressed, for whoever opened the viewer. */
 export const LEAVE = 'dm-viewer:leave';
@@ -21,7 +21,8 @@ export const LEAVE = 'dm-viewer:leave';
 class ViewerElement extends HTMLElement {
   #slides: HTMLElement[] = [];
   #thumbs: HTMLElement[] = [];
-  #region: HTMLElement | null = null;
+  #caption: HTMLElement | null = null;
+  #alts: string[] = [];
   #counter: HTMLElement | null = null;
   #work: HTMLElement | null = null;
   #at = 0;
@@ -65,9 +66,11 @@ class ViewerElement extends HTMLElement {
   connectedCallback(): void {
     this.#work = this.querySelector('[data-slides]');
     this.#slides = [...this.querySelectorAll<HTMLElement>('[data-slide]')];
-    this.#region = this.querySelector('[role="status"]');
+    this.#caption = this.querySelector('[data-caption]');
     this.#counter = this.querySelector('[data-at-label]');
     this.#thumbs = [...this.querySelectorAll<HTMLElement>('[data-thumb]')];
+    /* The caption is the slide's own description, as the canvas has it. */
+    this.#alts = this.#slides.map((slide) => slide.querySelector('img')?.alt ?? '');
 
     /* One slide is not a sequence: leave it as the page has it. */
     if (!this.#work || this.#slides.length < 2) return;
@@ -117,9 +120,9 @@ class ViewerElement extends HTMLElement {
 
     if (this.#work) this.#work.dataset['at'] = String(index);
 
-    const place = `${index + 1} of ${this.#slides.length}`;
-    if (this.#counter) this.#counter.textContent = String(index + 1).padStart(2, '0');
-    if (!quiet) say(this.#region, `Slide ${place}.`);
+    if (this.#counter) this.#counter.textContent = String(index + 1);
+    /* The caption is a polite live region, so changing it is the announcement. */
+    if (this.#caption) this.#caption.textContent = this.#alts[index] || `Slide ${index + 1}`;
 
     /*
      * The slide that is now in front is what a keyboard should land on next,

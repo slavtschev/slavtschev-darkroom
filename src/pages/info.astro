@@ -45,6 +45,10 @@ const photographs = await getPhotographs();
     label={info.heads['outside']?.label ?? 'Outside work'}
     note={info.heads['outside']?.note}
   >
-    <PhotoStrip photographs={photographs} />
+    <PhotoStrip
+      photographs={photographs}
+      statement={info.outside?.statement}
+      link={info.outside?.link}
+    />
   </Section>
 </PageLayout>

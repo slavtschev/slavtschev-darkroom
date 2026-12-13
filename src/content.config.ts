@@ -160,6 +160,13 @@ const pages = defineCollection({
       .optional(),
     heads: z.record(z.string(), head).default({}),
     /* Info -------------------------------------------------------------- */
+    /* The line under the photographs, and where the rest of them are. */
+    outside: z
+      .object({
+        statement: z.string(),
+        link: z.object({ label: z.string(), href: z.string() }).optional(),
+      })
+      .optional(),
     found: z
       .object({
         /* Each `found` word turns from muted to ink in sequence, in view. */

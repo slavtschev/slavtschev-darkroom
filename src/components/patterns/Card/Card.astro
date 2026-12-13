@@ -114,6 +114,7 @@ const Title = as;
       flex-direction: column;
       gap: var(--card-stack);
       min-inline-size: 0;
+      container: card-words / inline-size;
     }
 
     .line-one {
@@ -153,6 +154,26 @@ const Title = as;
       --square-show: 1;
     }
 
+    /*
+     * A narrow card — the small one of a Home row — puts its years under
+     * the title rather than beside it, and steps the title down to Heading,
+     * so the name is not broken a word to a line by the years next to it.
+     * Only in the wide row: on a phone every card is one column and keeps
+     * the same title size.
+     */
+    @media (width >= 75rem) {
+      @container card-words (width < 26rem) {
+        .line-one {
+          flex-direction: column;
+          gap: var(--card-stack);
+        }
+
+        .words :global(.title) {
+          font-size: var(--card-title-narrow);
+        }
+      }
+    }
+
     /* — lead ———————————————————————————————————————————————— */
 
     .card[data-variant='lead'] {
@@ -171,10 +192,10 @@ const Title = as;
     /*
      * The one viewport query in a component (§9 prefers container queries).
      * The lead's crop follows the page, not the card: at full width it is a
-     * row of its own and takes the wider 3:2, and from 1200px up it sits in
-     * eight columns beside two others and takes the taller 4:3. The card's
-     * own width does not distinguish those two cases — a full row at 1199px
-     * is wider than eight columns at 1440px — so the page has to say.
+     * row of its own and takes the wider 3:2, and from 1200px up it is the
+     * large card of a row of three and takes 4:3 like the other two. The
+     * card's own width does not distinguish those two cases, so the page
+     * has to say.
      */
     .card[data-variant='lead'] .cover {
       --local-cover-ratio: var(--card-ratio-lead-mid);

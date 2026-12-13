@@ -47,7 +47,7 @@ const VIEWPORT_MAX = 1440;
  *
  * Every fluid scale runs on the slope its 390 and 1440 values set, and used
  * to stop at 1440 — which left a 1920 screen showing 1440-sized type in a
- * 1600 column. It now carries that same slope on to this width before it
+ * wider column. It now carries that same slope on to this width before it
  * clamps, so the whole system reaches full size exactly when the frame does.
  * Read from the tokens rather than written down, because §2 says the frame
  * may change and must stay one token.
@@ -69,10 +69,9 @@ function readFrameWidth() {
 
   /*
    * The frame is the whole layout box, side margins included — not the
-   * content width. At1920.dc.html measures it: a 1920 window stopped at
-   * 1600 gives 208px margins and 1504px of content, and 1504 = 1600 - 2x48.
-   * So the design stops growing when the window reaches the frame, and
-   * past it only the margins do.
+   * content width. The design grows until the window reaches it, and past
+   * it only the margins do. At a 1920 frame a 1920 window has 48px margins
+   * and 1824px of content, with type and spacing grown to match.
    */
   return resolve(grid.frame.$value);
 }
@@ -453,10 +452,14 @@ export const menu = {
 
 /** The closing invitation's timing, in milliseconds. */
 export const cta = {
-  /** One word crossing into the next. */
-  swap: ${ms('cta-swap')},
-  /** How long a word stays before the next slot turns. */
+  /** How long a word stays, whole. */
   hold: ${ms('cta-hold')},
+  /** Between one letter typed and the next. */
+  type: ${ms('cta-type')},
+  /** Between one letter taken back and the next. */
+  remove: ${ms('cta-delete')},
+  /** The empty slot between two words. */
+  pause: ${ms('cta-pause')},
 } as const;
 
 /** Sizes an island computes geometry from, in px. */

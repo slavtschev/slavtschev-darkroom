@@ -13,19 +13,21 @@ Cards on the 12-column grid, in one of two arrangements.
 | `as`          | heading level       | `'h3'`   |
 | `priority`    | `boolean`           | `false`  |
 
-`cases` is the Home arrangement from `reference/canvas/Home.dc.html`: the first
-card leads across 8 columns and two rows, the next two sit at 9–12 one above
-the other, and anything further runs four columns each underneath. `even` is
-`across` equal columns.
+`cases` is the Home arrangement, after ramotion.com's (Dimitar, December
+2026): from 1200px, rows of three — large, medium, small, left to right
+(`span.large` 5, `span.medium` 4, `span.small` 3), every cover 4:3 so the
+three step down in height — and the fourth starts a new row at the left.
+From 720 to 1199px the first card is a full row at 3:2 and the others go two
+across; below 720, one column. `even` is `across` equal columns.
 
 `priority` loads the first two covers eagerly — for a grid above the fold.
 
 ## States
 
-| State | What it looks like                    |
-| ----- | ------------------------------------- |
-| empty | renders nothing; the section says so  |
-| one   | the lead card alone, spanning one row |
+| State | What it looks like                   |
+| ----- | ------------------------------------ |
+| empty | renders nothing; the section says so |
+| one   | the large card alone, five columns   |
 
 ## Accessibility
 

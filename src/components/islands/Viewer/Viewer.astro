@@ -16,50 +16,48 @@
 import Text from '~/components/primitives/Text/Text.astro';
 import Icon from '~/components/primitives/Icon/Icon.astro';
 import Media from '~/components/primitives/Media/Media.astro';
-import Meta from '~/components/patterns/Meta/Meta.astro';
-import Chip from '~/components/patterns/Chip/Chip.astro';
 import Link from '~/components/primitives/Link/Link.astro';
-import type { Piece, PieceType, Tool, CaseStudy } from '~/lib/content';
+import type { Piece, PieceType, CaseStudy } from '~/lib/content';
 
 interface Props {
   entry: Piece;
   type?: PieceType | undefined;
-  tools: readonly Tool[];
   relatedCase?: CaseStudy | undefined;
   backHref: string;
 }
 
-const { entry, type, tools, relatedCase, backHref } = Astro.props;
+const { entry, type, relatedCase, backHref } = Astro.props;
 const { title, client, year, line, formats, slides } = entry.data;
 
-const facts = [client, type?.data.name, year].filter((v): v is string => Boolean(v));
-const factNames = ['Client', 'Type', 'Year'];
+/*
+ * The two lines of small caps, as the canvas writes them: who and what above
+ * the title ("Self-initiated · UI design · 2026"), how much and in what form
+ * under it ("5 screens · Concept"). Both are read straight from the entry.
+ */
+const kind = [client, type?.data.name, year].filter(Boolean).join(' · ');
+const meta = formats.join(' · ');
 
 /* A slide is linkable, so the strip works before the script does. */
 const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
+const first = slides[0];
 ---
 
 <dm-viewer class="host" data-slide-count={slides.length}>
   <article class="viewer" aria-labelledby="piece-title">
     {/*
-      One way out, not two. The canvas gives the viewer a single Close at the
-      top right — an outline square, the word, and the cross — and nothing
-      else; a second "All pieces" beside it was mine, and it made the reader
-      choose between two doors to the same room.
-
-      It is a link, not a button, because this markup is also the whole of
-      /pieces/<slug>: with no script there is no dialog to close, only a
-      board to go back to, and a link is the honest control for that. Once
-      the island has it and the viewer is over the board, the element
-      answers the click and closes instead.
+      One way out. It is a link, not a button, because this markup is also
+      the whole of /pieces/<slug>: with no script there is no dialog to close,
+      only a board to go back to. Over the board the layer answers the click
+      and closes instead.
     */}
     <div class="head">
-      <Text as="span" variant="label">
-        Piece
+      <Text as="p" variant="label" tone="muted">
+        {kind}
       </Text>
       <a class="close" href={backHref} data-close>
-        <span class="close-mark" aria-hidden="true"></span>
-        <span class="close-word">Close</span>
+        <span class="close-word">
+          <span class="close-mark" aria-hidden="true"></span>Close
+        </span>
         <Icon name="close" size="var(--viewer-icon)" />
       </a>
     </div>
@@ -69,54 +67,79 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
         {title}
       </Text>
       {line && (
-        <Text as="p" variant="lead" tone="muted" measure>
+        <Text as="p" variant="text" tone="muted" measure>
           {line}
         </Text>
       )}
-      <Meta items={facts} names={factNames} layout="inline" />
+      {meta && (
+        <Text as="p" variant="label" tone="muted" class="meta">
+          {meta}
+        </Text>
+      )}
     </div>
 
-    <div class="work" data-slides data-at="0">
-      {/*
-        A div, not a list. `role="group"` is what names a slide to a screen
-        reader, and it is not a role an `<li>` may take: an `<ol>` of groups is
-        invalid on both counts. Stepped or stacked, these are the slides of one
-        piece, which is what `aria-roledescription` says. The count a list
-        would have announced is in the live region and the counter instead.
-      */}
-      <div class="slides">
-        {slides.map((slide, index) => (
-          <div
-            class="slide"
-            id={slideId(index)}
-            data-slide
-            data-rv
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${slides.length}`}
-          >
-            <Media
-              poster={slide.media}
-              clip={slide.clip}
-              alt={slide.alt}
-              ratio={slide.ratio}
-              slotLabel={`Slide ${index + 1}`}
-              sizes="(min-width: 66rem) 66vw, 100vw"
-              priority={index === 0}
-              fit="contain"
-            />
-          </div>
-        ))}
-      </div>
+    {/*
+      A div, not a list. `role="group"` is what names a slide to a screen
+      reader, and it is not a role an `<li>` may take. Stepped or stacked,
+      these are the slides of one piece, which is what
+      `aria-roledescription` says.
+    */}
+    <div class="stage" data-slides data-at="0">
+      {slides.map((slide, index) => (
+        <div
+          class="slide"
+          id={slideId(index)}
+          data-slide
+          data-rv
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${index + 1} of ${slides.length}`}
+        >
+          <Media
+            poster={slide.media}
+            clip={slide.clip}
+            alt={slide.alt}
+            ratio={slide.ratio}
+            slotLabel={`Slide ${index + 1}`}
+            sizes="(min-width: 60rem) 70vw, 100vw"
+            priority={index === 0}
+            fit="contain"
+          />
+        </div>
+      ))}
+    </div>
 
-      {/*
-        The strip under the piece: every slide at 48px, the one showing
-        marked. With no script each is a link down the page to the slide
-        itself, which is already there; with the island they step the
-        stage. Either way the whole piece is visible at a glance, which is
-        what the canvas puts here and what was missing.
-      */}
-      {slides.length > 1 && (
+    {slides.length > 1 && (
+      <div class="foot">
+        {/*
+          The caption row is hidden until its script runs. With no script
+          every slide is already down the page; a caption for one of them
+          and a prev/next pair that did nothing would not be honest.
+        */}
+        <div class="step" data-step hidden>
+          <p class="caption" data-caption aria-live="polite">
+            {first?.alt}
+          </p>
+          <div class="controls">
+            <p class="counter">
+              <span data-at-label>1</span> / {slides.length}
+            </p>
+            <div class="arrows">
+              <button type="button" class="arrow" data-go="-1" aria-label="Previous slide">
+                <Icon name="arrow-left" size="var(--viewer-icon)" />
+              </button>
+              <button type="button" class="arrow" data-go="1" aria-label="Next slide">
+                <Icon name="arrow-right" size="var(--viewer-icon)" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/*
+          Every version, contained whole in the same square on the raised
+          ground, the one showing ringed in ink. With no script each is a
+          link to its slide further down the page.
+        */}
         <div class="strip" role="group" aria-label="Slides">
           {slides.map((slide, index) => (
             <a
@@ -124,7 +147,7 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
               href={`#${slideId(index)}`}
               data-thumb
               data-to={index}
-              aria-label={`Slide ${index + 1}`}
+              aria-label={`Slide ${index + 1}: ${slide.alt}`}
               aria-current={index === 0 ? 'true' : undefined}
             >
               <Media
@@ -133,71 +156,17 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
                 ratio="1 / 1"
                 slotLabel=""
                 sizes="48px"
-                fit="cover"
+                fit="contain"
               />
             </a>
           ))}
         </div>
-      )}
+      </div>
+    )}
 
-      {slides.length > 1 && (
-        /*
-         * The stepper is hidden until its script runs. With no script every
-         * slide is already down the page, which is the honest way to show four
-         * pictures of one thing; a prev/next pair that did nothing would not be.
-         */
-        <div class="step" data-step hidden>
-          <p class="counter" data-counter>
-            <span data-at-label>01</span> / {String(slides.length).padStart(2, '0')}
-          </p>
-          {/*
-            The pair is one control drawn twice: two 48px squares sharing a
-            hairline, as the canvas has them, which is why the second is
-            pulled back by exactly that hairline rather than given a gap.
-          */}
-          <div class="arrows">
-            <button type="button" class="arrow" data-go="-1" aria-label="Previous slide">
-              <Icon name="arrow-left" size="var(--viewer-icon)" />
-            </button>
-            <button type="button" class="arrow" data-go="1" aria-label="Next slide">
-              <Icon name="arrow-right" size="var(--viewer-icon)" />
-            </button>
-          </div>
-        </div>
-      )}
+    <div class="to-case">
+      {relatedCase && <Link href={`/work/${relatedCase.data.slug}`}>Case study</Link>}
     </div>
-
-    <p class="visually-hidden" role="status" aria-live="polite"></p>
-
-    <footer class="end">
-      {formats.length > 0 && (
-        <ul class="formats">
-          {formats.map((format) => (
-            <li>
-              <Chip>{format}</Chip>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {tools.length > 0 && (
-        <ul class="formats">
-          {tools.map((tool) => (
-            <li>
-              <Chip mark={tool.data.mark}>{tool.data.name}</Chip>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {relatedCase && (
-        <p class="to-case">
-          <Link href={`/work/${relatedCase.data.slug}`}>
-            The {relatedCase.data.title} case study
-          </Link>
-        </p>
-      )}
-    </footer>
   </article>
 </dm-viewer>
 
@@ -211,6 +180,11 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
       display: block;
     }
 
+    /*
+     * On its own page, with no layer, the viewer is a document read top to
+     * bottom: meta and Close, the words, every slide, the strip, the way to
+     * the case study.
+     */
     .viewer {
       display: flex;
       flex-direction: column;
@@ -219,67 +193,77 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
 
     .head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: var(--space-stack);
-      padding-block-end: var(--space-head-gap);
+      min-block-size: var(--viewer-head-size);
       border-block-end: var(--rule-head);
     }
 
+    .head :global(p) {
+      margin: 0;
+      min-inline-size: 0;
+    }
+
     /*
-     * Close: the outline square, the word, the cross. The square is the
-     * same mark Square draws for "this one" elsewhere, here left open —
-     * the canvas puts it before the word so the control reads as part of
-     * the system rather than as a dialog's furniture.
+     * Close: the word and the cross. Pointing at it brings the outline
+     * square into the gap before the word, the same answer a piece card
+     * gives (Work.dc.html).
      */
     .close {
+      flex: none;
       display: inline-flex;
       align-items: center;
       gap: var(--space-inline);
       min-block-size: var(--viewer-control-size);
       color: var(--color-ink);
-      white-space: nowrap;
-    }
-
-    .close-mark {
-      inline-size: var(--square-size);
-      block-size: var(--square-size);
-      border: var(--border-hairline);
-    }
-
-    .close-word {
       font-family: var(--type-small-family);
       font-size: var(--type-small-size);
       font-weight: var(--type-small-weight);
       line-height: var(--type-small-line-height);
+      white-space: nowrap;
     }
 
-    .close :global(svg),
+    .close-word {
+      position: relative;
+    }
+
     .close-mark {
+      position: absolute;
+      inset-inline-start: calc(-1 * (var(--square-size) + var(--space-inline)));
+      inset-block-start: 50%;
+      inline-size: var(--square-size);
+      block-size: var(--square-size);
+      border: var(--border-width) solid currentcolor;
+      opacity: 0;
+      transform: translateY(-50%) scale(0.4);
       transition:
-        border-color var(--motion-quick-duration) var(--motion-quick-easing),
-        background-color var(--motion-quick-duration) var(--motion-quick-easing);
+        opacity var(--motion-quick-duration) var(--motion-quick-easing),
+        transform var(--motion-quick-duration) var(--motion-quick-easing);
     }
 
     .close:hover .close-mark,
     .close:focus-visible .close-mark {
-      background: var(--color-signal);
-      border-color: var(--color-signal);
-    }
-
-    .back:hover :global(svg),
-    .back:focus-visible :global(svg) {
-      transform: translateX(calc(-1 * var(--motion-nudge)));
+      opacity: var(--viewer-thumb-rest);
+      transform: translateY(-50%) scale(1);
     }
 
     .words {
       display: flex;
       flex-direction: column;
-      gap: var(--space-stack);
-      max-width: var(--type-measure-lead);
+      gap: var(--space-stack-tight);
     }
 
-    .slides {
+    .words :global(p),
+    .words :global(h1) {
+      margin: 0;
+    }
+
+    .words :global(.meta) {
+      margin-block-start: var(--space-stack-tight);
+    }
+
+    .stage {
       display: flex;
       flex-direction: column;
       gap: var(--card-gap-y);
@@ -295,32 +279,23 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
 
     /*
      * Stepped: the slides stack in one place and the one being looked at is
-     * the only one that can be seen, reached or read. The others are
-     * `visibility: hidden`, so they leave the accessibility tree as well as
-     * the page — a stepper whose screen reader still walks all four slides is
-     * not a stepper.
+     * the only one that can be seen, reached or read.
      */
-    .work[data-stepped] .slides {
+    .stage[data-stepped] {
       display: grid;
       gap: 0;
     }
 
-    .work[data-stepped] .slide {
+    .stage[data-stepped] .slide {
       grid-area: 1 / 1;
       visibility: hidden;
       opacity: 0;
-
-      /*
-       * step-end on visibility holds the slide in the page while it fades,
-       * and step-start lets the one arriving be there before it does. Both
-       * run for the same beat, so the two always cross cleanly.
-       */
       transition:
         opacity var(--motion-settle-duration) var(--motion-settle-easing),
         visibility var(--motion-settle-duration) step-end;
     }
 
-    .work[data-stepped] .slide[data-here] {
+    .stage[data-stepped] .slide[data-here] {
       visibility: visible;
       opacity: 1;
       transition:
@@ -328,23 +303,57 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
         visibility var(--motion-settle-duration) step-start;
     }
 
-    /* display: flex would override the markup's own `hidden`, which is the
-       one thing keeping a dead stepper off a page with no script. */
+    .foot {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-head-gap);
+    }
+
+    /* display: flex would override the markup's own `hidden`. */
     .step[hidden] {
       display: none;
     }
 
-    /*
-     * Counter on the left, the pair on the right — the canvas's order. The
-     * arrows were loose marks with the count between them, which read as
-     * three controls rather than one count and one control.
-     */
+    /* The caption on the left; the count and the pair on the right. */
     .step {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-row);
-      padding-block-start: var(--space-row);
+      gap: var(--space-stack);
+      min-block-size: var(--viewer-control-size);
+    }
+
+    .caption {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      font-family: var(--type-text-family);
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    .controls {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: var(--space-stack);
+    }
+
+    .counter {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .arrows {
@@ -367,115 +376,92 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
       background: none;
       color: var(--color-ink);
       cursor: pointer;
+      transition: border-color var(--motion-quick-duration) var(--motion-quick-easing);
     }
 
     .arrow:hover,
     .arrow:focus-visible {
+      position: relative;
       border-color: var(--color-ink);
     }
 
     /*
-     * The strip: every slide, the one showing marked by the Signal rule
-     * under it. It scrolls rather than wraps, so the piece keeps one line
-     * of thumbnails however many slides it has.
+     * The strip: one line however many versions there are. Each square
+     * shrinks a little before the line scrolls, as the canvas lets them.
      */
     .strip {
       display: flex;
       gap: var(--space-inline);
-      margin-block-start: var(--space-row);
       overflow-x: auto;
       overscroll-behavior-inline: contain;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+    }
+
+    .strip::-webkit-scrollbar {
+      display: none;
     }
 
     .thumb {
-      flex: none;
+      position: relative;
+      flex: 1 1 0;
+      min-inline-size: var(--viewer-thumb-min);
+      max-inline-size: var(--viewer-control-size);
+      aspect-ratio: 1;
       display: block;
-      inline-size: var(--viewer-control-size);
-      border-block-end: var(--border-hairline);
+      padding: var(--viewer-thumb-inset);
+      background: var(--color-raised);
       opacity: var(--viewer-thumb-rest);
-      transition:
-        opacity var(--motion-quick-duration) var(--motion-quick-easing),
-        border-color var(--motion-quick-duration) var(--motion-quick-easing);
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .thumb :global(.media) {
+      block-size: 100%;
+      aspect-ratio: auto;
+      background: none;
+    }
+
+    .thumb :global(.poster) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    .thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: var(--viewer-thumb-ring) solid transparent;
+      pointer-events: none;
     }
 
     .thumb:hover,
-    .thumb:focus-visible {
-      opacity: 1;
-    }
-
+    .thumb:focus-visible,
     .thumb[aria-current='true'] {
       opacity: 1;
-      border-block-end-color: var(--color-signal);
     }
 
-    .arrow[disabled] {
-      color: var(--color-muted);
-      cursor: default;
+    .thumb[aria-current='true']::after {
+      border-color: var(--color-ink);
     }
 
-    .arrow :global(svg) {
-      transition: transform var(--motion-quick-duration) var(--motion-quick-easing);
+    .thumb:focus-visible {
+      outline-offset: calc(-1 * var(--focus-width));
     }
 
-    .arrow[data-go='1']:not([disabled]):hover :global(svg),
-    .arrow[data-go='1']:not([disabled]):focus-visible :global(svg) {
-      transform: translateX(var(--motion-nudge));
-    }
-
-    .arrow[data-go='-1']:not([disabled]):hover :global(svg),
-    .arrow[data-go='-1']:not([disabled]):focus-visible :global(svg) {
-      transform: translateX(calc(-1 * var(--motion-nudge)));
-    }
-
-    .counter {
-      margin: 0;
-      font-family: var(--type-label-family);
-      font-size: var(--type-label-size);
-      font-weight: var(--type-label-weight);
-      line-height: var(--type-label-line-height);
-      letter-spacing: var(--type-label-tracking);
-      text-transform: var(--type-label-transform);
-      color: var(--color-muted);
-      font-variant-numeric: tabular-nums;
+    .to-case:empty {
+      display: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .work[data-stepped] .slide {
+      .stage[data-stepped] .slide {
         transition: none;
       }
     }
 
-    .end {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-row);
-      padding-block-start: var(--space-row);
-      border-block-start: var(--rule-row);
-    }
-
-    .formats {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-inline);
-    }
-
-    .to-case {
-      margin: 0;
-    }
-
     /*
-     * In the layer, the piece fills the window (Work.dc.html).
-     *
-     * On its own page the viewer stays a document: a shared link, and a page
-     * with no script, should read top to bottom. Opened over the board it
-     * becomes what the canvas draws — a stage with the words beside it, the
-     * stepper under the stage, and nothing that scrolls. The layer sets the
-     * attribute when it adopts the piece, so one component serves both and
-     * neither is a fork (§7.2).
+     * Over the board the piece fills the window, as Work.dc.html draws it.
+     * Narrow: meta and Close, the stage, the caption row and strip, the
+     * words, the link — one column, the stage taking what is left.
      */
     .host[data-in-layer] {
       display: grid;
@@ -489,41 +475,49 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
       gap: 0;
       block-size: 100%;
       min-block-size: 0;
-      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(var(--viewer-stage-min), 1fr) auto auto auto;
     }
 
     .host[data-in-layer] .head {
       grid-row: 1;
-      padding: var(--viewer-col-pad);
-      padding-inline-end: calc(var(--viewer-close-size) + 2 * var(--viewer-col-pad));
+      padding-inline: var(--grid-side);
     }
 
-    .host[data-in-layer] .work {
+    .host[data-in-layer] .stage {
       grid-row: 2;
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
       min-block-size: 0;
       padding: var(--viewer-stage-pad);
+      background: var(--color-raised);
+    }
+
+    .host[data-in-layer] .foot {
+      grid-row: 3;
+      padding: var(--space-inset) var(--grid-side);
+      border-block-start: var(--border-hairline);
     }
 
     .host[data-in-layer] .words {
-      grid-row: 3;
-      padding-inline: var(--viewer-col-pad);
-      padding-block-end: var(--viewer-col-pad);
+      grid-row: 4;
+      padding: var(--space-row) var(--grid-side) var(--space-inset);
+      border-block-start: var(--border-hairline);
     }
 
-    .host[data-in-layer] .end {
-      grid-row: 4;
-      padding: var(--viewer-col-pad);
+    .host[data-in-layer] .to-case {
+      grid-row: 5;
+      display: flex;
+      align-items: center;
+      min-block-size: var(--viewer-control-size);
+      padding-inline: var(--grid-side);
+    }
+
+    .host[data-in-layer] .to-case:empty {
+      display: none;
     }
 
     /* The stage holds one picture, whole, in the space it is given. */
-    .host[data-in-layer] .slides {
-      block-size: 100%;
-      min-block-size: 0;
-    }
-
     .host[data-in-layer] .slide {
       block-size: 100%;
       min-block-size: 0;
@@ -533,6 +527,7 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
     .host[data-in-layer] .slide :global(.media) {
       block-size: 100%;
       aspect-ratio: auto;
+      background: none;
     }
 
     .host[data-in-layer] .slide :global(.poster),
@@ -543,38 +538,53 @@ const slideId = (index: number) => `${entry.id}-slide-${index + 1}`;
     }
 
     /*
-     * Wide: the words move beside the stage, in the column the canvas puts
-     * them in, and the stage takes the whole height next to them.
+     * Wide: the stage takes the left of the window to the top; the text
+     * column sits at the right from column 10, a hairline down its edge,
+     * holding meta and Close, then the words, then the link level with the
+     * caption row.
      */
     @container viewer (width >= 60rem) {
       .host[data-in-layer] .viewer {
+        overflow: hidden;
         grid-template-columns: minmax(0, 1fr) var(--viewer-side);
         grid-template-rows: auto minmax(0, 1fr) auto;
       }
 
-      .host[data-in-layer] .work {
+      .host[data-in-layer] .stage {
         grid-column: 1;
-        grid-row: 1 / span 3;
+        grid-row: 1 / span 2;
       }
 
       .host[data-in-layer] .head {
         grid-column: 2;
         grid-row: 1;
+        padding-inline: var(--grid-gutter) var(--grid-side);
         border-inline-start: var(--border-hairline);
       }
 
       .host[data-in-layer] .words {
         grid-column: 2;
         grid-row: 2;
-        padding-block-start: var(--viewer-col-pad);
+        padding: var(--viewer-words-top) var(--grid-side) var(--space-row) var(--grid-gutter);
+        border-block-start: 0;
         border-inline-start: var(--border-hairline);
         overflow-y: auto;
-        overscroll-behavior: contain;
       }
 
-      .host[data-in-layer] .end {
+      .host[data-in-layer] .foot {
+        grid-column: 1;
+        grid-row: 3;
+        padding: var(--space-inset) var(--grid-gutter) var(--space-inset) var(--grid-side);
+      }
+
+      .host[data-in-layer] .to-case,
+      .host[data-in-layer] .to-case:empty {
         grid-column: 2;
         grid-row: 3;
+        display: flex;
+        align-items: flex-start;
+        padding: var(--space-inset) var(--grid-side) var(--space-inset) var(--grid-gutter);
+        border-block-start: var(--border-hairline);
         border-inline-start: var(--border-hairline);
       }
     }

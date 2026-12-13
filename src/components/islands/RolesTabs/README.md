@@ -4,9 +4,13 @@ The roles, one open at a time — the Info page's working history.
 
 ## Purpose
 
-`About.dc.html` makes this a vertical tablist: five rows, the chosen one in
-ink with the Signal square where its number was, and a single panel below the
-list holding that role's words. Picking one is the page's one gesture here
+`About.dc.html` makes this a vertical tablist: five rows on the left (7 of 12
+parts), each a number, the role's name at Heading and its place on the right
+— the chosen one in ink with the Signal square where its number was, the rest
+muted — and, beside them on the right (5 of 12), one panel with that role's
+place and years as a Label, its name at Statement, its words and its links.
+Below a 45rem page the panel goes under the list and the place under the
+name. The role being done now says so in its row ("Storytel, now"). Picking one is the page's one gesture here
 (§10.1), and it is a real choice, not a hover effect.
 
 ## Props
@@ -15,6 +19,11 @@ list holding that role's words. Picking one is the page's one gesture here
 | ------- | ----------------- | ----------------------------------------------------- |
 | `roles` | `readonly Role[]` | In `order`. Fewer than two and the island stands down |
 | `id`    | `string`          | Ties each tab to its panel. Defaults to `roles`       |
+
+## Links
+
+A panel's links are the role's `caseStudies` first, each as "The <title> case
+study →", then any `links` the entry carries.
 
 ## What the server renders
 

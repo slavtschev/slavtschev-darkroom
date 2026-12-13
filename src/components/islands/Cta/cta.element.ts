@@ -1,51 +1,52 @@
 /**
- * The closing invitation, upgraded.
+ * The closing invitation, upgraded: a typewriter on one word.
  *
- * The sentence is already complete in the HTML. All this adds is the turn:
- * one slot at a time, in order, swaps its word for the next in its list.
- * Never two at once — the line stays a sentence you can read at any moment,
- * which is the difference between a treatment and a distraction.
+ * The line is complete in the HTML with its first word. This takes that word
+ * back a letter at a time, leaves the slot empty for a beat, types the next
+ * word in, holds it, and goes round again. The slot's width was set by the
+ * markup and is not touched here, so nothing around the word moves.
  *
- * It turns only while it is on screen, holds still while a pointer is over
- * it, and does not start at all under reduced motion, where the words the
- * page shipped with are the end state and the line reads exactly as written.
+ * It runs only while the line is on screen, holds still while a pointer is
+ * over it, and does not start at all under reduced motion, where the first
+ * word is the end state. The phase is kept in an attribute, so the caret's
+ * blink is CSS's business, not this script's.
  */
 import { cta } from '~/lib/tokens';
 
 const still = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+type Phase = 'hold' | 'delete' | 'pause' | 'type';
+
 class CtaElement extends HTMLElement {
-  #slots: HTMLElement[] = [];
-  /** Which word each slot is showing. */
-  #at: number[] = [];
-  /** Whose turn it is next. */
-  #turn = 0;
+  #words: string[] = [];
+  #target: HTMLElement | null = null;
+  /** The word being shown, or being typed towards. */
+  #at = 0;
+  /** How many of its letters are on screen. */
+  #shown = 0;
+  #phase: Phase = 'hold';
   #timer = 0;
-  #seen: IntersectionObserver | null = null;
+  #running = false;
   #held = false;
+  #seen: IntersectionObserver | null = null;
 
   connectedCallback(): void {
     if (still()) return;
 
-    this.#slots = Array.from(this.querySelectorAll<HTMLElement>('[data-slot]'));
-    if (this.#slots.length === 0) return;
-    this.#at = this.#slots.map(() => 0);
+    const slot = this.querySelector<HTMLElement>('[data-slot]');
+    this.#target = this.querySelector<HTMLElement>('[data-typed]');
+    try {
+      this.#words = JSON.parse(slot?.dataset['turns'] ?? '[]') as string[];
+    } catch {
+      this.#words = [];
+    }
+    if (!this.#target || this.#words.length < 2) return;
 
-    /*
-     * Stack the words only now. Until this attribute is set, each slot holds
-     * one word in the flow and the sentence is spaced as written — which is
-     * what a page with no script keeps.
-     */
+    this.#shown = this.#words[0]?.length ?? 0;
     this.dataset['live'] = '';
+    this.#set('hold');
 
-    /*
-     * A line nobody is looking at does not need to be turning, and a reader
-     * who has stopped on it should be able to hold it still — that, and the
-     * motion query above, are the whole of the control this needs. There is
-     * nothing here to operate: no state a visitor can set, and nothing the
-     * sentence will not say on its own if the script never runs.
-     */
     this.addEventListener('pointerenter', this.#hold);
     this.addEventListener('pointerleave', this.#release);
 
@@ -80,44 +81,65 @@ class CtaElement extends HTMLElement {
   };
 
   #start(): void {
-    if (this.#timer || this.#held) return;
-    this.#timer = window.setInterval(() => this.#step(), cta.hold);
+    if (this.#running || this.#held) return;
+    this.#running = true;
+    /* Coming back to a held word gives it its whole hold again. */
+    this.#later(this.#phase === 'hold' ? cta.hold : this.#beat());
   }
 
   #stop(): void {
-    if (!this.#timer) return;
-    window.clearInterval(this.#timer);
+    this.#running = false;
+    window.clearTimeout(this.#timer);
     this.#timer = 0;
   }
 
-  /** One slot moves on. */
-  #step(): void {
-    const i = this.#turn;
-    this.#turn = (i + 1) % this.#slots.length;
+  #later(ms: number): void {
+    window.clearTimeout(this.#timer);
+    this.#timer = window.setTimeout(() => this.#tick(), ms);
+  }
 
-    const slot = this.#slots[i];
-    if (!slot) return;
+  #set(phase: Phase): void {
+    this.#phase = phase;
+    this.dataset['phase'] = phase;
+  }
 
-    const words = Array.from(slot.querySelectorAll<HTMLElement>('[data-word]'));
-    if (words.length < 2) return;
+  #beat(): number {
+    if (this.#phase === 'delete') return cta.remove;
+    if (this.#phase === 'pause') return cta.pause;
+    if (this.#phase === 'type') return cta.type;
+    return cta.hold;
+  }
 
-    const from = this.#at[i] ?? 0;
-    const to = (from + 1) % words.length;
-    const leaving = words[from];
-    const arriving = words[to];
-    if (!leaving || !arriving) return;
+  #draw(): void {
+    if (this.#target)
+      this.#target.textContent = (this.#words[this.#at] ?? '').slice(0, this.#shown);
+  }
 
-    /*
-     * The arriving word joins the accessibility tree before the leaving one
-     * leaves it, so for the length of the crossing the sentence has one verb
-     * in that place — never two, and never none.
-     */
-    arriving.removeAttribute('aria-hidden');
-    arriving.setAttribute('data-here', '');
-    leaving.removeAttribute('data-here');
-    leaving.setAttribute('aria-hidden', 'true');
+  #tick(): void {
+    if (!this.#running) return;
+    const word = this.#words[this.#at] ?? '';
 
-    this.#at[i] = to;
+    switch (this.#phase) {
+      case 'hold':
+        this.#set('delete');
+        break;
+      case 'delete':
+        this.#shown -= 1;
+        this.#draw();
+        if (this.#shown <= 0) this.#set('pause');
+        break;
+      case 'pause':
+        this.#at = (this.#at + 1) % this.#words.length;
+        this.#set('type');
+        break;
+      case 'type':
+        this.#shown += 1;
+        this.#draw();
+        if (this.#shown >= word.length) this.#set('hold');
+        break;
+    }
+
+    this.#later(this.#beat());
   }
 }
 
