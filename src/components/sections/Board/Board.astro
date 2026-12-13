@@ -2,9 +2,9 @@
 /**
  * Board — the pieces, as many across as fit.
  *
- * A piece's cover keeps its own shape, so the board is not a grid of equal
- * boxes: it is a wall of work of different sizes, which is what a body of
- * pieces actually looks like.
+ * Every card has the same 4:3 cover, so the board reads as one grid (the
+ * canvas's board). A piece of another shape is placed inside its cover on the
+ * hatch rather than cut to fit — Card and ~/lib/cover decide how.
  *
  * Each card is a link to the piece's own page. The Viewer island in phase 6
  * opens that page over the board instead, and puts the same address in the
@@ -56,7 +56,7 @@ const { items, labelledBy, empty = 'Nothing of this type yet.' } = Astro.props;
       list-style: none;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--card-gap-y) var(--card-gap-x);
+      gap: var(--board-gap-y) var(--card-gap-x);
       align-items: start;
     }
 

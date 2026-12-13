@@ -75,20 +75,25 @@ export function noteToRow(entry: Note, index?: number): CardData {
 /**
  * A piece.
  *
- * §7.3 says a piece card shows client, type and year — so the client *is* the
- * title here, and the name of the piece is not shown at all. That is the
- * adapter's call to make, not the card's.
+ * §7.3 says a piece card shows client, type and year. The canvas's board
+ * sets those three as one Label row over the piece's own name and line, and
+ * counts its views at the far end — so that is what the adapter hands over.
  */
 export async function pieceToCard(entry: Piece): Promise<CardData> {
   const type = await getEntry(entry.data.type);
-  const [first] = entry.data.slides;
+  const { slides } = entry.data;
+  const [first] = slides;
 
   return {
-    title: entry.data.client,
-    meta: [type?.data.name, entry.data.year].filter((value): value is string => Boolean(value)),
+    title: entry.data.title,
+    line: entry.data.line,
+    meta: [entry.data.client, type?.data.name, entry.data.year].filter((value): value is string =>
+      Boolean(value),
+    ),
     href: href.piece(entry.data.slug),
     /* A piece opens in the viewer, over the board; the card says so on hover. */
     action: 'Open',
+    tally: slides.length > 1 ? `${slides.length} views` : undefined,
     media: first
       ? { poster: first.media, clip: first.clip, alt: first.alt, ratio: first.ratio }
       : undefined,

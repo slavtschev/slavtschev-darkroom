@@ -104,7 +104,7 @@ test.describe('notes', () => {
 });
 
 test.describe('pieces', () => {
-  test('a piece card is the client, then type and year', async ({ page }) => {
+  test('a piece card is client, type and year, then its name and line', async ({ page }) => {
     await page.goto('/system');
     const card = page
       .locator(`${CONTENT} .specimen`)
@@ -112,21 +112,29 @@ test.describe('pieces', () => {
       .locator('.card')
       .first();
 
-    await expect(card.locator('.title')).toHaveText(/^\[Client/);
+    const meta = await card.locator('.kicker .meta .item').allTextContents();
+    expect(meta).toHaveLength(3);
+    expect(meta[0]).toMatch(/^\[Client/);
+    expect(meta[2]).toMatch(/^\[\d{4}\]$/);
+    await expect(card.locator('.title')).toHaveText(/^\[Piece/);
+    await expect(card.locator('.line')).toHaveText(/\S/);
 
-    const meta = await card.locator('.meta .item').allTextContents();
-    expect(meta).toHaveLength(2);
-    expect(meta[1]).toMatch(/^\[\d{4}\]$/);
+    /* Read, not announced: the name is Text, not Statement (the canvas's board). */
+    const sizes = await card.evaluate((el) => {
+      const title = el.querySelector('.title');
+      const line = el.querySelector('.line');
+      return [title, line].map((node) => (node ? getComputedStyle(node).fontSize : ''));
+    });
+    expect(sizes[0]).toBe(sizes[1]);
   });
 
   /*
-   * This used to assert the opposite — that a board of pieces is not a grid
-   * of identical boxes, each card keeping the shape of the piece in it.
-   * Dimitar asked for the grid: mixed ratios read as an accident rather than
-   * a decision, and the piece in its own proportions is what opening it is
-   * for. The square is card.ratio-piece.
+   * Every piece card has the same cover, 4:3 as the canvas's board draws it
+   * (card.ratio-piece). It was square before that, and before that each card
+   * kept its piece's own shape. A piece of another shape is placed inside the
+   * cover on the hatch, not cropped to it.
    */
-  test('every piece card is the same square', async ({ page }) => {
+  test('every piece card has the same 4:3 cover', async ({ page }) => {
     await page.goto('/system');
     const ratios = await page
       .locator(`${CONTENT} .specimen`)
@@ -136,7 +144,28 @@ test.describe('pieces', () => {
 
     expect(ratios.length).toBeGreaterThan(0);
     expect(new Set(ratios).size).toBe(1);
-    expect(ratios[0]).toBe('1 / 1');
+    expect(ratios[0]).toBe('4 / 3');
+  });
+
+  test('a piece that is not 4:3 sits on the hatch, a tall one on a mat', async ({ page }) => {
+    await page.goto('/pieces');
+    const covers = await page.locator('[data-board] .media').evaluateAll((els) =>
+      els.map((el) => ({
+        ground: el.getAttribute('data-ground'),
+        fit: el.getAttribute('data-fit'),
+        mat: el.hasAttribute('data-mat'),
+        image: getComputedStyle(el).backgroundImage,
+      })),
+    );
+
+    expect(covers.length).toBeGreaterThan(0);
+    for (const cover of covers) {
+      expect(cover.ground).toBe('hatch');
+      expect(cover.image).toContain('repeating-linear-gradient');
+    }
+    /* The seeds have wide, square and tall pieces: some letterboxed, some matted. */
+    expect(covers.some((cover) => cover.fit === 'contain' && !cover.mat)).toBe(true);
+    expect(covers.some((cover) => cover.mat)).toBe(true);
   });
 });
 
@@ -165,5 +194,46 @@ test.describe('without JavaScript', () => {
 
     await expect(page.locator(`${CONTENT} .row .number`).first()).toHaveText('01');
     expect(await page.locator(`${CONTENT} .card`).count()).toBeGreaterThan(5);
+  });
+});
+
+test.describe('the Home grid', () => {
+  /*
+   * Dimitar, December 2026: the words on every case card are one size,
+   * whatever the card's size. The cards differ by width, never by type.
+   */
+  test('every case card sets its name and line at one size', async ({ page }) => {
+    await page.goto('/');
+    const sizes = await page.locator('.grid[data-arrangement="cases"] .card').evaluateAll((cards) =>
+      cards.map((card) => {
+        const title = card.querySelector('.title');
+        const line = card.querySelector('.line');
+        return {
+          title: title ? getComputedStyle(title).fontSize : '',
+          line: line ? getComputedStyle(line).fontSize : '',
+        };
+      }),
+    );
+
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(new Set(sizes.map((size) => size.title)).size).toBe(1);
+    expect(new Set(sizes.map((size) => size.line)).size).toBe(1);
+  });
+
+  test('from 1200 a small card is 72.5% of its column', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'One column on a phone.');
+    await page.goto('/');
+    const widths = await page
+      .locator('.grid[data-arrangement="cases"] > .cell')
+      .evaluateAll((cells) =>
+        cells.map((cell) => ({
+          size: cell.getAttribute('data-size'),
+          width: cell.getBoundingClientRect().width,
+        })),
+      );
+    const large = widths.find((cell) => cell.size === 'large');
+    const small = widths.find((cell) => cell.size === 'small');
+    expect(large && small).toBeTruthy();
+    expect(small!.width / large!.width).toBeCloseTo(0.725, 2);
   });
 });

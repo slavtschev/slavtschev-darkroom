@@ -528,7 +528,9 @@ test.describe('The board, as the canvas has it', () => {
     await expect(first.locator('.action')).toBeHidden();
     await first.hover();
     await expect(first.locator('.action')).toBeVisible();
-    await expect(first.locator('.meta')).toBeHidden();
+    /* "Open" takes the count's place; the client, type and year stay. */
+    await expect(first.locator('.tally')).toBeHidden();
+    await expect(first.locator('.kicker .meta')).toBeVisible();
 
     await page.locator('[data-filters] a[href="/pieces/type/identity"]').click();
     await expect(page).toHaveURL(/\/pieces\/type\/identity$/);

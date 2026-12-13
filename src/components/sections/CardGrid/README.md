@@ -28,8 +28,8 @@ December 2026): an asymmetric, editorial two-column grid.
   reads large, small, large… and the right small, large, small… Every cover
   is 4:3, landscape (Dimitar, December 2026): the cards differ by width, not
   shape.
-- **Small cards from 1200px** are two thirds of their column
-  (`card.width-small`) and keep to the outer edge — left in the left column,
+- **Small cards from 1200px** are 72.5% of their column
+  (`card.width-small`, measured from the reference grid) and keep to the outer edge — left in the left column,
   right in the right — so the middle of the page stays open.
 - Below 700px, one column; every cover 4:3.
 

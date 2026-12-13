@@ -98,7 +98,7 @@ test.describe('Card', () => {
 
   test('the empty card shows a Slot and still has its title and line', async ({ page }) => {
     await page.goto('/system');
-    const empty = page.locator('div.card').first();
+    const empty = page.locator('div.card').filter({ hasText: 'Case study four' }).first();
     await expect(empty.locator('.slot')).toHaveCount(1);
     await expect(empty.locator('.title')).toHaveText(/Case study four/);
   });

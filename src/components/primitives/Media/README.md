@@ -19,6 +19,14 @@ no caller ever asks whether media is there (CLAUDE.md §7.2).
 | `sizes`     | `string` — from the column span            | —         |
 | `priority`  | `boolean` — the first image on a page      | `false`   |
 | `fit`       | `cover` `contain`                          | `cover`   |
+| `mat`       | `boolean` — with `contain`, an 8% mat      | `false`   |
+| `ground`    | `fill` `hatch` — what shows around it      | `fill`    |
+
+`ground="hatch"` draws the board's striped ground (`hatch.pattern`) wherever
+the picture does not reach, and under a missing one. It is how a piece of any
+shape sits in a 4:3 piece card: placed on the board, not cut to fit. The
+stripes are a repeating gradient, the one the tokens sanction; a gradient
+written in a component still fails Stylelint.
 
 An **imported** image goes through Astro's pipeline: AVIF and WebP, width and
 height written in so nothing shifts as it loads. A **string** src — a generated

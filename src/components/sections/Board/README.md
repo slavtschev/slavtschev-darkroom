@@ -2,9 +2,10 @@
 
 The pieces, as many across as fit.
 
-A piece's cover keeps its own shape, so the board is not a grid of equal
-boxes: it is a wall of work of different sizes, which is what a body of pieces
-actually looks like.
+Every card has the same 4:3 cover, so the board reads as one grid, as the
+canvas's board draws it. A piece of another shape is placed inside its cover
+on the hatch rather than cut to fit (Card's piece variant, `src/lib/cover.ts`).
+Rows are `board.gap-y` (48) apart, columns the gutter.
 
 ## Props
 
@@ -34,4 +35,5 @@ are one component rather than two routes that drift apart.
 
 ## Do and don't
 
-- **Don't** force the covers to a common ratio.
+- **Don't** crop a piece to its cover. The cover is common; the piece keeps its
+  shape inside it.

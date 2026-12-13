@@ -5,11 +5,12 @@ time.
 
 ## Props
 
-| Prop     | Type                                                  | Default  |
-| -------- | ----------------------------------------------------- | -------- |
-| `items`  | `readonly string[]`                                   | —        |
-| `names`  | `readonly string[]` — in the same order, for a reader | —        |
-| `layout` | `inline` `stack`                                      | `inline` |
+| Prop      | Type                                                                          | Default  |
+| --------- | ----------------------------------------------------------------------------- | -------- |
+| `items`   | `readonly string[]`                                                           | —        |
+| `names`   | `readonly string[]` — in the same order, for a reader                         | —        |
+| `layout`  | `inline` `stack`                                                              | `inline` |
+| `variant` | `small` `label` — `label` runs the facts together with a middle dot, in Label | `small`  |
 
 ## Values, not pairs
 

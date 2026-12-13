@@ -3,8 +3,9 @@
 One thing in a list, shown as a picture and a name.
 
 There is **one** Card. The five variants are the same anatomy at different
-weights, not five components: nothing is added to a lead, it is the same card
-set larger (CLAUDE.md §7.3).
+weights, not five components (CLAUDE.md §7.3). On Home the large and small
+cards set their words identically — Statement name, Text line, the same gaps —
+and differ by width alone (Dimitar, December 2026).
 
 ## Props
 
@@ -20,10 +21,10 @@ set larger (CLAUDE.md §7.3).
 
 | Variant   | Where                                     | Cover                                                                   |
 | --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; a step-larger line                                  |
+| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; words the same as `feature`                         |
 | `feature` | a small card on Home (2 and 3 of every 4) | 4:3, like the large card (`card.ratio-feature`); a loop when pointed at |
 | `compact` | related work at the end of a case or note | 3:2, or none                                                            |
-| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is         |
+| `piece`   | the Pieces board                          | 4:3 (`card.ratio-piece`); the piece placed inside it on the hatch       |
 | `text`    | a note shown as a card                    | none; the reading time drops below the line                             |
 
 ## States
@@ -36,8 +37,24 @@ set larger (CLAUDE.md §7.3).
 | focus      | the same mark, plus the page's focus ring                   |
 | pressed    | a `piece` cover settles to 98.5% (`card.press`)             |
 | `action`   | on hover or focus, the word ("Open") takes the facts' place |
+| `tally`    | a piece's count of views, at the end of its Label row       |
 
 Both empty states are handled here, so no page asks.
+
+## The piece card
+
+As the canvas's board draws it:
+
+- **Words.** A Label row — client · type · year (`Meta variant="label"`) at the
+  left, the count of views (`CardData.tally`) at the right, which "Open"
+  replaces on hover and focus — then the name in Text at 500
+  (`card.title-piece`), then the line in muted Text. A piece is one of many,
+  so its name is read, not announced.
+- **Cover.** Always 4:3. A piece of another shape is placed, not cropped
+  (`src/lib/cover.ts`): already 4:3 → fills; at least `card.piece-wide` (1.4)
+  wide → full width, letterboxed; squarer or taller → in the middle on an 8%
+  mat (`media.mat`). Whatever the picture leaves shows the hatch
+  (`hatch.pattern`), and so does a piece with no picture yet.
 
 ## The mark
 
@@ -72,12 +89,13 @@ width cannot tell those apart (a phone's column is wider than a small card at
 so the query changes nothing you can see; it stays so the small cards' shape
 remains one token. Logged in `docs/system/decisions.md`.
 
-## Open: the lead's title size
+## The lead's words
 
-§7.3 says the lead's title is **Statement**, and that is what `card.title-lead`
-points at. The canvas sets it larger, to 64px at the top end, which would make
-the lead read as the lead in type as well as in area. Changing that one token
-switches it; nothing in the component moves.
+`card.title-lead`, `card.line-lead`, `card.measure-lead` and
+`card.media-gap-lead` all point at the ordinary card's tokens: Dimitar asked
+for every Home card to set its words at one size (December 2026). They stay as
+dials, so the lead can be set apart again in one place — the canvas had its
+title larger, up to 64px.
 
 ## Accessibility
 

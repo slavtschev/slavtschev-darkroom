@@ -27,8 +27,8 @@
     },
     "media-gap-lead": {
       "$type": "dimension",
-      "$value": "{space.stack-loose}",
-      "$description": "The lead card, which is given more room."
+      "$value": "{card.media-gap}",
+      "$description": "The large Home card. The same as every other card: the cards on Home differ by width, never by their words or the room around them (Dimitar, December 2026)."
     },
     "stack": {
       "$type": "dimension",
@@ -42,8 +42,8 @@
     },
     "title-lead": {
       "$type": "dimension",
-      "$value": "{type.size.statement}",
-      "$description": "The lead card's name. The brief says Statement (§7.3); the canvas sets it larger, up to 64px. Change this one value to follow the canvas instead — nothing in the component has to move."
+      "$value": "{card.title}",
+      "$description": "The large Home card's name. The same Statement as the small card's, so a name is the same size whatever card it is on (Dimitar, December 2026). The canvas set it larger; change this one value to follow it again."
     },
     "line": {
       "$type": "dimension",
@@ -52,8 +52,8 @@
     },
     "line-lead": {
       "$type": "dimension",
-      "$value": "{type.size.lead}",
-      "$description": "The lead card's line, set a step up."
+      "$value": "{card.line}",
+      "$description": "The large Home card's line: Text, as on every card (Dimitar, December 2026: it was Lead)."
     },
     "measure": {
       "$type": "dimension",
@@ -62,7 +62,8 @@
     },
     "measure-lead": {
       "$type": "dimension",
-      "$value": "{type.measure.lead}"
+      "$value": "{card.measure}",
+      "$description": "The large Home card's measure, the same as every card's."
     },
     "ratio-lead": {
       "$type": "raw",
@@ -86,8 +87,8 @@
     },
     "width-small": {
       "$type": "raw",
-      "$value": "calc(100% * 2 / 3)",
-      "$description": "A small Home card from 1200 up: two thirds of its column — four of the six columns a half holds — set against the column's outer edge."
+      "$value": "72.5%",
+      "$description": "A small Home card from 1200 up: 72.5% of its column, set against the column's outer edge. Measured from the reference grid Dimitar chose (442 of 610 px), so the open middle is about a third of a column, not almost half (December 2026: it was two thirds)."
     },
     "ratio-compact": {
       "$type": "raw",
@@ -95,14 +96,19 @@
       "$description": "Related work at the end of a case or a note."
     },
     "ratio-piece": {
-      "$type": "number",
-      "$value": "1 / 1",
-      "$description": "The piece card's crop. Every piece is the same square so the board reads as one grid; the whole piece, in its own shape, is what the viewer is for."
+      "$type": "raw",
+      "$value": "{card.ratio-lead}",
+      "$description": "The piece card's cover: 4:3, as the canvas's board draws it (Dimitar, December 2026: it was square). A piece of another shape sits inside it on the hatch — see card.piece-wide and media.mat."
     },
-    "title-narrow": {
+    "piece-wide": {
+      "$type": "number",
+      "$value": 1.4,
+      "$description": "A piece at least this much wider than tall fills its cover edge to edge, letterboxed; a squarer or taller one sits on a mat (media.mat). A piece already 4:3 fills the cover. The canvas's rule."
+    },
+    "title-piece": {
       "$type": "dimension",
-      "$value": "{type.size.heading}",
-      "$description": "A card title in a card under 26rem wide — the small card of a Home row — so the name keeps to a line or two instead of being broken word by word."
+      "$value": "{type.size.text}",
+      "$description": "A piece card's name: Text at 500, under a Label row of client, type and year — the canvas's board, where a piece is one of many and its name is read, not announced."
     }
   },
   "square": {
@@ -429,6 +435,11 @@
       "$type": "color",
       "$value": "{color.raised}",
       "$description": "Behind an image while it loads, and under a transparent one."
+    },
+    "mat": {
+      "$type": "raw",
+      "$value": "8%",
+      "$description": "The mat around a piece that is squarer or taller than its cover: it sits in the middle with this much of the hatch around it, so it reads as a thing placed on the board, not cropped by it."
     }
   },
   "case": {
@@ -545,6 +556,11 @@
       "$type": "number",
       "$value": 5,
       "$description": "How many pieces wait their turn; the sixth and after arrive with the fifth."
+    },
+    "gap-y": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$description": "Between rows of the Pieces board: the canvas's 48, a little closer than the Home grid, because a piece card's words are smaller."
     }
   },
   "cta": {
@@ -794,6 +810,33 @@
       "$type": "dimension",
       "$value": "18em",
       "$description": "The line under the photographs: short enough to stay two lines at Statement size."
+    }
+  },
+  "hatch": {
+    "angle": {
+      "$type": "raw",
+      "$value": "135deg",
+      "$description": "The stripes of the hatch, rising to the right."
+    },
+    "band": {
+      "$type": "dimension",
+      "$value": "{size.10}",
+      "$description": "One stripe. Fine enough to read as a ground, not a pattern."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.raised}",
+      "$description": "The darker stripe."
+    },
+    "ground": {
+      "$type": "color",
+      "$value": "{color.surface}",
+      "$description": "The lighter stripe: the page itself."
+    },
+    "pattern": {
+      "$type": "raw",
+      "$value": "repeating-linear-gradient(var(--hatch-angle), var(--hatch-ink) 0 var(--hatch-band), var(--hatch-ground) var(--hatch-band) calc(2 * var(--hatch-band)))",
+      "$description": "The board's ground: fine diagonal stripes, hard-edged bands of the raised tone on the page's own. CSS can only draw stripes as a repeating gradient, so this is the one gradient in the system, kept here where it is sanctioned once; Stylelint still refuses any gradient written in a component (principle 8 is about how a thing looks, and this does not look like a gradient). Written with var() rather than token references so it follows the theme: a resolved value would keep the light stripes in dark mode."
     }
   }
 }

@@ -1295,6 +1295,53 @@ darkened edges over a playing cover. Both are gradients (§3.8).
   hero's own idea — hand, then system — played once, and it uses only the
   motion the system already has.
 
+## 2026-12-13 — The board as the canvas draws it, one type size on Home
+
+### Pieces: 4:3 covers, the hatch, the smaller words
+
+- **Decision.** Every piece card's cover is 4:3 (`card.ratio-piece` now points
+  at `card.ratio-lead`). A piece of another shape is placed inside it, not
+  cropped: already 4:3 fills; at least 1.4 wide (`card.piece-wide`) runs the
+  full width, letterboxed; squarer or taller sits on an 8% mat (`media.mat`).
+  The rule is `src/lib/cover.ts`, reading the numbers from `tokens.ts`.
+- **Decision.** Whatever the picture leaves, and a piece with no picture yet,
+  shows the canvas's hatch: 10px diagonal stripes of `color.raised` on
+  `color.surface` (`hatch.*`). CSS draws stripes only as a repeating gradient,
+  so `hatch.pattern` is the system's one gradient, sanctioned in the tokens and
+  written with `var()` so it follows the theme. Stylelint still refuses a
+  gradient in any component. Principle 8 is about how a thing looks; hard
+  stripes do not look like a gradient. Dimitar asked for the backgrounds.
+- **Decision.** The card's words follow the canvas: a Label row of client ·
+  type · year with the count of views at the far end ("Open" replaces the
+  count on hover), then the piece's name in Text at 500
+  (`card.title-piece`), then its line, muted. The adapter now hands over the
+  piece's `title` and `line` too; §7.3's client, type and year are all still
+  shown. `CardData.tally` and `Meta variant="label"` are new.
+- **Decision.** Board rows are 48 apart (`board.gap-y`), as in the canvas.
+- **Why.** Dimitar compared the board with the canvas: the square was wrong,
+  the backgrounds were missing, the type looked larger. The canvas's piece
+  title is 17–18px against our 40px Statement, so it was larger.
+- **Replaces.** The square piece cover (2026-12-11) and the client-as-title
+  card. The two "open" items about the piece card's fields are settled.
+- **Note.** The reference screenshot for this round did not come through;
+  this follows `Work.dc.html`.
+
+### Home: one type size, small cards at 72.5%
+
+- **Decision.** Every Home card sets its words alike. `card.title-lead`,
+  `card.line-lead`, `card.measure-lead` and `card.media-gap-lead` now point at
+  the ordinary card's tokens (the lead's line was Lead), and the rule that
+  stepped a narrow card's title down to Heading is gone, with
+  `card.title-narrow`.
+- **Decision.** From 1200px a small card is 72.5% of its column
+  (`card.width-small`), measured from the reference grid Dimitar chose (442 of
+  610px). Two thirds left the middle almost half a column wide.
+- **Why.** Dimitar: too much empty space between the columns, and the text
+  should be one size whatever the card's size.
+- **Note.** With three case studies the right column holds one small card, so
+  the middle stays open further down than it will with a fourth, which is
+  large and on the right.
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,
@@ -1310,16 +1357,12 @@ darkened edges over a playing cover. Both are gradients (§3.8).
 - **`tokens/directions/_example.json`** proves the direction mechanism and is not a
   proposal. Delete it once a real direction exists.
 - **`src/components/sections/Placeholder/`** has no uses left. Delete the folder.
-- **The lead card's title size** — Statement per §7.3, or the canvas's larger
-  setting. One token either way. See above.
 - **The card cover without its gradients.** Worth judging on a real Home page in
   phase 5, not on /system. See above.
 - **`NextLink`** is §7.1's last unbuilt pattern. `CaseEnd` draws its own Next
   from a `Row`, so it may not be needed at all — Dimitar's word.
 - **The phone breakpoint** is settled at 700px, but the brief still says both
   numbers. §6.2 or §7.3 should be corrected.
-- **The piece card's fields** — §7.3's client/type/year against the canvas's
-  richer board. See above.
 - **The pad's grid on phones** — one grid everywhere, against the canvas's two.
   See above.
 - **Is `ThemeToggle` a pattern or an island?** §7.1 says pattern; it behaves

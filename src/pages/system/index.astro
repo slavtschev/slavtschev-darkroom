@@ -454,8 +454,22 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
             sizes="45vw"
           />
         </SystemCase>
+        <SystemCase caption="4 / 3 · contain on the hatch, with a mat" wide span={0.45}>
+          <Media
+            poster={ratio43}
+            alt=""
+            ratio="4 / 3"
+            fit="contain"
+            mat
+            ground="hatch"
+            sizes="45vw"
+          />
+        </SystemCase>
         <SystemCase caption="empty · no poster, so a Slot" wide span={0.45}>
           <Media alt="" ratio="3 / 2" slotLabel="Cover image and loop" />
+        </SystemCase>
+        <SystemCase caption="empty, on the hatch · a piece still to come" wide span={0.45}>
+          <Media alt="" ratio="4 / 3" ground="hatch" slotLabel="Motion: frames or a loop" />
         </SystemCase>
       </SystemSpecimen>
     </div>
@@ -514,6 +528,9 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         <SystemCase caption="three, with names for a reader">
           <Meta items={['Yettel', 'Campaign', '2024']} names={['Client', 'Type', 'Year']} />
         </SystemCase>
+        <SystemCase caption="label · a piece card's facts">
+          <Meta items={['Yettel', 'Ads', '2022']} variant="label" />
+        </SystemCase>
         <SystemCase caption="stacked" wide span={0.25}>
           <Meta items={['Yettel', 'Campaign', '2024']} layout="stack" />
         </SystemCase>
@@ -524,7 +541,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="Card"
-        line="One component, five weights. Nothing is added to a lead; it is the same card set larger. A case card's hover square takes the case's colours; a piece card says Open."
+        line="One component, five weights. Every Home card sets its words the same, large or small; the cards differ by width. A case card's hover square takes the case's colours; a piece card says Open."
         path="src/components/patterns/Card/README.md"
       >
         <SystemCase caption="lead · a large Home card, 4:3 at every width" wide span={0.66}>
@@ -534,7 +551,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
             sizes="66vw"
           />
         </SystemCase>
-        <SystemCase caption="feature · a small Home card, square from 700px" wide span={0.45}>
+        <SystemCase caption="feature · a small Home card, 4:3 like the lead" wide span={0.45}>
           <Card data={SPECIMEN} variant="feature" sizes="45vw" />
         </SystemCase>
         <SystemCase caption="compact · related work" wide span={0.3}>
@@ -544,15 +561,43 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
             sizes="30vw"
           />
         </SystemCase>
-        <SystemCase caption="piece · its own ratio, opens the viewer" wide span={0.3}>
+        <SystemCase caption="piece · 4:3, a wide piece letterboxed on the hatch" wide span={0.3}>
           <Card
             data={{
               ...SPECIMEN,
-              title: '[Yettel]',
-              line: undefined,
-              meta: ['Identity', '2024'],
-              media: { poster: ratio32, alt: '', ratio: '3 / 2' },
+              title: '[Piece]',
+              line: '[One line about the piece.]',
+              meta: ['[Client]', 'Identity', '2024'],
+              media: { poster: ratio1610, alt: '', ratio: '16 / 9' },
               href: '/pieces/piece-one',
+              action: 'Open',
+              tally: '3 views',
+            }}
+            variant="piece"
+            sizes="30vw"
+          />
+        </SystemCase>
+        <SystemCase caption="piece · a square one, on a mat" wide span={0.3}>
+          <Card
+            data={{
+              ...SPECIMEN,
+              title: '[Piece]',
+              line: '[One line about the piece.]',
+              meta: ['[Client]', 'Ads', '2024'],
+              media: { poster: ratio43, alt: '', ratio: '1 / 1' },
+              href: '/pieces/piece-one',
+              action: 'Open',
+            }}
+            variant="piece"
+            sizes="30vw"
+          />
+        </SystemCase>
+        <SystemCase caption="piece · no picture yet" wide span={0.3}>
+          <Card
+            data={{
+              title: '[Piece]',
+              line: '[One line about the piece.]',
+              meta: ['[Client]', 'Motion', '[Year]'],
             }}
             variant="piece"
             sizes="30vw"
@@ -802,7 +847,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="Pieces"
-        line="Client, type and year — the adapter decides that, not the card."
+        line="Client, type and year over the piece's name and line, and a count of its views — the adapter decides that, not the card."
         path="src/lib/adapters.ts"
       >
         {pieceCards.map((data) => (

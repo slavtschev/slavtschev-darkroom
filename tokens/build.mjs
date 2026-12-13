@@ -397,6 +397,11 @@ function writeTs(tokens) {
   };
   const ms = (name) => Number(read(name).replace('ms', ''));
   const num = (name) => Number(read(name));
+  /* '4 / 3' as a number, for a script that compares shapes. */
+  const ratio = (name) => {
+    const [w, h] = read(name).split('/').map(Number);
+    return Math.round((w / h) * 10000) / 10000;
+  };
   const px = (name) => {
     const value = read(name);
     return value.endsWith('rem')
@@ -480,6 +485,14 @@ export const size = {
   square: ${px('square-size')},
   /** The pen over the drawing pad. */
   pen: ${px('cursor-pen-size')},
+} as const;
+
+/** How a piece sits in its card's cover. */
+export const piece = {
+  /** The cover's own shape, width over height. */
+  frame: ${ratio('card-ratio-piece')},
+  /** At least this wide, it fills the cover's width with no mat. */
+  wide: ${num('card-piece-wide')},
 } as const;
 
 /** A dragged square settles on a grid of 1/snap of its own side. */

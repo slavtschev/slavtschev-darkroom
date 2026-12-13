@@ -55,10 +55,10 @@ function isLarge(index: number): boolean {
 
 function sizesFor(index: number): string {
   if (!cases) return `${Math.round(100 / across)}vw`;
-  /* A column is half the frame; a small card is two thirds of one from 1200 up. */
+  /* A column is half the frame; a small card is 72.5% of one from 1200 up. */
   return isLarge(index)
     ? '(min-width: 43.75rem) 50vw, 100vw'
-    : '(min-width: 75rem) 33vw, (min-width: 43.75rem) 50vw, 100vw';
+    : '(min-width: 75rem) 37vw, (min-width: 43.75rem) 50vw, 100vw';
 }
 ---
 
@@ -157,9 +157,10 @@ function sizesFor(index: number): string {
     }
 
     /*
-     * From 1200 up a small card is narrower than its column and keeps to the
-     * outer edge — left in the left column, right in the right — so the
-     * middle of the page stays open and the two columns read as two.
+     * From 1200 up a small card is narrower than its column (72.5%, measured
+     * from the reference) and keeps to the outer edge — left in the left
+     * column, right in the right — so the middle stays open by about a third
+     * of a column and the two columns still read as one composition.
      */
     @media (width >= 75rem) {
       .grid[data-arrangement='cases'] > .cell[data-size='small'] {

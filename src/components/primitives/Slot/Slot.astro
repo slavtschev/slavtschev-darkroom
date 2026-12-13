@@ -15,12 +15,19 @@ interface Props {
   label: string;
   /** The shape it will have: '16 / 10', '4 / 3'. */
   ratio?: string | undefined;
+  /** `none` leaves its own fill off, for a box that already draws a ground. */
+  ground?: 'fill' | 'none';
 }
 
-const { label, ratio } = Astro.props;
+const { label, ratio, ground = 'fill' } = Astro.props;
 ---
 
-<div class="slot" style={ratio ? { '--local-ratio': ratio } : undefined} aria-hidden="true">
+<div
+  class="slot"
+  data-ground={ground}
+  style={ratio ? { '--local-ratio': ratio } : undefined}
+  aria-hidden="true"
+>
   <span class="label">[{label}]</span>
 </div>
 
@@ -44,6 +51,10 @@ const { label, ratio } = Astro.props;
       text-align: center;
       text-transform: var(--type-label-transform);
       background-color: var(--slot-fill);
+    }
+
+    .slot[data-ground='none'] {
+      background-color: transparent;
     }
 
     .label {

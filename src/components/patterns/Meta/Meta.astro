@@ -17,13 +17,18 @@ interface Props {
   names?: readonly string[] | undefined;
   /** `inline` runs along one line; `stack` puts each on its own. */
   layout?: 'inline' | 'stack';
+  /**
+   * `small` is years beside a name. `label` is the Label style, the facts
+   * run together with a middle dot — a piece card's "Client · Type · Year".
+   */
+  variant?: 'small' | 'label';
 }
 
-const { items, names, layout = 'inline' } = Astro.props;
+const { items, names, layout = 'inline', variant = 'small' } = Astro.props;
 ---
 
 {items.length > 0 && (
-  <ul class="meta" data-layout={layout}>
+  <ul class="meta" data-layout={layout} data-variant={variant}>
     {items.map((value, i) => (
       <li class="item">
         {names?.[i] && <VisuallyHidden>{names[i]}: </VisuallyHidden>}
@@ -50,6 +55,21 @@ const { items, names, layout = 'inline' } = Astro.props;
 
       /* Years in a column of cards line up under one another. */
       font-variant-numeric: tabular-nums;
+    }
+
+    .meta[data-variant='label'] {
+      gap: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    /* The dot is drawn, not typed, so the list still reads as three facts. */
+    .meta[data-variant='label'] .item + .item::before {
+      content: '\00a0·\00a0';
     }
 
     .meta[data-layout='stack'] {

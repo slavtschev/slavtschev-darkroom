@@ -29,6 +29,11 @@ export type CardData = {
    * card is pointed at or focused, where a click is not a page but a viewer.
    */
   action?: string | undefined;
+  /**
+   * A count for the far end of a piece card's label row: "7 views". The
+   * action takes its place while the card is pointed at.
+   */
+  tally?: string | undefined;
 };
 
 /** 01, 02 … — a row's number is always two digits. */

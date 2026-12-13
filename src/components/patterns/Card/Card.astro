@@ -15,6 +15,7 @@ import Square from '~/components/primitives/Square/Square.astro';
 import Text from '~/components/primitives/Text/Text.astro';
 import Meta from '~/components/patterns/Meta/Meta.astro';
 import type { CardData } from '~/lib/card';
+import { pieceCover } from '~/lib/cover';
 
 export type CardVariant = 'lead' | 'feature' | 'compact' | 'piece' | 'text';
 
@@ -30,7 +31,16 @@ interface Props {
 }
 
 const { data, variant = 'feature', as = 'h3', priority = false, sizes } = Astro.props;
-const { title, line, meta = [], href, media, accent, action } = data;
+const { title, line, meta = [], href, media, accent, action, tally } = data;
+
+/*
+ * A piece is one of many on a board: its facts come first, as a Label row,
+ * and its name is read rather than announced (the canvas's board).
+ */
+const isPiece = variant === 'piece';
+
+/* A piece keeps its own shape inside the cover, on the hatch (~/lib/cover). */
+const placement = isPiece ? pieceCover(media) : { fit: 'cover' as const, mat: false };
 
 /* `text` is a note shown as a card: words only, never a cover. */
 const showsMedia = variant !== 'text';
@@ -43,11 +53,9 @@ const showsMedia = variant !== 'text';
 const metaBelow = variant === 'text';
 
 /*
- * Each variant's default crop.
- *
- * A piece is square whatever shape the piece is. The board is a grid of one
- * kind of thing, and a row of mixed ratios reads as an accident; the piece in
- * its own proportions is what opening it is for.
+ * Each variant's crop. A piece's cover is 4:3 whatever shape the piece is —
+ * the board is a grid of one kind of thing — and the piece sits inside it
+ * rather than being cut to it.
  */
 const RATIO: Record<CardVariant, string | undefined> = {
   lead: 'var(--card-ratio-lead)',
@@ -71,17 +79,36 @@ const Title = as;
         slotLabel={media?.clip ? 'Cover image and loop' : 'Cover image'}
         sizes={sizes}
         priority={priority}
+        fit={placement.fit}
+        mat={placement.mat}
+        ground={isPiece ? 'hatch' : 'fill'}
       />
     </div>
   )}
 
   <div class="words">
+    {isPiece && (
+      <div class="kicker">
+        <Meta items={meta} variant="label" />
+        {(tally || (action && href)) && (
+          <span class="facts">
+            {tally && <span class="tally">{tally}</span>}
+            {action && href && (
+              <span class="action" aria-hidden="true">
+                {action}
+              </span>
+            )}
+          </span>
+        )}
+      </div>
+    )}
     <div class="line-one">
-      <Text as={Title} variant="statement" wrap="balance" class="title">
+      <Text as={Title} variant={isPiece ? 'text' : 'statement'} wrap="balance" class="title">
         <Square size="dot" state={accent ? 'reveal' : 'off'} place="before" accent={accent} />
         {title}
       </Text>
       {!metaBelow &&
+        !isPiece &&
         (action && href ? (
           <span class="facts">
             <Meta items={meta} />
@@ -189,7 +216,7 @@ const Title = as;
     }
 
     @media (hover: hover) {
-      a.card:hover .facts > :global(.meta) {
+      a.card:hover .facts > :is(:global(.meta), .tally) {
         visibility: hidden;
       }
 
@@ -198,7 +225,7 @@ const Title = as;
       }
     }
 
-    a.card:focus-visible .facts > :global(.meta) {
+    a.card:focus-visible .facts > :is(:global(.meta), .tally) {
       visibility: hidden;
     }
 
@@ -226,26 +253,6 @@ const Title = as;
 
       .card[data-variant='piece']:active .cover {
         scale: none;
-      }
-    }
-
-    /*
-     * A narrow card — the small one of a Home row — puts its years under
-     * the title rather than beside it, and steps the title down to Heading,
-     * so the name is not broken a word to a line by the years next to it.
-     * Only in the wide row: on a phone every card is one column and keeps
-     * the same title size.
-     */
-    @media (width >= 75rem) {
-      @container card-words (width < 26rem) {
-        .line-one {
-          flex-direction: column;
-          gap: var(--card-stack);
-        }
-
-        .words :global(.title) {
-          font-size: var(--card-title-narrow);
-        }
       }
     }
 
@@ -279,6 +286,42 @@ const Title = as;
       .card[data-variant='feature'] .cover {
         --local-cover-ratio: var(--card-ratio-feature);
       }
+    }
+
+    /* — piece ——————————————————————————————————————————————— */
+
+    /*
+     * The facts over the name: client, type and year at the left, the count
+     * of views at the right, which becomes "Open" while the card is pointed
+     * at. All Label, all muted, so the name below is the only thing in ink.
+     */
+    .kicker {
+      display: flex;
+      gap: var(--space-stack);
+      align-items: baseline;
+      justify-content: space-between;
+      min-inline-size: 0;
+    }
+
+    .kicker .facts {
+      flex: none;
+    }
+
+    .tally,
+    .kicker .action {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card[data-variant='piece'] .words :global(.title) {
+      font-size: var(--card-title-piece);
+      font-weight: var(--type-weight-medium);
     }
 
     /* — text ———————————————————————————————————————————————— */

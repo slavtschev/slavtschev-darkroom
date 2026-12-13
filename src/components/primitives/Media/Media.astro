@@ -35,6 +35,14 @@ interface Props extends MediaSource {
   priority?: boolean;
   /** `cover` crops to fill; `contain` fits the whole picture in. */
   fit?: 'cover' | 'contain';
+  /** With `contain`: hold the picture in from the edges (`media.mat`). */
+  mat?: boolean;
+  /**
+   * What shows where the picture does not reach. `fill` is the plain raised
+   * ground; `hatch` is the board's striped one, so a piece that is not the
+   * cover's shape reads as placed on the board rather than as a gap.
+   */
+  ground?: 'fill' | 'hatch';
 }
 
 const {
@@ -48,6 +56,8 @@ const {
   sizes,
   priority = false,
   fit = 'cover',
+  mat = false,
+  ground = 'fill',
 } = Astro.props;
 
 /* An imported image carries its own dimensions; a string is just a path. */
@@ -58,6 +68,8 @@ const Wrapper = clip ? 'dm-media' : 'div';
 <Wrapper
   class="media"
   data-fit={fit}
+  data-mat={mat && fit === 'contain' ? '' : undefined}
+  data-ground={ground}
   style={{
     '--local-ratio': ratio,
     '--local-focal': focal,
@@ -105,7 +117,7 @@ const Wrapper = clip ? 'dm-media' : 'div';
       )}
     </Fragment>
   ) : (
-    <Slot label={slotLabel} ratio={ratio} />
+    <Slot label={slotLabel} ratio={ratio} ground={ground === 'hatch' ? 'none' : 'fill'} />
   )}
 </Wrapper>
 
@@ -138,6 +150,21 @@ const Wrapper = clip ? 'dm-media' : 'div';
 
     .media[data-fit='contain'] {
       --local-fit: contain;
+    }
+
+    /*
+     * The board's ground: fine diagonal stripes of the raised tone on the
+     * page's own (`hatch.pattern`, the one gradient the tokens sanction).
+     */
+    .media[data-ground='hatch'] {
+      background-color: var(--hatch-ground);
+      background-image: var(--hatch-pattern);
+    }
+
+    /* A squarer or taller piece sits in the middle with the ground around it. */
+    .media[data-mat] :is(.poster, .clip) {
+      box-sizing: border-box;
+      padding: var(--media-mat);
     }
 
     /*

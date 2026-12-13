@@ -8,10 +8,11 @@ nothing moves when the real thing arrives.
 
 ## Props
 
-| Prop    | Type                                         | Default |
-| ------- | -------------------------------------------- | ------- |
-| `label` | `string` — what is missing, without brackets | —       |
-| `ratio` | `string` — `'16 / 10'`, `'4 / 3'`            | —       |
+| Prop     | Type                                          | Default |
+| -------- | --------------------------------------------- | ------- |
+| `label`  | `string` — what is missing, without brackets  | —       |
+| `ratio`  | `string` — `'16 / 10'`, `'4 / 3'`             | —       |
+| `ground` | `fill` `none` — `none` when its box draws one | `fill`  |
 
 With no `ratio` it fills whatever box it was given.
 
