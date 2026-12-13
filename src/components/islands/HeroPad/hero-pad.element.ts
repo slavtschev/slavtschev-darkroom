@@ -10,14 +10,37 @@
  * line follows it. Either way the snapped line answers at once, which is the
  * whole point — you do not press anything to see what the system made of
  * what you did.
+ *
+ * Before any of that, once, when the pads are first seen: the example line
+ * draws itself by hand while the system snaps it beside it, step by step,
+ * and the pen comes to rest at its end — the intro in SnapPanes.dc.html.
+ * Under reduced motion the line is simply there and the pen already rests.
  */
-import { calm, define, hoverable, say } from '~/lib/island';
+import { calm, define, hoverable, say, whenSeen } from '~/lib/island';
 import type { Point } from '~/lib/stroke';
-import { CELL, COLUMNS, ROWS, handLine, handPath, rules, snapLine, sysPath } from '~/lib/stroke';
+import {
+  CELL,
+  COLUMNS,
+  EXAMPLE,
+  ROWS,
+  ease,
+  handLine,
+  handPath,
+  onPad,
+  prefix,
+  rules,
+  snapLine,
+  sysPath,
+} from '~/lib/stroke';
+import { pad as timing } from '~/lib/tokens';
 
 const W = COLUMNS * CELL;
 const H = ROWS * CELL;
 const { xs, ys } = rules(W, H);
+
+/** The example, as the markup draws it: the same call, so the end is the same line. */
+const EXAMPLE_LINE = handLine(onPad(EXAMPLE, W, H), 2.1, CELL / 90);
+const EXAMPLE_END: Point = EXAMPLE_LINE[EXAMPLE_LINE.length - 1] ?? [W, H / 2];
 
 /** How far one arrow key moves the pen: a quarter cell, or a whole one with Shift. */
 const NUDGE = CELL / 4;
@@ -51,6 +74,10 @@ class HeroPadElement extends HTMLElement {
   #caret: Point = [CELL, H / 2];
   /** Kept for measuring the hero line; making one per call is wasteful. */
   #paper: CanvasRenderingContext2D | null = null;
+  #tip: SVGRectElement | null = null;
+  #frame = 0;
+  #later = 0;
+  #unsee: (() => void) | null = null;
 
   /**
    * §6.2: the Display line is measured to fit, and sized by its island.
@@ -113,6 +140,7 @@ class HeroPadElement extends HTMLElement {
     });
 
     this.#findPen();
+    this.#tip = this.querySelector('[data-tip]');
     this.#fitLine();
     /* Satoshi arriving changes every width, so measure again once it has. */
     document.fonts?.ready.then(() => this.#fitLine());
@@ -139,9 +167,81 @@ class HeroPadElement extends HTMLElement {
     this.#hand.addEventListener('focus', this.#near);
     this.#hand.addEventListener('blur', this.#far);
     this.#hand.addEventListener('keydown', this.#key);
+
+    this.#introduce();
+  }
+
+  /**
+   * The intro. The still in the markup is cleared at once — the sheets are
+   * still faded out at this point (`pad.sheets-delay`), so nothing is seen
+   * to vanish — and drawn again from nothing once the pads are on screen
+   * in a tab someone is looking at. Any drawing by the visitor ends it.
+   */
+  #introduce(): void {
+    if (calm()) {
+      this.#rest();
+      return;
+    }
+    this.#handInk?.setAttribute('d', '');
+    this.#sysInk?.setAttribute('d', '');
+    this.#unsee = whenSeen(
+      this,
+      () => {
+        this.#unsee = null;
+        const start = performance.now() + timing.wait;
+        const tick = (now: number): void => {
+          if (this.#strokes.length > 0) return;
+          const t = Math.max(0, Math.min(1, (now - start) / timing.draw));
+          if (t >= 1) {
+            this.#handInk?.setAttribute('d', this.#example.hand);
+            this.#sysInk?.setAttribute('d', this.#example.system);
+            delete this.dataset['intro'];
+            this.#later = window.setTimeout(() => this.#rest(), timing.rest);
+            return;
+          }
+          const line = prefix(EXAMPLE_LINE, ease(t));
+          if (line.length >= 2) {
+            const snapped = snapLine(line, xs, ys);
+            this.#handInk?.setAttribute('d', handPath(line));
+            this.#sysInk?.setAttribute('d', sysPath(snapped));
+            const head = snapped[snapped.length - 1];
+            if (head && this.#tip) {
+              const size = this.#tip.getBBox().width || CELL / 4;
+              this.#tip.setAttribute('x', String(head[0] - size / 2));
+              this.#tip.setAttribute('y', String(head[1] - size / 2));
+              this.dataset['intro'] = '';
+            }
+          }
+          this.#frame = requestAnimationFrame(tick);
+        };
+        this.#frame = requestAnimationFrame(tick);
+      },
+      0.3,
+    );
+  }
+
+  /** The intro is over, or was never played: the pen waits at the end of the line. */
+  #rest(): void {
+    if (this.#strokes.length > 0) return;
+    this.dataset['resting'] = '';
+    if (!('near' in this.dataset)) this.#placePen(EXAMPLE_END);
+  }
+
+  /**
+   * The visitor has the pen: the intro stops where it is, and the pen stops
+   * waiting at the example's end. Their line replaces the example anyway.
+   */
+  #takeOver(): void {
+    cancelAnimationFrame(this.#frame);
+    window.clearTimeout(this.#later);
+    this.#unsee?.();
+    this.#unsee = null;
+    delete this.dataset['intro'];
+    delete this.dataset['resting'];
   }
 
   disconnectedCallback(): void {
+    this.#takeOver();
     this.#hand?.removeEventListener('pointerdown', this.#down);
     this.#hand?.removeEventListener('pointermove', this.#move);
     this.#hand?.removeEventListener('pointerup', this.#up);
@@ -178,6 +278,7 @@ class HeroPadElement extends HTMLElement {
   #down = (event: PointerEvent): void => {
     if (!this.#hand) return;
     event.preventDefault();
+    this.#takeOver();
     this.#hand.setPointerCapture(event.pointerId);
     this.#drawing = true;
     this.dataset['drawing'] = '';
@@ -219,7 +320,7 @@ class HeroPadElement extends HTMLElement {
     if (this.#drawing) return;
     /* Focus keeps the pen: the keyboard is still holding it. */
     if (document.activeElement !== this.#hand) delete this.dataset['near'];
-    this.#placePen(this.#caret);
+    this.#placePen('resting' in this.dataset ? EXAMPLE_END : this.#caret);
   };
 
   /**
@@ -238,6 +339,7 @@ class HeroPadElement extends HTMLElement {
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
+      this.#takeOver();
       this.#wipe();
       return;
     }
@@ -245,6 +347,7 @@ class HeroPadElement extends HTMLElement {
     const move = by[event.key];
     if (!move) return;
     event.preventDefault();
+    this.#takeOver();
 
     this.#caret = [clamp(this.#caret[0] + move[0], W), clamp(this.#caret[1] + move[1], H)];
     this.#placePen(this.#caret);

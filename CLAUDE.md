@@ -158,16 +158,16 @@ Case-study brand colours are content, not tokens. Each entry carries `fill`, `ed
 
 **Type.** One family, Satoshi, at weights 400 and 500. Sizes run from the 390 px value to the 1440 px value, fluid in between, and keep going on the same slope to **1920 px** — the frame, which is the window width at which the design stops growing. Past 1920 only the margins grow.
 
-| Style     | Size (390 → 1440)                  | Line height                | Weight               | Tracking           | Use                                          |
-| --------- | ---------------------------------- | -------------------------- | -------------------- | ------------------ | -------------------------------------------- |
-| Display   | 44 → 220, measured to fit the line | 0.94                       | 500                  | −0.058em           | The Home hero line only. Sized by its island |
-| Title     | 36 → 88                            | 0.98                       | 500                  | −0.045em           | Page titles: note, case study, 404           |
-| Statement | 26 → 40                            | 1.1                        | 500                  | −0.03em            | Intros, card names, the email, Found         |
-| Heading   | 22 → 32                            | 1.12                       | 500                  | −0.03em            | Section headings in notes and tabs           |
-| Lead      | 19 → 24                            | 1.4                        | 400                  | 0                  | Opening paragraphs                           |
-| Text      | 17 → 18                            | 1.45 (1.6 in long reading) | 400 / 500 for names  | 0                  | Everything read; measure at most 30em        |
-| Small     | 17, chips 15                       | 1                          | 500 links, 400 years | 0                  | Navigation, links, years                     |
-| Label     | 12                                 | 16px                       | 500                  | +0.08em, uppercase | Section heads and meta. Never a sentence     |
+| Style     | Size (390 → 1440)                  | Line height                | Weight               | Tracking           | Use                                                          |
+| --------- | ---------------------------------- | -------------------------- | -------------------- | ------------------ | ------------------------------------------------------------ |
+| Display   | 44 → 220, measured to fit the line | 0.94                       | 500                  | −0.058em           | The Home hero line only. Sized by its island                 |
+| Title     | 36 → 88                            | 0.98                       | 500                  | −0.045em           | Page titles: note, case study, 404; the closing line on Home |
+| Statement | 26 → 40                            | 1.1                        | 500                  | −0.03em            | Intros, card names, the email, Found                         |
+| Heading   | 22 → 32                            | 1.12                       | 500                  | −0.03em            | Section headings in notes and tabs                           |
+| Lead      | 19 → 24                            | 1.4                        | 400                  | 0                  | Opening paragraphs                                           |
+| Text      | 17 → 18                            | 1.45 (1.6 in long reading) | 400 / 500 for names  | 0                  | Everything read; measure at most 30em                        |
+| Small     | 17, chips 15                       | 1                          | 500 links, 400 years | 0                  | Navigation, links, years                                     |
+| Label     | 12                                 | 16px                       | 500                  | +0.08em, uppercase | Section heads and meta. Never a sentence                     |
 
 Compute fluid sizes in the token build: `clamp(min, intercept + slope·vw, ceiling)` on the line through 390 → 1440 px, where the ceiling is the value that line reaches at 1920 px. The pair in the token is the design (the value at 390 and at 1440); the ceiling is not a third number to choose. A style that barely grows across the range barely grows past it (Text 17 → 18 → 18.46); one that climbs keeps climbing (Title 36 → 88 → 111.8). Do not hand-write `clamp()` in components.
 
@@ -263,19 +263,19 @@ type CardData = {
 };
 ```
 
-| Variant   | Where                                     | Shows                          | Media and behaviour                                                                                              |
-| --------- | ----------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `lead`    | A large card on Home (1 and 4 of every 4) | Title (Statement), years, line | 4:3 at every width, the full column                                                                              |
-| `feature` | A small card on Home (2 and 3 of every 4) | Title, years, line             | Square from 700px (4:3 on a phone). Poster turns into a short loop on hover or focus (and when in view on touch) |
-| `compact` | Related work at the end of a case or note | Title, line                    | Small cover or none                                                                                              |
-| `piece`   | Pieces board                              | Client, type, year             | Square. Hover says "Open"; pressing settles the cover 1.5%; click opens the viewer                               |
-| `text`    | A note shown as a card                    | Title, line, reading time      | None                                                                                                             |
+| Variant   | Where                                     | Shows                          | Media and behaviour                                                                                    |
+| --------- | ----------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `lead`    | A large card on Home (1 and 4 of every 4) | Title (Statement), years, line | 4:3 at every width, the full column                                                                    |
+| `feature` | A small card on Home (2 and 3 of every 4) | Title, years, line             | 4:3, like the large card. Poster turns into a short loop on hover or focus (and when in view on touch) |
+| `compact` | Related work at the end of a case or note | Title, line                    | Small cover or none                                                                                    |
+| `piece`   | Pieces board                              | Client, type, year             | Square. Hover says "Open"; pressing settles the cover 1.5%; click opens the viewer                     |
+| `text`    | A note shown as a card                    | Title, line, reading time      | None                                                                                                   |
 
 `Row` is the list sibling. It takes the same `CardData` and renders number, title and line, years, and an arrow. There's no image. Hover moves the arrow 3px, and the number becomes the Signal square (or the case's colours). A case card's hover square takes the case's colours too. Any collection can be shown as cards or rows without new code.
 
 Home grid (after Ramotion's work grid, Dimitar's reference, December 2026; it replaces `Home.dc.html`'s lead-and-two and the large-medium-small rows tried before it): an asymmetric, editorial two-column grid.
 
-- **≥700px:** two columns, the right one starting lower: every card spans two grid rows and the second starts on row 2, so they interleave like bricks and the reading order stays the visual order. Odd cards left, even right; 1 and 4 of every four large (4:3, the full column), 2 and 3 small (square).
+- **≥700px:** two columns, the right one starting lower: every card spans two grid rows and the second starts on row 2, so they interleave like bricks and the reading order stays the visual order. Odd cards left, even right; 1 and 4 of every four large (the full column), 2 and 3 small. Every cover is 4:3, landscape: the cards differ by width, not shape.
 - **≥1200px:** a small card is two thirds of its column, against the column's outer edge.
 - **<700px:** one column, every cover 4:3.
 

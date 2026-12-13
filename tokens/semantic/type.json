@@ -92,7 +92,7 @@
     },
     "title": {
       "$type": "typography",
-      "$description": "Page titles: a note, a case study, the 404.",
+      "$description": "Page titles: a note, a case study, the 404. Also the closing line on Home (Cta), one size up from Statement by Dimitar's choice.",
       "$value": {
         "family": "{type.family.sans}",
         "size": "{type.size.title}",

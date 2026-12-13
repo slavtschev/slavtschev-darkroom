@@ -24,8 +24,10 @@ December 2026): an asymmetric, editorial two-column grid.
   script, and the reading order, the tab order and the order down the page
   are the same thing.
 - **Sizes.** A four-beat pattern: cards 1 and 4 of every four are large
-  (`lead`, 4:3, the full column), 2 and 3 small (`feature`, square). So the
-  left column reads large, small, large… and the right small, large, small…
+  (`lead`, the full column), 2 and 3 small (`feature`). So the left column
+  reads large, small, large… and the right small, large, small… Every cover
+  is 4:3, landscape (Dimitar, December 2026): the cards differ by width, not
+  shape.
 - **Small cards from 1200px** are two thirds of their column
   (`card.width-small`) and keep to the outer edge — left in the left column,
   right in the right — so the middle of the page stays open.

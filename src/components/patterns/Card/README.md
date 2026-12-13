@@ -18,13 +18,13 @@ set larger (CLAUDE.md §7.3).
 
 ## Variants
 
-| Variant   | Where                                     | Cover                                                           |
-| --------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; a step-larger line                          |
-| `feature` | a small card on Home (2 and 3 of every 4) | square from 700px, 4:3 on a phone; a loop when pointed at       |
-| `compact` | related work at the end of a case or note | 3:2, or none                                                    |
-| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is |
-| `text`    | a note shown as a card                    | none; the reading time drops below the line                     |
+| Variant   | Where                                     | Cover                                                                   |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; a step-larger line                                  |
+| `feature` | a small card on Home (2 and 3 of every 4) | 4:3, like the large card (`card.ratio-feature`); a loop when pointed at |
+| `compact` | related work at the end of a case or note | 3:2, or none                                                            |
+| `piece`   | the Pieces board                          | a square, `card.ratio-piece`, whatever the piece's own shape is         |
+| `text`    | a note shown as a card                    | none; the reading time drops below the line                             |
 
 ## States
 
@@ -65,10 +65,12 @@ which §3.8 rules out, so they are left out; the cover's 1.4% lift
 ## The one viewport query
 
 CLAUDE.md §9 asks for container queries, and this component has one exception:
-a small card's crop. Beside a large card it is square; on a phone, where every
-card is the whole column, it takes the large card's 4:3. The card's own width
-cannot tell those apart (a phone's column is wider than a small card at
-1440px), so the page has to say. Logged in `docs/system/decisions.md`.
+a small card's crop. From 700px it takes `card.ratio-feature`; on a phone,
+where every card is the whole column, it takes the large card's. The card's own
+width cannot tell those apart (a phone's column is wider than a small card at
+1440px), so the page has to say. Today both are 4:3 (Dimitar, December 2026),
+so the query changes nothing you can see; it stays so the small cards' shape
+remains one token. Logged in `docs/system/decisions.md`.
 
 ## Open: the lead's title size
 

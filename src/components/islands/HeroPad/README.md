@@ -54,6 +54,27 @@ script that does the clearing is running: with no script the pad is a still,
 and a button that wiped nothing would be a lie. Clearing puts back the example
 the markup shipped with, which is what the pad shows at rest.
 
+## The intro
+
+Once, as the page opens — SnapPanes.dc.html's intro, in two halves:
+
+1. **The type (CSS, with or without script).** The line's two halves, the
+   note and the captions rise in on `motion.rise` — 12px, 640ms — one
+   `motion.stagger` (90ms) apart after `motion.delay`, in reading order; the
+   two sheets fade in `pad.sheets-delay` (360ms) in.
+2. **The pad (the island).** Once the pads are on screen, in a tab someone is
+   looking at, and `pad.intro-wait` (420ms) later, the example line draws
+   itself over `pad.intro-draw` (2200ms), in fast and out slow, while the
+   system snaps it step by step beside it with its Signal pen at the head
+   (`data-intro`). `pad.intro-rest` (360ms) after it ends, the pen comes to
+   rest at the end of the line (`data-resting`): the square alone with a
+   mouse, the square and "Touch and drag" on touch. It is handed over.
+
+The still in the markup is cleared the moment the island arrives — the sheets
+are still faded out then, so nothing is seen to vanish. Pressing, drawing or a
+key on the pad ends the intro where it is, and the pen stops resting. Under
+reduced motion nothing rises or draws: the line is there and the pen rests.
+
 The pen and the words beside it (**Click and drag**, or **Touch and drag** on a
 touch screen) are in the markup, hidden, and shown once the island is there —
 an element made in a script carries none of this component's styles, and a pen

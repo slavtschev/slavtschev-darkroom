@@ -71,8 +71,8 @@
     },
     "ratio-feature": {
       "$type": "raw",
-      "$value": "1 / 1",
-      "$description": "A small card on Home, from 700 up: 2 and 3 of every four. Square against the large card's 4:3, so the two sizes differ in shape as well as width and the columns never line up (Ramotion's work grid). On a phone it takes the large card's 4:3."
+      "$value": "{card.ratio-lead}",
+      "$description": "A small card on Home, from 700 up: 2 and 3 of every four. The large card's 4:3, so every case cover is landscape and in one shape; the small cards differ by width alone (Dimitar, December 2026: it was square). Kept as its own dial so the small cards can take another shape in one place."
     },
     "gap-y-cases": {
       "$type": "dimension",
@@ -556,7 +556,7 @@
     "measure": {
       "$type": "dimension",
       "$value": "{type.measure.title}",
-      "$description": "The invitation's measure, the title one: it is a line, not a paragraph."
+      "$description": "The invitation's measure, the title one: it is a line, not a paragraph, and it is set in Title."
     },
     "swap": {
       "$type": "duration",
@@ -686,6 +686,26 @@
       "$type": "dimension",
       "$value": "30px",
       "$description": "The words beside the pen, in pad units."
+    },
+    "intro-wait": {
+      "$type": "duration",
+      "$value": "420ms",
+      "$description": "The intro: from the pads being seen to the example line starting to draw (SnapPanes.dc.html)."
+    },
+    "intro-draw": {
+      "$type": "duration",
+      "$value": "2200ms",
+      "$description": "The intro: the example line drawing itself by hand, the snapped line following it step by step (SnapPanes.dc.html)."
+    },
+    "intro-rest": {
+      "$type": "duration",
+      "$value": "360ms",
+      "$description": "The intro: from the line finishing to the pen settling at its end, handed over (SnapPanes.dc.html)."
+    },
+    "sheets-delay": {
+      "$type": "duration",
+      "$value": "360ms",
+      "$description": "The intro: the two sheets fade in this long after the page opens, once the line above has begun to rise (SnapPanes.dc.html)."
     }
   },
   "three": {

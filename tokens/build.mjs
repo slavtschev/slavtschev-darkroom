@@ -456,6 +456,16 @@ export const viewer = {
   close: ${ms('viewer-close')},
 } as const;
 
+/** The Home hero's intro, in milliseconds. */
+export const pad = {
+  /** From the pads being seen to the example line starting. */
+  wait: ${ms('pad-intro-wait')},
+  /** The example line drawing itself, the snapped line following. */
+  draw: ${ms('pad-intro-draw')},
+  /** From the line finishing to the pen resting at its end. */
+  rest: ${ms('pad-intro-rest')},
+} as const;
+
 /** The closing invitation's timing, in milliseconds. */
 export const cta = {
   /** How long a word stays, whole. */

@@ -2,7 +2,7 @@
 
 The closing invitation on Home, between the notes and the footer's Contact.
 
-One sentence — "Let's design together." — in which one word changes in place:
+One sentence, set in **Title** — "Let's design together." — in which one word changes in place:
 design, build, scale, and round again. Only one word is ever legible.
 
 ## Props

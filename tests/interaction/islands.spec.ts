@@ -106,6 +106,68 @@ test.describe('CopyEmail', () => {
 });
 
 test.describe('HeroPad', () => {
+  test('the intro draws the example line, the system following, then hands over the pen', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const pads = page.locator('dm-hero-pad');
+    const hand = page.locator('[data-ink="hand"]');
+
+    /* Drawing: the system's pen is at the head of the snapped line. */
+    await expect(pads).toHaveAttribute('data-intro', '');
+    await expect(page.locator('[data-tip]')).toHaveCSS('opacity', '1');
+    const partway = (await hand.getAttribute('d'))?.length ?? 0;
+    expect(partway).toBeGreaterThan(0);
+
+    /* Drawn: the whole example, and the pen resting at its end. */
+    await expect(pads).toHaveAttribute('data-resting', '', { timeout: 6000 });
+    await expect(pads).not.toHaveAttribute('data-intro', '');
+    expect((await hand.getAttribute('d'))?.length ?? 0).toBeGreaterThan(partway);
+    await expect(page.locator('[data-pointer]')).toHaveCSS('opacity', '1');
+
+    /* The type rose in on the way. */
+    const rise = await page
+      .locator('[data-part]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(rise).toBe('hero-rise');
+  });
+
+  test('drawing during the intro takes the pen at once', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'A mouse gesture.');
+    await page.goto('/');
+    const pads = page.locator('dm-hero-pad');
+    await expect(pads).toHaveAttribute('data-intro', '');
+
+    const box = (await page.locator('[data-sheet="hand"]').boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 240, box.y + box.height / 3);
+    await page.mouse.move(box.x + 420, box.y + box.height / 2);
+    await page.mouse.up();
+
+    await expect(pads).not.toHaveAttribute('data-intro', '');
+    await page.waitForTimeout(3000);
+    await expect(pads).not.toHaveAttribute('data-resting', '');
+    await expect(page.locator('dm-hero-pad [role="status"]')).toContainText('snapped');
+  });
+
+  test('under reduced motion the line is simply there, the pen already resting', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('dm-hero-pad')).toHaveAttribute('data-resting', '');
+    expect(
+      (await page.locator('[data-ink="hand"]').getAttribute('d'))?.length ?? 0,
+    ).toBeGreaterThan(100);
+    const rise = await page
+      .locator('[data-part]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(rise).toBe('none');
+  });
+
   test('a drawn line changes both strokes, and the keyboard can draw too', async ({ page }) => {
     await page.goto('/');
     const sheet = page.locator('[data-sheet="hand"]');

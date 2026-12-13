@@ -1272,6 +1272,29 @@ Info tabs (click, arrows, Home/End, the rise). What differed, and now matches:
 Not ported, deliberately: the canvas Card's pointer-following highlight and
 darkened edges over a playing cover. Both are gradients (§3.8).
 
+## 2026-12-13 — Landscape cards, a larger closing line, the hero's intro
+
+- **Every case cover on Home is 4:3.** Dimitar: all of them horizontal, one
+  ratio. `card.ratio-feature` now points at `card.ratio-lead`, so the small
+  cards differ from the large by width alone; the stagger, the sizes and
+  the outer-edge alignment are unchanged. The token stays, so the small
+  cards can take another shape again in one place.
+- **The closing line is set in Title**, one style up from Statement, by
+  Dimitar's choice ("a bit bigger"). No new type style: Title is the next
+  one in the scale (88px against 40 at 1440). The slot still measures each
+  word in the type as set, so the swap needed no change.
+- **The hero's intro, ported from SnapPanes.dc.html.** It was in the canvas
+  and had never been built. The type rises in on `motion.rise`, in reading
+  order, in CSS, so it plays without script too; the sheets fade in after
+  it; then the island draws the example line by hand while the system snaps
+  it step by step with a Signal pen at its head, and the pen comes to rest
+  at the end, handed over. Four new tokens: `pad.intro-wait`,
+  `pad.intro-draw`, `pad.intro-rest`, `pad.sheets-delay`, all the canvas's
+  values. `prefix` and `ease` in `src/lib/stroke.ts`, written for this and
+  unused until now, are what draw it. Why this and nothing new: it is the
+  hero's own idea — hand, then system — played once, and it uses only the
+  motion the system already has.
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,

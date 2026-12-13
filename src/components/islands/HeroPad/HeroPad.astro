@@ -13,6 +13,14 @@
  * The island upgrades the pad into one that can be drawn on, and nothing
  * else: the line, the note and the captions are type, and type belongs to
  * CSS. That keeps the fallback meaningful and the tokens in charge.
+ *
+ * The intro is SnapPanes.dc.html's, in two halves. The type's half is CSS
+ * and plays with or without script: the two halves of the line, the note
+ * and the captions rise in on `motion.rise`, one `motion.stagger` apart,
+ * and the sheets fade in after them. The pad's half is the island's: the
+ * example line draws itself by hand while the system snaps it step by step
+ * beside it, its Signal pen at the head; then the pen comes to rest at the
+ * end of the line, handed over to the visitor.
  */
 import Text from '~/components/primitives/Text/Text.astro';
 import {
@@ -148,6 +156,8 @@ const crop = [
       >
         <path class="grid" d={grid} />
         <path class="stroke" data-ink="system" d={sysD} />
+        {/* The system's own pen: where the snapped line has got to, while the intro draws it. */}
+        <rect class="tip" data-tip aria-hidden="true" />
       </svg>
       <figcaption class="caption">The system</figcaption>
     </figure>
@@ -205,6 +215,8 @@ const crop = [
     }
 
     .hero :global(.note) {
+      --local-i: 2;
+
       max-width: var(--type-measure-text);
     }
 
@@ -245,7 +257,10 @@ const crop = [
       gap: var(--space-head-gap);
     }
 
+    /* The sheets fade in after the line has begun to rise: the intro, below. */
     .sheet {
+      animation: hero-show var(--motion-rise-duration) var(--motion-rise-easing)
+        var(--pad-sheets-delay) backwards;
       inline-size: 100%;
       block-size: auto;
       display: block;
@@ -387,7 +402,79 @@ const crop = [
       }
     }
 
+    /*
+     * The intro, the type's half. Each block waits 12px low and clear, then
+     * rises once, in reading order: the line, its second half, the note —
+     * then the sheets fade in — then the captions under them. The step
+     * numbers are SnapPanes's; the sheets take the gap at 3.
+     */
+    @keyframes hero-rise {
+      from {
+        opacity: 0;
+        translate: 0 var(--motion-rise-distance);
+      }
+    }
+
+    @keyframes hero-show {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .part,
+    .hero :global(.note),
+    .caption {
+      animation: hero-rise var(--motion-rise-duration) var(--motion-rise-easing) backwards;
+      animation-delay: calc(var(--local-i, 0) * var(--motion-stagger) + var(--motion-delay));
+    }
+
+    .part + .part {
+      --local-i: 1;
+    }
+
+    [data-pad='hand'] .caption {
+      --local-i: 4;
+    }
+
+    [data-pad='system'] .caption {
+      --local-i: 5;
+    }
+
+    /* The system's pen shows only while the intro draws. */
+    .tip {
+      width: var(--pad-pen);
+      height: var(--pad-pen);
+      fill: var(--color-signal);
+      opacity: 0;
+    }
+
+    .pads[data-intro] .tip {
+      opacity: 1;
+    }
+
+    /*
+     * At rest, after the intro: the pen waits at the end of the line. With a
+     * mouse it is the square alone — the words come with the cursor; on
+     * touch, where nothing hovers, it says "Touch and drag" beside it.
+     */
+    .pads[data-live][data-resting] .pointer {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .pads[data-resting]:not([data-near]) :is(.invite, .invite-text) {
+        opacity: 0;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .part,
+      .hero :global(.note),
+      .caption,
+      .sheet {
+        animation: none;
+      }
+
       .pointer,
       .invite,
       .invite-text,
