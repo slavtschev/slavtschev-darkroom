@@ -114,6 +114,7 @@ import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
   'The frames around a written body — CaseTop, CaseEnd, NoteTop, Prose — are shown on the pages themselves, not here: they need a whole entry to mean anything.',
+  'The case-study set (src/components/case: CaseBody, CasePart, CaseCopy, CasePoint, ChipList, Timeline, Recap) and the two cases’ own parts live inside their bodies, at /work/yettel and /work/storytel. Each has a README.',
 ] as const;
 
 /* The sections, shown with the seeded entries rather than invented ones. */
@@ -513,6 +514,19 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         <SystemCase caption="external ↗">
           <Chip href="https://example.com" external>
             Dribbble
+          </Chip>
+        </SystemCase>
+        <SystemCase caption="small">
+          <Chip size="small">Curiosity</Chip>
+        </SystemCase>
+        <SystemCase caption="small · kept">
+          <Chip size="small" state="kept">
+            Headline
+          </Chip>
+        </SystemCase>
+        <SystemCase caption="small · dropped">
+          <Chip size="small" state="dropped">
+            Logo
           </Chip>
         </SystemCase>
       </SystemSpecimen>

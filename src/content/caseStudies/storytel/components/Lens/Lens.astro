@@ -1,0 +1,670 @@
+---
+/**
+ * Lens — "The system": a drawn ad with the template behind it, seen through a
+ * square lens (design/HANDOFF.md §6.6).
+ *
+ * Two layers: the creative, as a viewer sees it, and on top the system that
+ * makes it — the grid and the eight fields a template exposes — cut down to
+ * the lens. Moving the lens over one of seven parts finds the question
+ * Dimitar asks of it before building a template; finding all seven brings up
+ * the last question. The seven buttons under the frame do the same, so the
+ * frame itself, which only illustrates, is hidden from assistive technology.
+ *
+ * With no script there is no lens to move: the whole system shows, and the
+ * panel lists every question.
+ */
+import Choice from '../Choice.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { layers, paletteVars, parts } from '../../content';
+
+const at = (box: readonly number[]) => ({
+  '--local-x': box[0],
+  '--local-y': box[1],
+  '--local-w': box[2],
+  '--local-h': box[3],
+});
+const box = (id: string) => layers.find((layer) => layer.id === id)!.box;
+const START = { lx: 66, ly: 38 };
+---
+
+<dm-storytel-lens class="grid" style={paletteVars} data-rv>
+  <div class="left">
+    <div
+      class="frame"
+      data-frame
+      data-start-x={START.lx}
+      data-start-y={START.ly}
+      style={{ '--local-lx': START.lx, '--local-ly': START.ly }}
+    >
+      <div class="creative" aria-hidden="true">
+        <span class="f" data-field="market" style={at(box('market'))}>
+          Market 07
+        </span>
+        <span class="f" data-field="logo" style={at(box('logo'))}>
+          Logo
+        </span>
+        <span class="f" data-field="cover" style={at(box('cover'))}>
+          <i data-bar="1"></i>
+          <i data-bar="2"></i>
+          <i data-bar="3"></i>
+          <i data-bar="4"></i>
+        </span>
+        <span class="f" data-field="title" style={at(box('title'))}>
+          This line changes in every market.
+        </span>
+        <span class="f" data-field="sub" style={at(box('sub'))}>
+          So can the cover, the button and the format.
+        </span>
+        <span class="f" data-field="cta" style={at(box('cta'))}>
+          Learn more
+        </span>
+        <span class="f" data-field="motion" style={at(box('motion'))}>
+          <i class="rail"></i>
+          <i class="progress"></i>
+          {[10, 38, 63, 90].map((x) => (
+            <i class="key" style={{ '--local-x': x }} />
+          ))}
+        </span>
+        <span class="f" data-field="format" style={at(box('format'))}>
+          16:9
+        </span>
+      </div>
+      <div class="system" aria-hidden="true">
+        {Array.from({ length: 11 }, (_, i) => (
+          <i class="line" data-axis="x" style={{ '--local-at': i + 1 }} />
+        ))}
+        {Array.from({ length: 5 }, (_, i) => (
+          <i class="line" data-axis="y" style={{ '--local-at': i + 1 }} />
+        ))}
+        {layers.map((layer) => (
+          <span class="s" data-part={layer.id} style={at(layer.box)}>
+            <b>{layer.name}</b>
+            <em>{layer.field}</em>
+          </span>
+        ))}
+      </div>
+      <span class="ring" aria-hidden="true"></span>
+    </div>
+
+    <div class="parts" role="group" aria-label="Parts of the frame">
+      {parts.map((part) => (
+        <Choice size="part" data-part={part.id}>
+          <i class="mark" aria-hidden="true" />
+          {part.name}
+        </Choice>
+      ))}
+      <span class="sep" aria-hidden="true"></span>
+      <Choice
+        size="part"
+        data-whole
+        data-on-label="Back to the lens"
+        data-off-label="Show the whole system"
+      >
+        Show the whole system
+      </Choice>
+      <button type="button" class="reset" data-reset hidden>
+        Start over
+      </button>
+    </div>
+    <p class="cap">
+      An illustrated frame, drawn for this page. Move the lens over it, or pick a part.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="phead">
+      <p class="label" data-muted>
+        Questions found
+      </p>
+      <p class="label">
+        <span data-found-count>0</span> of {parts.length}
+      </p>
+    </div>
+    <div class="dots" aria-hidden="true">
+      {parts.map((part) => (
+        <i data-dot={part.id} />
+      ))}
+    </div>
+    <VisuallyHidden as="div">
+      <span aria-live="polite" data-said></span>
+    </VisuallyHidden>
+    <div class="qbox" data-q="idle" data-on>
+      <h3 class="q">Move the lens over the frame.</h3>
+      <p class="qs">
+        Or pick a part below it. Each part hides a question I ask before I build a template.
+      </p>
+    </div>
+    {parts.map((part) => (
+      <div class="qbox" data-q={part.id}>
+        <p class="label" data-brand>
+          {part.name}
+        </p>
+        <h3 class="q">{part.question}</h3>
+      </div>
+    ))}
+    <div class="qbox last" data-q="last">
+      <p class="label" data-brand>
+        The last question
+      </p>
+      <h3 class="q">Which decisions still require a human?</h3>
+      <p class="qs">
+        What the creative should say, how it should move, and whether a version looks right. Those
+        stay with a person. The repetitive work goes to the system.
+      </p>
+    </div>
+  </div>
+</dm-storytel-lens>
+
+<script>
+  import './lens.element';
+</script>
+
+<style>
+  @layer components {
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--storytel-lens-gap);
+    }
+
+    .frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      container-type: inline-size;
+      touch-action: pan-y;
+      user-select: none;
+      background-color: var(--local-paper);
+      outline: 1px solid var(--color-line);
+    }
+
+    @media (pointer: fine) {
+      .frame {
+        cursor: none;
+      }
+    }
+
+    .creative,
+    .system {
+      position: absolute;
+      inset: 0;
+    }
+
+    .f,
+    .s {
+      position: absolute;
+      inset-block-start: calc(var(--local-y) * 1%);
+      inset-inline-start: calc(var(--local-x) * 1%);
+      display: flex;
+      align-items: center;
+      inline-size: calc(var(--local-w) * 1%);
+      block-size: calc(var(--local-h) * 1%);
+    }
+
+    /* The creative: a drawn ad in the case's colours, sized to the frame. */
+    .creative {
+      --local-cq: var(--storytel-cqw);
+    }
+
+    .f {
+      font-weight: var(--type-weight-medium);
+      color: var(--local-ink);
+    }
+
+    [data-field='market'],
+    [data-field='logo'] {
+      justify-content: center;
+      font-size: calc(1.15 * var(--local-cq));
+      letter-spacing: var(--storytel-frame-tracking);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    [data-field='market'],
+    [data-field='cta'] {
+      color: var(--local-paper);
+      background-color: var(--local-ink);
+    }
+
+    [data-field='logo'],
+    [data-field='format'] {
+      outline: calc(0.16 * var(--local-cq)) solid var(--local-ink);
+      outline-offset: calc(-0.16 * var(--local-cq));
+    }
+
+    [data-field='cover'] {
+      overflow: hidden;
+      background-color: var(--local-orange);
+    }
+
+    [data-field='cover'] i {
+      position: absolute;
+      inset-inline-start: 12%;
+      display: block;
+      block-size: 9%;
+      background-color: var(--local-ink);
+    }
+
+    [data-bar='1'] {
+      inset-block-start: 12%;
+      inline-size: 76%;
+    }
+
+    [data-bar='2'] {
+      inset-block-start: 25%;
+      inline-size: 54%;
+    }
+
+    [data-bar='3'] {
+      inset-block-start: 38%;
+      inline-size: 66%;
+    }
+
+    [data-field='cover'] [data-bar='4'] {
+      inset-block: auto 12%;
+      inline-size: 44%;
+      block-size: 3.5%;
+      opacity: 0.6;
+    }
+
+    [data-field='title'] {
+      align-items: flex-start;
+      font-size: calc(5.1 * var(--local-cq));
+      line-height: var(--storytel-frame-title-line-height);
+      letter-spacing: var(--storytel-word-tracking);
+    }
+
+    [data-field='sub'] {
+      font-size: calc(1.65 * var(--local-cq));
+      line-height: var(--storytel-frame-sub-line-height);
+      opacity: 0.72;
+    }
+
+    [data-field='cta'] {
+      justify-content: center;
+      font-size: calc(1.45 * var(--local-cq));
+      white-space: nowrap;
+    }
+
+    [data-field='motion'] i {
+      position: absolute;
+      display: block;
+    }
+
+    .rail,
+    .progress {
+      inset-block-start: 50%;
+      block-size: calc(0.3 * var(--local-cq));
+      translate: 0 -50%;
+    }
+
+    .rail {
+      inset-inline: 0;
+      background-color: var(--local-ink);
+      opacity: 0.18;
+    }
+
+    .progress {
+      inset-inline-start: 0;
+      inline-size: 38%;
+      background-color: var(--local-orange);
+    }
+
+    [data-field='motion'] .key {
+      inset-block-start: 50%;
+      inset-inline-start: calc(var(--local-x) * 1%);
+      inline-size: calc(0.9 * var(--local-cq));
+      block-size: calc(0.9 * var(--local-cq));
+      background-color: var(--local-ink);
+      translate: -50% -50%;
+      rotate: 45deg;
+    }
+
+    [data-field='format'] {
+      justify-content: center;
+      font-size: calc(1.3 * var(--local-cq));
+    }
+
+    /* The system: the template under the ad, ink ground, the grid, the fields. */
+    .system {
+      --local-lens: var(--storytel-lens);
+
+      clip-path: inset(
+        calc(var(--local-ly) * 1% - var(--local-lens))
+          calc((100 - var(--local-lx)) * 1% - var(--local-lens))
+          calc((100 - var(--local-ly)) * 1% - var(--local-lens))
+          calc(var(--local-lx) * 1% - var(--local-lens))
+      );
+      background-color: var(--local-ink);
+      transition: clip-path var(--storytel-lens-glide-duration) var(--storytel-lens-glide-easing);
+    }
+
+    .line {
+      position: absolute;
+      display: block;
+    }
+
+    .line[data-axis='x'] {
+      inset-block: 0;
+      inset-inline-start: calc(var(--local-at) * 100% / 12);
+      inline-size: 1px;
+      background-color: var(--storytel-grid-strong);
+    }
+
+    .line[data-axis='y'] {
+      inset-inline: 0;
+      inset-block-start: calc(var(--local-at) * 100% / 6);
+      block-size: 1px;
+      background-color: var(--storytel-grid-faint);
+    }
+
+    .s {
+      justify-content: center;
+      outline: calc(0.14 * var(--storytel-cqw)) dashed var(--storytel-field-line);
+      outline-offset: calc(-0.14 * var(--storytel-cqw));
+      transition:
+        background-color var(--storytel-part-duration) var(--storytel-part-easing),
+        outline-color var(--storytel-part-duration) var(--storytel-part-easing);
+    }
+
+    .s::before,
+    .s::after {
+      content: '';
+      position: absolute;
+      inline-size: calc(0.8 * var(--storytel-cqw));
+      block-size: calc(0.8 * var(--storytel-cqw));
+      background-color: var(--local-orange);
+    }
+
+    .s::before {
+      inset-block-start: calc(-0.4 * var(--storytel-cqw));
+      inset-inline-start: calc(-0.4 * var(--storytel-cqw));
+    }
+
+    .s::after {
+      inset-block-end: calc(-0.4 * var(--storytel-cqw));
+      inset-inline-end: calc(-0.4 * var(--storytel-cqw));
+    }
+
+    .s b {
+      position: absolute;
+      inset-block-start: calc(-2.4 * var(--storytel-cqw));
+      inset-inline-start: 0;
+      display: flex;
+      align-items: center;
+      block-size: calc(2 * var(--storytel-cqw));
+      padding-inline: calc(0.7 * var(--storytel-cqw));
+      font-size: calc(1 * var(--storytel-cqw));
+      font-weight: var(--type-weight-medium);
+      letter-spacing: var(--storytel-frame-tracking);
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--local-ink);
+      background-color: var(--local-orange);
+    }
+
+    .s:is([data-part='sub'], [data-part='cta']) b {
+      inset-block-start: 50%;
+      inset-inline-start: calc(100% + 0.8 * var(--storytel-cqw));
+      translate: 0 -50%;
+    }
+
+    .s em {
+      font-size: calc(1.6 * var(--storytel-cqw));
+      font-style: normal;
+      font-weight: var(--type-weight-medium);
+      color: var(--local-paper);
+      opacity: 0.88;
+    }
+
+    .s[data-on] {
+      background-color: var(--storytel-field-on);
+      outline-style: solid;
+      outline-color: var(--local-orange);
+    }
+
+    .ring {
+      position: absolute;
+      inset-block-start: calc(var(--local-ly) * 1%);
+      inset-inline-start: calc(var(--local-lx) * 1%);
+      inline-size: var(--storytel-ring);
+      block-size: var(--storytel-ring);
+      pointer-events: none;
+      outline: 2px solid var(--local-orange);
+      translate: -50% -50%;
+      transition:
+        inset-block-start var(--storytel-lens-glide-duration) var(--storytel-lens-glide-easing),
+        inset-inline-start var(--storytel-lens-glide-duration) var(--storytel-lens-glide-easing),
+        opacity var(--storytel-part-duration) var(--storytel-part-easing);
+    }
+
+    .ring::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--storytel-halo));
+      border: var(--storytel-halo) solid var(--storytel-field-on);
+    }
+
+    .frame[data-follow] .system {
+      transition: none;
+    }
+
+    .frame[data-follow] .ring {
+      transition: opacity var(--storytel-part-duration) var(--storytel-part-easing);
+    }
+
+    .frame[data-whole] .system {
+      clip-path: inset(0);
+    }
+
+    .frame[data-whole] .ring {
+      opacity: 0;
+    }
+
+    .parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+      align-items: center;
+      margin-block-start: var(--storytel-figure-gap);
+    }
+
+    .mark {
+      display: block;
+      inline-size: var(--space-inline);
+      block-size: var(--space-inline);
+      outline: var(--storytel-outline-thin) solid var(--storytel-mark-line);
+      outline-offset: calc(-1 * var(--storytel-outline-thin));
+    }
+
+    :global([data-found]) > .mark {
+      background-color: var(--local-fill);
+      outline-color: transparent;
+    }
+
+    :global([aria-pressed='true']) > .mark {
+      background-color: var(--color-accent-on);
+    }
+
+    .sep {
+      display: block;
+      inline-size: 1px;
+      block-size: var(--space-row);
+      margin-inline: var(--case-tight);
+      background-color: var(--color-line);
+    }
+
+    .reset {
+      block-size: var(--storytel-control-height);
+      padding: 0 var(--space-stack);
+      font: inherit;
+      font-size: var(--storytel-part-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      color: var(--color-ink);
+      cursor: pointer;
+      background-color: transparent;
+      border: 0;
+      outline: 1px solid var(--storytel-control-line);
+      outline-offset: calc(-1 * var(--border-width));
+    }
+
+    .reset[hidden] {
+      display: none;
+    }
+
+    @media (hover: hover) {
+      .reset:hover {
+        outline-color: var(--color-accent-ink);
+      }
+    }
+
+    .reset:focus-visible {
+      outline: 2px solid var(--color-accent-edge);
+      outline-offset: var(--storytel-focus-offset);
+    }
+
+    .cap {
+      margin: var(--space-stack) 0 0;
+      font-size: var(--case-caption-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-figure-gap);
+    }
+
+    .phead {
+      display: flex;
+      gap: var(--space-stack);
+      align-items: baseline;
+      justify-content: space-between;
+      padding-block-end: var(--space-inset);
+      border-block-end: var(--border-hairline);
+    }
+
+    .label {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    .label[data-muted] {
+      color: var(--color-muted);
+    }
+
+    .label[data-brand] {
+      color: var(--color-accent-ink);
+    }
+
+    .dots {
+      display: flex;
+      gap: var(--case-tight);
+    }
+
+    .dots i {
+      display: block;
+      flex: 1 1 0;
+      block-size: var(--storytel-dot);
+      background-color: var(--color-line);
+      transition: background-color var(--storytel-dot-change-duration)
+        var(--storytel-dot-change-easing);
+    }
+
+    .dots i[data-found] {
+      background-color: var(--local-fill);
+    }
+
+    .qbox {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-inset);
+    }
+
+    .qbox[data-on] {
+      display: flex;
+      animation: storytel-in var(--storytel-rise-duration) var(--storytel-rise-easing) both;
+    }
+
+    .qbox[data-q='idle'] {
+      animation: none;
+    }
+
+    @keyframes storytel-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--storytel-rise-distance);
+      }
+    }
+
+    .q {
+      margin: 0;
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+    }
+
+    .qs {
+      margin: 0;
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      text-wrap: pretty;
+      color: var(--color-muted);
+    }
+
+    /* The last question carries the case top's short brand rule on its hairline. */
+    .last {
+      position: relative;
+      margin-block-start: var(--space-inline);
+      padding-block-start: var(--space-stack);
+      border-block-start: var(--border-hairline);
+    }
+
+    .last::before {
+      content: '';
+      position: absolute;
+      inset-block-start: calc(-1 * var(--border-width));
+      inset-inline-start: 0;
+      inline-size: var(--rule-accent-width);
+      block-size: var(--rule-accent-height);
+      background-color: var(--local-fill);
+    }
+
+    @container case (width >= 59.6rem) {
+      .grid {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+        gap: var(--space-block);
+        align-items: start;
+      }
+    }
+
+    @media (scripting: none) {
+      .system {
+        clip-path: none;
+      }
+
+      .ring,
+      .parts,
+      .cap,
+      .phead,
+      .dots,
+      .qbox[data-q='idle'] {
+        display: none;
+      }
+
+      .qbox,
+      .qbox[data-q='idle'] + .qbox {
+        display: flex;
+      }
+    }
+  }
+</style>

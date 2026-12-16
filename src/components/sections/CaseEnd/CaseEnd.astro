@@ -12,6 +12,10 @@
  *
  * Then Next: the following case study, wrapping from the last to the first.
  * Nobody types it (CLAUDE.md §8).
+ *
+ * A case study whose body already closes on what it taught passes
+ * `learned="hide"`, and the list is not rendered: Next follows the body
+ * straight on, at `space.section-close`.
  */
 import Section from '~/components/sections/Section/Section.astro';
 import Text from '~/components/primitives/Text/Text.astro';
@@ -29,44 +33,48 @@ interface Props {
   current: CaseStudy;
   next?: CaseStudy | undefined;
   accent: Accent;
+  /** `hide` leaves out the list of lessons; Next then opens the end. */
+  learned?: 'show' | 'hide';
 }
 
-const { all, current, next, accent } = Astro.props;
+const { all, current, next, accent, learned = 'show' } = Astro.props;
 
 const here = all.findIndex((entry) => entry.data.slug === current.data.slug);
 const nextIndex = next ? all.findIndex((entry) => entry.data.slug === next.data.slug) : -1;
 const nextAccent = next ? accentFor(next) : undefined;
 ---
 
-<Section
-  id="case-lessons"
-  label="What it taught me"
-  note={`${all.length} case ${all.length === 1 ? 'study' : 'studies'}, in order`}
-  accent={accent}
->
-  <ol class="lessons">
-    {all.map((entry, index) => {
-      const current = index === here;
-      return (
-        <li class="lesson" data-current={current ? '' : undefined} data-rv>
-          <span class="mark">
-            {current ? (
-              <Square size="mark" state="on" place="inline" accent={accent} />
-            ) : (
-              <Text as="span" variant="label" tone="muted">
-                {indexLabel(index + 1)}
-              </Text>
-            )}
-          </span>
-          <Text as="span" variant="statement" tone={current ? 'ink' : 'muted'} class="words">
-            {entry.data.lesson}
-            {current && <VisuallyHidden as="span"> (this case study)</VisuallyHidden>}
-          </Text>
-        </li>
-      );
-    })}
-  </ol>
-</Section>
+{learned === 'show' && (
+  <Section
+    id="case-lessons"
+    label="What it taught me"
+    note={`${all.length} case ${all.length === 1 ? 'study' : 'studies'}, in order`}
+    accent={accent}
+  >
+    <ol class="lessons">
+      {all.map((entry, index) => {
+        const current = index === here;
+        return (
+          <li class="lesson" data-current={current ? '' : undefined} data-rv>
+            <span class="mark">
+              {current ? (
+                <Square size="mark" state="on" place="inline" accent={accent} />
+              ) : (
+                <Text as="span" variant="label" tone="muted">
+                  {indexLabel(index + 1)}
+                </Text>
+              )}
+            </span>
+            <Text as="span" variant="statement" tone={current ? 'ink' : 'muted'} class="words">
+              {entry.data.lesson}
+              {current && <VisuallyHidden as="span"> (this case study)</VisuallyHidden>}
+            </Text>
+          </li>
+        );
+      })}
+    </ol>
+  </Section>
+)}
 
 {next && nextAccent && (
   <Section
@@ -74,7 +82,7 @@ const nextAccent = next ? accentFor(next) : undefined;
     label="Next"
     note={`${indexLabel(nextIndex + 1)} / ${indexLabel(all.length)}`}
     accent={nextAccent}
-    continues
+    continues={learned === 'show' ? true : 'closely'}
   >
     <Row data={caseStudyToCard(next, { index: nextIndex + 1 })} as="h3" />
   </Section>

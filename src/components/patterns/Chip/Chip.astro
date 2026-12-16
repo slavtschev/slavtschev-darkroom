@@ -15,9 +15,17 @@ interface Props {
   /** Marks the one chip that is on, in a set that can be chosen from. */
   selected?: boolean;
   external?: boolean;
+  /** `small` for a dense set beside other small type: a stage's legend, a list of traits. */
+  size?: 'default' | 'small';
+  /**
+   * For a set that says which of a fixed list something has: `kept` is drawn
+   * in ink, `dropped` is muted and struck through. Say which in the words too
+   * (a visually hidden ", kept"), since a strike-through is not read aloud.
+   */
+  state?: 'kept' | 'dropped' | undefined;
 }
 
-const { href, mark, selected = false, external = false } = Astro.props;
+const { href, mark, selected = false, external = false, size = 'default', state } = Astro.props;
 const Tag = href ? 'a' : 'span';
 ---
 
@@ -25,6 +33,8 @@ const Tag = href ? 'a' : 'span';
   class="chip"
   href={href}
   data-selected={selected ? '' : undefined}
+  data-size={size}
+  data-state={state}
   aria-current={selected && href ? 'true' : undefined}
   target={external ? '_blank' : undefined}
   rel={external ? 'noreferrer' : undefined}
@@ -51,6 +61,20 @@ const Tag = href ? 'a' : 'span';
       color: inherit;
       white-space: nowrap;
       border: var(--chip-border);
+    }
+
+    .chip[data-size='small'] {
+      font-size: var(--chip-small-size);
+    }
+
+    .chip[data-state='kept'] {
+      color: var(--color-ink);
+      border-color: var(--color-ink);
+    }
+
+    .chip[data-state='dropped'] {
+      color: var(--color-muted);
+      text-decoration-line: line-through;
     }
 
     /* The selected one is the only one marked, and it is marked by ink. */

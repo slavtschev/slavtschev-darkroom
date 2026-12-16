@@ -1,0 +1,407 @@
+---
+/**
+ * Tv — "Launching TV in summer": the always-on campaign, as four kinds of
+ * creative to switch between (design/HANDOFF.md §5.5).
+ *
+ * Four tiles, one always chosen; under them, what that kind was for, then its
+ * ads. The chosen tile takes the case's fill, which is the one place on the
+ * page the brand fills a control.
+ *
+ * Every panel is in the page, and the island shows one. With no script there
+ * is nothing to switch with, so the tiles step aside and all four panels are
+ * shown one after another, each with its own name.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { tv } from '../../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  id?: string;
+}
+
+const { label, note, id = 'yettel-tv' } = Astro.props;
+
+/** Twice the width it is shown at, for sharp screens, but never past the file's own. */
+const widthsFor = (shown: number, src: ImageMetadata) => [shown, Math.min(shown * 2, src.width)];
+---
+
+<CasePart name="tv" id={id} label={label} note={note}>
+  <slot />
+
+  <dm-yettel-tv class="block">
+    <div class="tabs" role="group" aria-label="Creative types" data-rv>
+      {tv.tabs.map((tab, i) => (
+        <button type="button" class="tile" data-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="top">
+            <span class="mark" aria-hidden="true" />
+            {tab.top}
+          </span>
+          <span class="title">{tab.title}</span>
+        </button>
+      ))}
+    </div>
+
+    <VisuallyHidden as="div">
+      <span aria-live="polite" data-said></span>
+    </VisuallyHidden>
+
+    <div class="panels" data-rv>
+      {tv.tabs.map((tab, i) => (
+        <div class="panel" data-panel={i} hidden={i !== 0}>
+          <p class="name">
+            {tab.top} · {tab.title}
+          </p>
+          <CaseCopy kind="text" measure="body" class="lede">
+            {tab.body}
+          </CaseCopy>
+
+          <div class="content">
+            {i === 0 && (
+              <ul class="uses">
+                {tv.uses.map((use) => (
+                  <li class="use">
+                    <Image
+                      class="picture"
+                      src={use.src}
+                      alt={use.alt}
+                      lang="bg"
+                      widths={widthsFor(240, use.src)}
+                      sizes="(width < 720px) 45vw, 240px"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="words">
+                      <span class="use-title">{use.title}</span>
+                      <span class="use-caption">{use.caption}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {i === 1 && (
+              <>
+                <div class="row">
+                  {tv.price.ads.map((ad) => (
+                    <Image
+                      class="picture price"
+                      src={ad.src}
+                      alt={ad.alt}
+                      lang="bg"
+                      widths={widthsFor(240, ad.src)}
+                      sizes="240px"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))}
+                </div>
+                <CaseCopy kind="note" measure="note" class="note">
+                  {tv.price.note}
+                </CaseCopy>
+              </>
+            )}
+
+            {i === 2 && (
+              <>
+                {/*
+                  A strip that scrolls sideways has to take focus, or a
+                  keyboard cannot scroll it (axe: scrollable-region-focusable).
+                */}
+                {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
+                <div
+                  class="strip"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Content ads, scrolling sideways"
+                >
+                  {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+                  <div class="strip-row">
+                    {tv.content.ads.map((ad) => (
+                      <Image
+                        class="picture tall"
+                        src={ad.src}
+                        alt={ad.alt}
+                        lang="bg"
+                        widths={widthsFor(180, ad.src)}
+                        sizes="180px"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
+                </div>
+                <CaseCopy kind="note" measure="note" class="note">
+                  {tv.content.note}
+                </CaseCopy>
+              </>
+            )}
+
+            {i === 3 && (
+              <>
+                <div class="row">
+                  {tv.reengage.ads.map((ad, n) => (
+                    <Image
+                      class="picture"
+                      src={ad.src}
+                      alt={ad.alt}
+                      lang={n === 0 ? 'bg' : undefined}
+                      widths={widthsFor(ad.width, ad.src)}
+                      sizes={`${ad.width}px`}
+                      loading="lazy"
+                      decoding="async"
+                      data-width={ad.width}
+                    />
+                  ))}
+                </div>
+                <CaseCopy kind="note" measure="note" class="note">
+                  {tv.reengage.note}
+                </CaseCopy>
+              </>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </dm-yettel-tv>
+</CasePart>
+
+<script>
+  import './tv.element';
+</script>
+
+<style>
+  @layer components {
+    .block {
+      display: block;
+      margin-block-start: var(--case-block-gap-top);
+    }
+
+    /* ---------------------------------------------------------- tiles -- */
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-inline);
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--yettel-tile-gap);
+      justify-content: space-between;
+      min-block-size: var(--case-tab-min-height);
+      padding: var(--yettel-tile-inset);
+      font: inherit;
+      color: var(--color-ink);
+      text-align: start;
+      cursor: pointer;
+      background-color: transparent;
+      border: var(--border-hairline);
+      transition:
+        background-color var(--motion-quick-duration) var(--motion-quick-easing),
+        border-color var(--motion-quick-duration) var(--motion-quick-easing),
+        color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .top {
+      display: flex;
+      gap: var(--space-inline);
+      align-items: center;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    .mark {
+      flex: none;
+      inline-size: var(--yettel-pick-mark);
+      block-size: var(--yettel-pick-mark);
+      border: var(--border-width) solid var(--color-muted);
+    }
+
+    .title {
+      font-size: var(--case-tile-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tile-line-height);
+      letter-spacing: var(--case-tracking);
+    }
+
+    .tile[aria-pressed='true'] {
+      color: var(--color-accent-on);
+      background-color: var(--local-fill);
+      border-color: var(--local-fill);
+    }
+
+    .tile[aria-pressed='true'] .top {
+      color: var(--color-accent-on);
+    }
+
+    .tile[aria-pressed='true'] .mark {
+      background-color: var(--color-accent-on);
+      border-color: var(--color-accent-on);
+    }
+
+    @media (hover: hover) {
+      .tile:not([aria-pressed='true']):hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    /* --------------------------------------------------------- panels -- */
+
+    .panel :global(.lede) {
+      margin-block-start: var(--space-row);
+    }
+
+    .name {
+      display: none;
+    }
+
+    .content {
+      margin-block-start: var(--case-panel-gap);
+    }
+
+    .picture {
+      display: block;
+      max-inline-size: 100%;
+      block-size: auto;
+      background-color: var(--color-raised);
+    }
+
+    .uses {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--yettel-use-min), 1fr));
+      gap: var(--case-panel-gap) var(--yettel-use-gap-x);
+      align-items: start;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .use {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inset);
+      min-inline-size: 0;
+    }
+
+    .use .picture {
+      inline-size: 100%;
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-caption-gap);
+    }
+
+    .use-title {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    .use-caption {
+      font-size: var(--yettel-caption-wide-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-stack);
+      align-items: flex-end;
+    }
+
+    .price {
+      inline-size: var(--yettel-price-width);
+    }
+
+    .row [data-width='300'] {
+      inline-size: var(--yettel-reengage-300);
+    }
+
+    .row [data-width='150'] {
+      inline-size: var(--yettel-reengage-150);
+    }
+
+    .row [data-width='485'] {
+      inline-size: var(--yettel-reengage-485);
+    }
+
+    .row [data-width='160'] {
+      inline-size: var(--yettel-reengage-160);
+    }
+
+    .strip {
+      padding-block-end: var(--yettel-scroll-room);
+      overflow-x: auto;
+    }
+
+    .strip-row {
+      display: flex;
+      gap: var(--space-stack);
+      inline-size: max-content;
+    }
+
+    .tall {
+      flex: none;
+      inline-size: var(--yettel-strip-width);
+    }
+
+    .panel :global(.note) {
+      margin-block-start: var(--space-stack);
+    }
+
+    /* With no script: every panel, each with its own name, and no tiles. */
+    @media (scripting: none) {
+      .tabs {
+        display: none;
+      }
+
+      .panel[hidden] {
+        display: block;
+      }
+
+      .panel + .panel {
+        margin-block-start: var(--case-section-gap);
+      }
+
+      .name {
+        display: block;
+        margin: 0;
+        font-family: var(--type-label-family);
+        font-size: var(--type-label-size);
+        font-weight: var(--type-label-weight);
+        line-height: var(--type-label-line-height);
+        letter-spacing: var(--type-label-tracking);
+        text-transform: var(--type-label-transform);
+        color: var(--color-muted);
+      }
+    }
+
+    @container case (width < 42rem) {
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .uses {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--yettel-use-gap-x-narrow);
+      }
+    }
+  }
+</style>

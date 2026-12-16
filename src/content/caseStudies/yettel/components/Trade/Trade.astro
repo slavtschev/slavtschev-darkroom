@@ -1,0 +1,563 @@
+---
+/**
+ * Trade — "New phone. Same template. 9 formats."
+ *
+ * One template, played through its nine formats for two phone campaigns. The
+ * stage draws the ad box the way a layout tool does — an outline, four corner
+ * handles, the width under it and the height beside it — fitted to the stage,
+ * and the box glides to each next size while the ad inside it fades across
+ * (design/HANDOFF.md §5.4). Beside it, the phone, the format, and which parts
+ * of the ad that size kept.
+ *
+ * The fitting is the stylesheet's: the box is the format's shape at the
+ * largest scale the stage allows, worked out with container units, so the
+ * first format is right before any script runs and a resize needs none. The
+ * island changes the format, the phone and the chips, plays the formats in
+ * turn while the stage is in view, and adds the Pause button for that.
+ */
+import { Image } from 'astro:assets';
+import Chip from '~/components/patterns/Chip/Chip.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import { formats, phones, slots } from '../../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  id?: string;
+}
+
+const { label, note, id = 'yettel-trade' } = Astro.props;
+
+const first = formats[0];
+const keeps = phones[0].keeps[0] as readonly string[];
+
+/** A format's glyph: its shape, with the longer side at full length. */
+const glyph = (w: number, h: number) =>
+  w >= h ? { gw: 1, gh: Math.max(h / w, 0.12) } : { gw: Math.max(w / h, 0.12), gh: 1 };
+
+const groups = [
+  {
+    name: 'Facebook',
+    formats: formats.map((f, i) => ({ ...f, i })).filter((f) => f.platform === 'Facebook'),
+  },
+  {
+    name: 'Google Display Network',
+    formats: formats.map((f, i) => ({ ...f, i })).filter((f) => f.platform !== 'Facebook'),
+  },
+];
+
+const data = JSON.stringify({
+  formats,
+  phones: phones.map((p) => ({ name: p.name, keeps: p.keeps })),
+});
+---
+
+<CasePart name="trade" id={id} label={label} note={note}>
+  <slot />
+
+  <dm-yettel-trade class="block" data-rv data-set={data}>
+    <div class="show">
+      <div class="stage" data-stage>
+        <div class="top">
+          <p class="meta" data-meta>
+            {first.platform} · {first.name} · {first.w}×{first.h}
+          </p>
+          <button type="button" class="play" data-play hidden aria-label="Pause the rotation">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="pause">
+              <rect x="5" y="4" width="5" height="16"></rect>
+              <rect x="14" y="4" width="5" height="16"></rect>
+            </svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="play">
+              <path d="M6 4l14 8-14 8z"></path>
+            </svg>
+            <span data-play-word>Pause</span>
+          </button>
+        </div>
+
+        <div class="box" data-box style={`--local-w: ${first.w}; --local-h: ${first.h}`}>
+          <div class="ads">
+            {phones.map((phone, p) =>
+              phone.ads.map((src, f) => (
+                <Image
+                  class="ad"
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  data-phone={p}
+                  data-format={f}
+                  data-on={p === 0 && f === 0 ? '' : undefined}
+                />
+              )),
+            )}
+            <span
+              class="named"
+              role="img"
+              aria-label={`${phones[0].name} ad, ${first.platform} ${first.name}, ${first.w}×${first.h}`}
+              data-named
+            ></span>
+          </div>
+          <span class="handle" data-corner="start-start" aria-hidden="true"></span>
+          <span class="handle" data-corner="start-end" aria-hidden="true"></span>
+          <span class="handle" data-corner="end-start" aria-hidden="true"></span>
+          <span class="handle" data-corner="end-end" aria-hidden="true"></span>
+          <span class="tick" data-axis="w" aria-hidden="true" data-tick-w>
+            {first.w}
+          </span>
+          <span class="tick" data-axis="h" aria-hidden="true" data-tick-h>
+            {first.h}
+          </span>
+        </div>
+      </div>
+      <CaseCopy kind="note" measure="note" class="stage-note">
+        Two of the many campaigns, shown in full: iPhone 13 5G and Realme GT Neo 3 5G. What each
+        size keeps is read from the final ads.
+      </CaseCopy>
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <p class="head">Phone</p>
+        <div role="group" aria-label="Phone">
+          {phones.map((phone, p) => (
+            <button
+              type="button"
+              class="phone"
+              data-phone={p}
+              aria-pressed={p === 0 ? 'true' : 'false'}
+            >
+              <span class="mark" aria-hidden="true" />
+              <span class="title">{phone.name}</span>
+              <span class="sub" lang="bg">
+                {phone.offer}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="head">Format</p>
+        {groups.map((group) => (
+          <>
+            <p class="platform">{group.name}</p>
+            <div class="formats" role="group" aria-label={`${group.name} formats`}>
+              {group.formats.map((f) => {
+                const g = glyph(f.w, f.h);
+                return (
+                  <button
+                    type="button"
+                    class="format"
+                    data-format={f.i}
+                    aria-pressed={f.i === 0 ? 'true' : 'false'}
+                    aria-label={`${f.name}, ${f.w} by ${f.h}`}
+                  >
+                    <span class="glyph-box" aria-hidden="true">
+                      <span
+                        class="glyph"
+                        style={`--local-gw: ${g.gw.toFixed(3)}; --local-gh: ${g.gh.toFixed(3)}`}
+                      />
+                    </span>
+                    <span class="size" aria-hidden="true">
+                      {f.w}×{f.h}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ))}
+      </div>
+
+      <div class="group">
+        <p class="head">What this size keeps</p>
+        <ul class="keeps">
+          {slots.map((slot) => {
+            const kept = keeps.includes(slot);
+            return (
+              <li data-slot={slot}>
+                <Chip size="small" state={kept ? 'kept' : 'dropped'}>
+                  {slot}
+                  <VisuallyHidden as="span">{kept ? ', kept' : ', left out'}</VisuallyHidden>
+                </Chip>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  </dm-yettel-trade>
+</CasePart>
+
+<script>
+  import './trade.element';
+</script>
+
+<style>
+  @layer components {
+    .block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--case-block-gap-top) var(--grid-gutter);
+      align-items: start;
+      margin-block-start: var(--case-block-gap-top);
+    }
+
+    .show,
+    .controls {
+      min-inline-size: 0;
+    }
+
+    .show :global(.stage-note) {
+      margin-block-start: var(--space-stack);
+    }
+
+    /* ---------------------------------------------------------- stage -- */
+
+    .stage {
+      --local-side: var(--yettel-trade-side);
+
+      position: relative;
+      container: trade / size;
+      block-size: var(--yettel-trade-stage-height);
+      overflow: hidden;
+      background-color: var(--color-raised);
+      background-image: var(--yettel-stage-dots);
+      background-size: var(--yettel-stage-dots-step) var(--yettel-stage-dots-step);
+      border: var(--border-hairline);
+    }
+
+    .top {
+      position: absolute;
+      inset-block-start: var(--yettel-stage-inset-y);
+      inset-inline: var(--yettel-stage-inset-x);
+      z-index: var(--z-raised);
+      display: flex;
+      gap: var(--space-stack);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meta {
+      min-inline-size: 0;
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted);
+    }
+
+    .play {
+      display: inline-flex;
+      flex: none;
+      gap: var(--space-inline);
+      align-items: center;
+      min-block-size: var(--chip-height);
+      padding: 0 var(--space-inset);
+      font-family: inherit;
+      font-size: var(--case-sub-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      color: var(--color-ink);
+      cursor: pointer;
+      background-color: var(--color-surface);
+      border: var(--border-hairline);
+    }
+
+    .play[hidden] {
+      display: none;
+    }
+
+    .icon {
+      inline-size: var(--space-inset);
+      block-size: var(--space-inset);
+      fill: currentcolor;
+    }
+
+    .play[data-playing] [data-icon='play'],
+    .play:not([data-playing]) [data-icon='pause'] {
+      display: none;
+    }
+
+    /*
+     * The box is the format's shape at the largest scale that fits between
+     * the side space and the meta line above, the readout below.
+     */
+    .box {
+      --local-wait: var(--yettel-fade-wait-short);
+      --local-room-w: calc(100cqw - 2 * var(--local-side));
+      --local-room-h: calc(100cqh - var(--yettel-trade-top) - var(--yettel-trade-bottom));
+      --local-scale: min(
+        var(--local-room-w) / var(--local-w),
+        var(--local-room-h) / var(--local-h)
+      );
+
+      position: absolute;
+      inset-block-start: calc(var(--yettel-trade-top) + var(--local-room-h) / 2);
+      inset-inline-start: 50%;
+      inline-size: calc(var(--local-w) * var(--local-scale));
+      block-size: calc(var(--local-h) * var(--local-scale));
+      background-color: var(--local-fill);
+      outline: var(--border-width) solid var(--color-accent-edge);
+      outline-offset: var(--yettel-outline-offset);
+      translate: -50% -50%;
+      transition:
+        inline-size var(--yettel-glide-duration) var(--yettel-glide-easing),
+        block-size var(--yettel-glide-duration) var(--yettel-glide-easing);
+    }
+
+    .ads {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .ad {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity var(--yettel-fade-out) var(--yettel-fade-easing);
+    }
+
+    .ad[data-on] {
+      opacity: 1;
+      transition: opacity var(--yettel-fade-in) var(--yettel-fade-easing) var(--local-wait);
+    }
+
+    .named {
+      position: absolute;
+      inset: 0;
+    }
+
+    .handle {
+      position: absolute;
+      inline-size: var(--yettel-handle);
+      block-size: var(--yettel-handle);
+      background-color: var(--color-raised);
+      border: var(--border-width) solid var(--color-accent-edge);
+    }
+
+    .handle[data-corner^='start'] {
+      inset-block-start: var(--yettel-handle-offset);
+    }
+
+    .handle[data-corner^='end'] {
+      inset-block-end: var(--yettel-handle-offset);
+    }
+
+    .handle[data-corner$='-start'] {
+      inset-inline-start: var(--yettel-handle-offset);
+    }
+
+    .handle[data-corner$='-end'] {
+      inset-inline-end: var(--yettel-handle-offset);
+    }
+
+    .tick {
+      position: absolute;
+      font-size: var(--yettel-tick-size);
+      font-weight: var(--type-weight-medium);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--type-small-line-height);
+      color: var(--color-accent-edge);
+    }
+
+    .tick[data-axis='w'] {
+      inset-block-start: calc(100% + var(--yettel-tick-offset));
+      inset-inline: 0;
+      text-align: center;
+    }
+
+    /*
+     * Physical sides: a logical inset follows the element's own writing mode,
+     * and this one is vertical, so "inline start" would be its top.
+     */
+    .tick[data-axis='h'] {
+      inset: 0 auto 0 calc(100% + var(--yettel-tick-offset));
+      display: flex;
+      align-items: center;
+      writing-mode: vertical-rl;
+    }
+
+    @container trade (width < 32.5rem) {
+      .box {
+        --local-side: var(--yettel-trade-side-narrow);
+      }
+    }
+
+    /* ------------------------------------------------------- controls -- */
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--yettel-group-gap);
+    }
+
+    .head {
+      margin: 0;
+      padding-block-end: var(--space-head-gap);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+      border-block-end: var(--border-hairline);
+    }
+
+    .phone {
+      display: grid;
+      grid-template-columns: var(--yettel-pick-mark) minmax(0, 1fr);
+      gap: var(--case-tight) var(--space-inset);
+      align-items: baseline;
+      inline-size: 100%;
+      padding: var(--case-option-top) 0 var(--space-stack);
+      font: inherit;
+      color: var(--color-muted);
+      text-align: start;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      border-block-end: var(--border-hairline);
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .phone[aria-pressed='true'] {
+      color: var(--color-ink);
+    }
+
+    .phone .mark {
+      inline-size: var(--yettel-pick-mark);
+      block-size: var(--yettel-pick-mark);
+      border: var(--border-width) solid var(--color-muted);
+    }
+
+    .phone[aria-pressed='true'] .mark {
+      background-color: var(--local-fill);
+      border-color: var(--color-accent-edge);
+    }
+
+    .title {
+      font-size: var(--case-option-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tight-line-height);
+      letter-spacing: var(--case-tracking);
+    }
+
+    .sub,
+    .platform {
+      font-size: var(--case-sub-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-small-line-height);
+      color: var(--color-muted);
+    }
+
+    .sub {
+      grid-column: 2;
+      font-feature-settings: var(--yettel-bg-forms);
+    }
+
+    .platform {
+      margin: var(--space-inset) 0 var(--space-inline);
+    }
+
+    .platform + .formats + .platform {
+      margin-block-start: var(--space-stack);
+    }
+
+    .formats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-inline);
+    }
+
+    .format {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inline);
+      align-items: center;
+      padding: var(--space-inset) var(--yettel-format-inset) var(--yettel-format-bottom);
+      font: inherit;
+      color: var(--color-ink);
+      cursor: pointer;
+      background: none;
+      border: var(--border-hairline);
+      transition: border-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .format[aria-pressed='true'] {
+      border-color: var(--color-accent-edge);
+    }
+
+    @media (hover: hover) {
+      .phone:hover {
+        color: var(--color-ink);
+      }
+
+      .format:not([aria-pressed='true']):hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    .glyph-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 100%;
+      block-size: var(--yettel-glyph-box);
+    }
+
+    .glyph {
+      display: block;
+      inline-size: calc(var(--yettel-glyph) * var(--local-gw));
+      block-size: calc(var(--yettel-glyph) * var(--local-gh));
+      background-color: var(--color-muted);
+      transition: background-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .format[aria-pressed='true'] .glyph {
+      background-color: var(--color-accent-edge);
+    }
+
+    .size {
+      font-size: var(--type-label-size);
+      font-weight: var(--type-weight-medium);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--type-label-line-height);
+    }
+
+    .keeps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+      margin: var(--space-stack) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @container case (width < 42rem) {
+      .stage {
+        --local-narrow: 1;
+
+        block-size: var(--yettel-trade-stage-height-narrow);
+      }
+    }
+
+    @container case (width >= 42rem) {
+      .block {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      }
+    }
+  }
+</style>

@@ -9,6 +9,11 @@
       "$value": 1,
       "$description": "Something lifted within its own section: a dragged square."
     },
+    "bar": {
+      "$type": "number",
+      "$value": 5,
+      "$description": "A bar that sticks inside its section (the Storytel switch): over the section’s own raised parts, under the header."
+    },
     "sticky": {
       "$type": "number",
       "$value": 10,

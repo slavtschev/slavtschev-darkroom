@@ -1,0 +1,690 @@
+---
+/**
+ * Job — "The job": three parts of it, Adapt, Localise and Repeat, as three
+ * tabs over one stage (design/HANDOFF.md §5.3, §6.2).
+ *
+ * Every panel is in the page. On a wide page the three share one grid cell,
+ * so the stage is as tall as the tallest and choosing a tab never moves what
+ * is below; on a narrower one only the open panel takes room, because the
+ * three differ too much in height to share one. A panel's parts rise in when
+ * it is opened, not when the page first shows it.
+ *
+ * With no script there is nothing to switch with, so the tabs step aside and
+ * all three panels are shown one after another, each under its own name.
+ */
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import Choice from '../Choice.astro';
+import Poster from '../Poster.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { adaptRows, fit, jobPanels, jobs, ladder, languages, paletteVars } from '../../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  id?: string;
+}
+
+const { label, note, id = 'storytel-job' } = Astro.props;
+const { adapt, localise, repeat } = jobPanels;
+const master = languages[0];
+const panels = [adapt, localise, repeat];
+---
+
+<CasePart name="job" id={id} label={label} note={note}>
+  <slot />
+
+  <dm-storytel-job class="block" style={paletteVars}>
+    <div class="tabs" role="group" aria-label="Three parts of the job" data-rv>
+      {jobs.map((job, i) => (
+        <Choice size="tab" pressed={i === 0} data-tab={i}>
+          <span class="tab-title">{job.title}</span>
+          <span class="tab-sub">{job.sub}</span>
+        </Choice>
+      ))}
+    </div>
+
+    <VisuallyHidden as="div">
+      <span aria-live="polite" data-said></span>
+    </VisuallyHidden>
+
+    <div class="stage" data-rv>
+      {panels.map((panel, i) => (
+        <div class="panel" data-panel={i} data-on={i === 0 ? '' : undefined}>
+          <p class="name">
+            {jobs[i]!.title} · {jobs[i]!.sub}
+          </p>
+          <div class="head">
+            <div>
+              <h3 class="heading rise">{panel.heading}</h3>
+              <p class="text rise" style={{ '--local-lag': 1 }}>
+                {panel.text}
+              </p>
+            </div>
+            <dl class="list rise" style={{ '--local-lag': 2 }}>
+              {panel.list.map(([term, value]) => (
+                <div class="row">
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {i === 0 && (
+            <div
+              class="figure rise"
+              style={{ '--local-lag': 3 }}
+              role="img"
+              aria-label={adapt.figure}
+            >
+              <div class="adapt" aria-hidden="true">
+                <div class="frame" data-master>
+                  <span class="box">
+                    <Poster look="master" size={17} code={master.code} />
+                  </span>
+                  <p class="cap">
+                    <b>Master</b>
+                    <span>From the creative team</span>
+                  </p>
+                </div>
+                <svg class="arrow" viewBox="0 0 36 16" fill="none" stroke="currentColor">
+                  <path d="M0 8h34" />
+                  <path d="M28 2l6 6-6 6" />
+                </svg>
+                <div class="frames">
+                  {adaptRows.map((row, r) => (
+                    <div class="frow" data-row={r}>
+                      {row.map((format) => (
+                        <div class="frame" style={{ '--local-r': format.r }}>
+                          <span class="box">
+                            <Poster look={format.look} size={format.word} />
+                          </span>
+                          <p class="cap">
+                            <b>{format.ratio}</b>
+                            <span>{format.place}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {i === 1 && (
+            <div
+              class="figure rise"
+              style={{ '--local-lag': 3 }}
+              role="img"
+              aria-label={localise.figure}
+            >
+              <div class="localise" aria-hidden="true">
+                <div class="group">
+                  <span class="box" data-mbox>
+                    <Poster look="master" size={17} code={master.code} />
+                  </span>
+                  <p class="cap">
+                    <b>Master</b>
+                    <span>English</span>
+                  </p>
+                </div>
+                <svg class="arrow" viewBox="0 0 36 16" fill="none" stroke="currentColor">
+                  <path d="M0 8h34" />
+                  <path d="M28 2l6 6-6 6" />
+                </svg>
+                <div class="group">
+                  <div class="tiles">
+                    {languages.map((language) => (
+                      <span class="box" data-tile>
+                        <Poster
+                          look="master"
+                          word={language.word}
+                          lang={language.lang}
+                          size={fit(17, 56, language.word)}
+                          code={language.code}
+                        />
+                      </span>
+                    ))}
+                  </div>
+                  <p class="cap">
+                    <b>12 languages</b>
+                    <span>Same layout in each</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {i === 2 && (
+            <div class="low rise" style={{ '--local-lag': 3 }}>
+              <div role="img" aria-label={repeat.figure}>
+                <div class="ladder" aria-hidden="true">
+                  {ladder.map((campaign) => (
+                    <div class="rung">
+                      <span class="rung-name">{campaign.name}</span>
+                      {Array.from({ length: 10 }, (_, step) => (
+                        <i
+                          class="step"
+                          data-improved={
+                            (campaign.improved as readonly number[]).includes(step) ? '' : undefined
+                          }
+                          data-bottleneck={campaign.bottleneck === step ? '' : undefined}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <div class="key" aria-hidden="true">
+                  {repeat.key.map((words, k) => (
+                    <span>
+                      <i class="step" data-key={k} />
+                      {words}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div class="note-box">
+                <p class="lead">{repeat.lead}</p>
+                <p class="lead-text">{repeat.leadText}</p>
+              </div>
+            </div>
+          )}
+
+          <p class="note rise" style={{ '--local-lag': 3 }}>
+            {panel.note}
+          </p>
+        </div>
+      ))}
+    </div>
+  </dm-storytel-job>
+</CasePart>
+
+<script>
+  import './job.element';
+</script>
+
+<style>
+  @layer components {
+    .block {
+      display: block;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-inline);
+      inline-size: min(100%, var(--storytel-tabs-max));
+      margin-block-start: var(--storytel-tabs-gap);
+    }
+
+    .tab-title {
+      font-size: var(--storytel-tab-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tight-line-height);
+    }
+
+    .tab-sub {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      opacity: var(--storytel-sub-opacity);
+    }
+
+    .stage {
+      margin-block-start: var(--storytel-stage-gap);
+    }
+
+    .panel {
+      display: none;
+      min-inline-size: 0;
+    }
+
+    .panel[data-on] {
+      display: block;
+    }
+
+    /* The panel's own name, for a page with no script, where every panel shows. */
+    .name {
+      display: none;
+    }
+
+    /* A panel's parts rise in when it is opened, one after another; not on the page's first showing. */
+    dm-storytel-job[data-chosen] .panel[data-on] .rise {
+      animation: storytel-in var(--storytel-rise-duration) var(--storytel-rise-easing) both;
+      animation-delay: calc(var(--local-lag, 0) * var(--storytel-rise-lag));
+    }
+
+    @keyframes storytel-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--storytel-rise-distance);
+      }
+    }
+
+    .head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--case-block-gap);
+    }
+
+    .heading {
+      max-width: var(--case-measure-statement);
+      margin: 0;
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+      text-wrap: balance;
+    }
+
+    .text,
+    .lead-text {
+      max-width: var(--case-measure-text-wide);
+      margin: 0;
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      text-wrap: pretty;
+      color: var(--color-muted);
+    }
+
+    .text {
+      padding-block-start: var(--space-stack);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: var(--storytel-term-width) minmax(0, 1fr);
+      gap: var(--space-stack);
+      padding-block: var(--space-inset);
+      border-block-start: var(--border-hairline);
+    }
+
+    .row:last-child {
+      border-block-end: var(--border-hairline);
+    }
+
+    dt {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--storytel-term-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-size: var(--type-text-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--storytel-value-line-height);
+    }
+
+    .note {
+      max-width: var(--storytel-measure-note);
+      margin: var(--storytel-note-gap) 0 0;
+      font-size: var(--case-caption-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    /* Figures: drawn creative in boxes that keep their formats' shapes. */
+    .figure {
+      margin-block-start: var(--storytel-stage-gap);
+      container-type: inline-size;
+    }
+
+    .box {
+      position: relative;
+      display: block;
+      flex: none;
+      overflow: hidden;
+    }
+
+    .cap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-cap-gap);
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      white-space: nowrap;
+    }
+
+    .cap b {
+      font-weight: var(--type-label-weight);
+    }
+
+    .cap span {
+      color: var(--color-muted);
+    }
+
+    .arrow {
+      display: block;
+      flex: none;
+      inline-size: var(--storytel-arrow-width);
+      block-size: var(--storytel-arrow-height);
+      color: var(--color-muted);
+      stroke-width: var(--storytel-arrow-stroke);
+      rotate: 90deg;
+      margin: var(--storytel-arrow-turned);
+      transform-origin: center;
+    }
+
+    /* Adapt: one master, five formats. Every frame of a row has one height and the row fills its width exactly. */
+    .adapt,
+    .frames {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--storytel-figure-gap);
+    }
+
+    .frow {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--storytel-frame-gap);
+    }
+
+    .frow[data-row='0'] {
+      --local-h: calc((100cqw - 2 * var(--storytel-frame-gap)) / 2.3625);
+    }
+
+    .frow[data-row='1'] {
+      --local-h: calc((100cqw - var(--storytel-frame-gap)) / 3.6869);
+    }
+
+    .frame,
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-cap-gap-figure);
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    .frame {
+      flex: none;
+    }
+
+    .frame .box {
+      block-size: var(--local-h);
+      aspect-ratio: var(--local-r);
+    }
+
+    [data-master] .box {
+      inline-size: min(100%, var(--storytel-master-max));
+      block-size: auto;
+      aspect-ratio: 1.5;
+    }
+
+    /* Localise: the same master, one tile per language. */
+    .localise {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--storytel-figure-gap);
+      align-items: start;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-inline);
+    }
+
+    [data-tile],
+    [data-mbox] {
+      aspect-ratio: 1.5;
+    }
+
+    [data-mbox] {
+      inline-size: 100%;
+      max-inline-size: var(--storytel-mbox-max);
+    }
+
+    [data-tile] :global(.code) {
+      padding: var(--storytel-code-pad);
+      font-size: var(--storytel-code-size);
+    }
+
+    /* Repeat: four campaigns of ten steps, and the note on where it led. */
+    .low {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--case-block-gap);
+      margin-block-start: var(--storytel-stage-gap);
+    }
+
+    .ladder {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inset);
+    }
+
+    .rung {
+      display: flex;
+      gap: var(--case-tight);
+      align-items: center;
+    }
+
+    .rung-name {
+      flex: 0 0 var(--storytel-rung-name);
+      padding-inline-end: var(--space-inline);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      white-space: nowrap;
+      color: var(--color-muted);
+    }
+
+    .step {
+      display: block;
+      flex: 1 1 0;
+      min-inline-size: 0;
+      block-size: var(--storytel-step-height);
+      outline: var(--storytel-outline-thin) solid var(--storytel-control-line);
+      outline-offset: calc(-1 * var(--storytel-outline-thin));
+    }
+
+    .step[data-bottleneck],
+    .step[data-key='1'] {
+      outline: var(--storytel-outline-strong) solid var(--color-accent-ink);
+      outline-offset: calc(-1 * var(--storytel-outline-strong));
+    }
+
+    .step[data-improved],
+    .step[data-key='2'] {
+      background-color: var(--local-fill);
+      outline-color: transparent;
+    }
+
+    .key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--storytel-key-gap);
+      margin-block-start: var(--space-row);
+    }
+
+    .key span {
+      display: inline-flex;
+      gap: var(--storytel-cap-gap-figure);
+      align-items: center;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    .key .step {
+      flex: none;
+      inline-size: var(--storytel-key-square);
+      block-size: var(--storytel-key-square);
+    }
+
+    /* The note carries the case top's short brand rule on its hairline. */
+    .note-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-inset);
+      padding-block-start: var(--case-recap-top);
+      border-block-start: var(--border-hairline);
+    }
+
+    .note-box::before {
+      content: '';
+      position: absolute;
+      inset-block-start: calc(-1 * var(--border-width));
+      inset-inline-start: 0;
+      inline-size: var(--rule-accent-width);
+      block-size: var(--rule-accent-height);
+      background-color: var(--local-fill);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: var(--storytel-lead-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--storytel-lead-line-height);
+      letter-spacing: var(--case-tracking);
+      text-wrap: balance;
+    }
+
+    @container case (width >= 37.3rem) {
+      .tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* From a window of about 900px, Adapt is one row and Localise one line. */
+    @container case (width >= 52.4rem) {
+      .adapt {
+        --local-hd: calc((100cqw - var(--storytel-adapt-room)) / 7.5494);
+
+        flex-direction: row;
+        align-items: flex-end;
+      }
+
+      .frames {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: var(--storytel-frame-gap);
+      }
+
+      .frow {
+        display: contents;
+      }
+
+      .frow[data-row] {
+        --local-h: var(--local-hd);
+      }
+
+      [data-master] .box {
+        inline-size: auto;
+        block-size: var(--local-hd);
+      }
+
+      .adapt .arrow {
+        rotate: none;
+        margin: 0 0
+          calc(var(--storytel-cap-band) + var(--local-hd) / 2 - var(--storytel-arrow-height) / 2);
+      }
+
+      .localise {
+        grid-template-columns: minmax(0, 1fr) var(--storytel-arrow-width) minmax(0, 3fr);
+        align-items: center;
+      }
+
+      .localise .arrow {
+        rotate: none;
+        margin: 0 0 var(--storytel-cap-band-short);
+      }
+
+      [data-mbox] {
+        max-inline-size: none;
+      }
+
+      .tiles {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--space-inset);
+      }
+    }
+
+    /* From a window of about 1024px: two columns, and the three panels share one height. */
+    @container case (width >= 59.6rem) {
+      .stage {
+        display: grid;
+      }
+
+      .panel {
+        display: block;
+        grid-area: 1 / 1;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .panel[data-on] {
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .head,
+      .low {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+        gap: var(--storytel-split-gap);
+        align-items: start;
+      }
+    }
+
+    @media (scripting: none) {
+      .tabs {
+        display: none;
+      }
+
+      .stage {
+        display: flex;
+        flex-direction: column;
+        gap: var(--case-section-gap);
+      }
+
+      .panel,
+      .panel:not([data-on]) {
+        display: block;
+        visibility: visible;
+      }
+
+      .name {
+        display: block;
+        margin: 0 0 var(--space-row);
+        font-family: var(--type-label-family);
+        font-size: var(--type-label-size);
+        font-weight: var(--type-label-weight);
+        line-height: var(--type-label-line-height);
+        letter-spacing: var(--type-label-tracking);
+        text-transform: var(--type-label-transform);
+        color: var(--color-accent-ink);
+      }
+    }
+  }
+</style>

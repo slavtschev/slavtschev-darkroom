@@ -20,6 +20,10 @@
       "$type": "color",
       "$value": "var(--local-edge-dark)"
     },
+    "accent-ink": {
+      "$type": "color",
+      "$value": "var(--local-ink-dark, var(--local-edge-dark))"
+    },
     "ink": {
       "$type": "color",
       "$value": "{color.grey.100}"

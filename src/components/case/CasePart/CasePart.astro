@@ -1,0 +1,45 @@
+---
+/**
+ * CasePart — one of a case study's own sections.
+ *
+ * It is the site's Section (a label, a note, a hairline) with the case-study
+ * space above it. A composed case carries one argument from the hero to the
+ * end, so its sections sit closer than the site's `space.section`. `name` is
+ * the section's id in the case's handoff, kept on the page as `data-section`
+ * so the visual checks can find it.
+ *
+ * The case's own colour is not drawn on these hairlines: it marks the top of
+ * the page and Next, and the sections in between stay neutral.
+ */
+import Section from '~/components/sections/Section/Section.astro';
+
+interface Props {
+  /** The section's id in the case's handoff, for the visual checks; absent inside a wrapper that carries its own. */
+  name?: string | undefined;
+  id: string;
+  label: string;
+  note?: string | undefined;
+  /** Space under the section's last line: none, or the room a sticky bar needs. */
+  after?: 'none' | 'row';
+}
+
+const { name, id, label, note, after = 'none' } = Astro.props;
+---
+
+<div class="part" data-section={name} data-after={after}>
+  <Section id={id} label={label} note={note}>
+    <slot />
+  </Section>
+</div>
+
+<style>
+  @layer components {
+    .part {
+      padding-block-start: var(--case-section-gap);
+    }
+
+    .part[data-after='row'] {
+      padding-block-end: var(--space-row);
+    }
+  }
+</style>

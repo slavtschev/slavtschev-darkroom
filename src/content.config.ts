@@ -250,7 +250,24 @@ const caseStudies = defineCollection({
         fill: z.string(),
         edgeOnLight: z.string(),
         edgeOnDark: z.string(),
+        /* Text on the fill, when the light edge cannot be it. */
+        onFill: z.string().optional(),
+        /* The brand as text and thin lines, per theme; the edges stand in when absent. */
+        inkOnLight: z.string().optional(),
+        inkOnDark: z.string().optional(),
       }),
+      /*
+       * How the body is set. `prose` is running text, and the page wraps it in
+       * Prose so markdown lands on the type scale. `sections` is a body that
+       * composes its own labelled sections, each placing its own type, so
+       * nothing around it may restyle its paragraphs.
+       */
+      body: z.enum(['prose', 'sections']).default('prose'),
+      /*
+       * Whether CaseEnd opens with every case study's lesson. A body that
+       * closes on its own lesson hides the list, so the page does not end twice.
+       */
+      learned: z.enum(['show', 'hide']).default('show'),
       pieces: z.array(reference('pieces')).default([]),
       notes: z.array(reference('notes')).default([]),
     }),

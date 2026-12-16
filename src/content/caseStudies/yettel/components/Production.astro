@@ -1,0 +1,97 @@
+---
+/**
+ * Production — "It's not just about making content. It's about how you make
+ * it." Words on the left, the two Figma files on the right
+ * (design/HANDOFF.md §5.6). Static.
+ */
+import { Image } from 'astro:assets';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import { process } from '../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  id?: string;
+  /** One caption per figure, in the order of `process`. */
+  captions: readonly string[];
+}
+
+const { label, note, id = 'yettel-production', captions } = Astro.props;
+---
+
+<CasePart name="production" id={id} label={label} note={note}>
+  <div class="split">
+    <div class="words">
+      <slot />
+    </div>
+    <div class="figures">
+      {process.map((view, i) => (
+        <figure class="figure" data-rv>
+          <div class="frame">
+            <Image
+              class="picture"
+              src={view.src}
+              alt={view.figure}
+              widths={[800, view.src.width]}
+              sizes="(width < 720px) 90vw, 56vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <CaseCopy kind="caption" as="figcaption" measure="figure">
+            {captions[i]}
+          </CaseCopy>
+        </figure>
+      ))}
+    </div>
+  </div>
+</CasePart>
+
+<style>
+  @layer components {
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--case-block-gap-top) var(--space-block);
+      align-items: start;
+    }
+
+    .words,
+    .figures {
+      min-inline-size: 0;
+    }
+
+    .figures {
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-panel-gap);
+    }
+
+    .figure {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack);
+      margin: 0;
+    }
+
+    .frame {
+      aspect-ratio: 1600 / 822;
+      overflow: hidden;
+      background-color: var(--color-raised);
+    }
+
+    .picture {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    @container case (width >= 42rem) {
+      .split {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+  }
+</style>

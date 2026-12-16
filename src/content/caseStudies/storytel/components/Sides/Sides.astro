@@ -1,0 +1,331 @@
+---
+/**
+ * Sides — "Two sides": the work and the system behind it, one at a time,
+ * with a switch that stays in reach (design/HANDOFF.md §5.4, §6.4).
+ *
+ * The intro is a labelled section; under it a switch sticks to the top of the
+ * window while either side is read. The work is the stage that zooms out; the
+ * system is the lens, then "The honest bit". Each side ends in a flip to the
+ * other. Flipping from deep inside a side brings the page back so the new
+ * side starts right under the switch.
+ *
+ * With no script there is nothing to flip, so both sides are shown, one after
+ * the other, and the switch and the flips step aside.
+ */
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import Work from '../Work/Work.astro';
+import Lens from '../Lens/Lens.astro';
+import Honest from '../Honest/Honest.astro';
+
+interface Props {
+  label: string;
+  note?: string;
+  honest: { label: string; note: string; statement: string; text: string };
+  id?: string;
+}
+
+const { label, note, honest, id = 'storytel-two' } = Astro.props;
+
+const sides = [
+  { key: 'work', title: 'The work', sub: 'Markets and formats' },
+  { key: 'system', title: 'The system', sub: 'Templates and automation' },
+] as const;
+
+const flips = {
+  work: {
+    line: 'That’s the thing. The system behind it is one flip away.',
+    button: 'Flip to the system',
+    to: 'system',
+  },
+  system: {
+    line: 'That’s the system. The thing it makes is one flip away.',
+    button: 'Flip to the work',
+    to: 'work',
+  },
+} as const;
+---
+
+<div class="sides" data-section="two-sides">
+  <dm-storytel-sides class="block">
+    <div data-intro>
+      <CasePart id={id} label={label} note={note} after="row">
+        <slot />
+      </CasePart>
+    </div>
+
+    <div class="bar">
+      <div class="switch" role="group" aria-label="Two sides of this case study" data-switch>
+        <span class="thumb" aria-hidden="true"></span>
+        {sides.map((side, i) => (
+          <button
+            type="button"
+            class="sw"
+            data-to={side.key}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span class="sw-title">{side.title}</span>
+            <span class="sw-sub">{side.sub}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <VisuallyHidden as="div">
+      <span aria-live="polite" data-said></span>
+    </VisuallyHidden>
+
+    <div class="side" data-side="work">
+      <section class="body" aria-label="The work">
+        <Work />
+        <p class="cap" data-rv>
+          Placeholder campaign, drawn for this page. The number of markets is an illustration, not
+          data.
+        </p>
+        <p class="cap" data-credit data-rv>
+          On real examples, the credit reads: creative direction by the Storytel creative team,
+          adaptation and localisation by me.
+        </p>
+        <div class="flip" data-rv>
+          <p class="flip-line">{flips.work.line}</p>
+          <button type="button" class="flip-button" data-flip={flips.work.to}>
+            {flips.work.button}
+            <svg
+              class="arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 7h9v9" />
+              <path d="M17 7 7 17" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="side" data-side="system" hidden>
+      <section class="body" aria-label="The system">
+        <Lens />
+      </section>
+      <Honest
+        label={honest.label}
+        note={honest.note}
+        statement={honest.statement}
+        text={honest.text}
+      />
+      <div class="body">
+        <div class="flip" data-rv>
+          <p class="flip-line">{flips.system.line}</p>
+          <button type="button" class="flip-button" data-flip={flips.system.to}>
+            {flips.system.button}
+            <svg
+              class="arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 7h9v9" />
+              <path d="M17 7 7 17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dm-storytel-sides>
+</div>
+
+<script>
+  import './sides.element';
+</script>
+
+<style>
+  @layer components {
+    .block {
+      display: block;
+    }
+
+    /* The switch: sticks a little under the top of the window, centred, over the side being read. */
+    .bar {
+      position: sticky;
+      inset-block-start: var(--space-inset);
+      z-index: var(--z-bar);
+      display: flex;
+      justify-content: center;
+      padding-block: var(--space-inline) var(--space-row);
+      pointer-events: none;
+    }
+
+    .switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      inline-size: min(100%, var(--storytel-switch-max));
+      padding: var(--storytel-switch-pad);
+      pointer-events: auto;
+      background-color: var(--color-surface);
+      outline: 1px solid var(--color-line);
+    }
+
+    .thumb {
+      position: absolute;
+      inset-block: var(--storytel-switch-pad);
+      inset-inline-start: var(--storytel-switch-pad);
+      inline-size: calc(50% - var(--storytel-switch-pad));
+      background-color: var(--local-fill);
+      transition: translate var(--storytel-swap-in-duration) var(--storytel-swap-in-easing);
+    }
+
+    [data-at='system'] .thumb {
+      translate: 100% 0;
+    }
+
+    .sw {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-caption-gap);
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--storytel-switch-height);
+      margin: 0;
+      padding: var(--space-inline) var(--space-stack);
+      font: inherit;
+      color: var(--color-ink);
+      cursor: pointer;
+      background-color: transparent;
+      border: 0;
+      transition: color var(--storytel-switch-text-duration) var(--storytel-switch-text-easing);
+    }
+
+    .sw[aria-pressed='true'] {
+      color: var(--color-accent-on);
+    }
+
+    .sw-title {
+      font-size: var(--storytel-switch-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tight-line-height);
+    }
+
+    .sw-sub {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--storytel-sub-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      opacity: var(--storytel-switch-sub-opacity);
+    }
+
+    .side {
+      transition: opacity var(--storytel-swap-out-duration) var(--storytel-swap-out-easing);
+    }
+
+    .side[hidden] {
+      display: none;
+    }
+
+    .side[data-leaving] {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .side[data-arriving] {
+      animation: storytel-swap var(--storytel-swap-in-duration) var(--storytel-swap-in-easing)
+        backwards;
+    }
+
+    @keyframes storytel-swap {
+      from {
+        opacity: 0;
+        translate: 0 var(--storytel-swap-rise);
+      }
+    }
+
+    .body {
+      padding-block-start: var(--space-inline);
+    }
+
+    .cap {
+      max-width: var(--storytel-measure-note);
+      margin: var(--space-row) 0 0;
+      font-size: var(--case-caption-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    .cap[data-credit] {
+      max-width: var(--storytel-measure-credit);
+      margin-block-start: var(--space-inline);
+      font-weight: var(--type-weight-medium);
+      text-wrap: pretty;
+      color: var(--color-ink);
+    }
+
+    .flip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--storytel-figure-gap) var(--case-block-gap);
+      align-items: center;
+      justify-content: space-between;
+      margin-block-start: var(--storytel-flip-gap);
+      padding-block-start: var(--space-row);
+      border-block-start: var(--border-hairline);
+    }
+
+    .flip-line {
+      max-width: var(--storytel-measure-flip);
+      margin: 0;
+      font-size: var(--storytel-lead-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--storytel-lead-line-height);
+      letter-spacing: var(--case-tracking);
+      text-wrap: balance;
+    }
+
+    .flip-button {
+      display: inline-flex;
+      gap: var(--space-inline);
+      align-items: center;
+      block-size: var(--storytel-flip-height);
+      margin: 0;
+      padding: 0 var(--storytel-flip-pad);
+      font: inherit;
+      font-size: var(--storytel-option-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      white-space: nowrap;
+      color: var(--color-surface);
+      cursor: pointer;
+      background-color: var(--color-ink);
+      border: 0;
+    }
+
+    .arrow {
+      inline-size: var(--space-stack);
+      block-size: var(--space-stack);
+      stroke-width: var(--storytel-flip-stroke);
+      transition: translate var(--storytel-pick-duration) var(--storytel-rise-easing);
+    }
+
+    @media (hover: hover) {
+      .flip-button:hover .arrow {
+        translate: var(--storytel-arrow-nudge) calc(-1 * var(--storytel-arrow-nudge));
+      }
+    }
+
+    @media (scripting: none) {
+      .bar,
+      .flip {
+        display: none;
+      }
+
+      .side[hidden] {
+        display: block;
+      }
+    }
+  }
+</style>

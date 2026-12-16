@@ -1,0 +1,217 @@
+---
+/**
+ * Hero — "Design at scale, and how it gets done.", and the version track.
+ *
+ * The track says the job in one picture: the creative, from the creative
+ * team, then version after version of it — one per market and format — which
+ * was the work (design/HANDOFF.md §6.1). On load the versions wipe in from the
+ * left and the playhead slides to the end of the creative.
+ *
+ * Pointing at a version names it in the read-out under the track. That is
+ * the whole interaction, and it only illustrates the line above it, so the
+ * track is hidden from assistive technology and has no keyboard stop; the
+ * read-out's resting words say what the track shows.
+ */
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import { versions } from '../../content';
+
+interface Props {
+  /** The heading's two lines; the second is set in the brand. */
+  heading: readonly [string, string];
+  intro: string;
+  id?: string;
+}
+
+const { heading, intro, id = 'storytel-hero' } = Astro.props;
+const resting = 'My work: adapt · organise · localise';
+---
+
+<section class="hero" data-section="hero" aria-labelledby={id}>
+  <h2 class="title" id={id} data-rv>
+    {heading[0]} <br />
+    <span class="brand">{heading[1]}</span>
+  </h2>
+  <CaseCopy kind="muted" measure="text-wide" class="intro" pretty rv>
+    {intro}
+  </CaseCopy>
+
+  <dm-storytel-track class="block">
+    <div class="track" data-rv aria-hidden="true">
+      <span class="creative">The creative</span>
+      <span class="versions" data-versions>
+        {versions.map((version, i) => (
+          <i
+            class="version"
+            data-v={i}
+            data-code={version.code}
+            data-format={version.format}
+            style={{ '--local-shape': version.shape }}
+          />
+        ))}
+      </span>
+      <span class="head"></span>
+    </div>
+    <div class="under" data-rv>
+      <p class="caption">From the creative team</p>
+      <p class="caption" data-readout data-resting={resting}>
+        {resting}
+      </p>
+    </div>
+  </dm-storytel-track>
+</section>
+
+<script>
+  import './track.element';
+</script>
+
+<style>
+  @layer components {
+    .hero {
+      padding-block-start: var(--case-hero-gap);
+    }
+
+    .title {
+      margin: 0;
+      max-width: var(--storytel-measure-hero);
+      font-family: var(--type-title-family);
+      font-size: var(--type-title-size);
+      font-weight: var(--type-title-weight);
+      line-height: var(--type-title-line-height);
+      letter-spacing: var(--type-title-tracking);
+      text-wrap: balance;
+    }
+
+    .brand {
+      color: var(--color-accent-ink);
+    }
+
+    .hero :global(.intro) {
+      padding-block-start: var(--space-row);
+    }
+
+    .block {
+      display: block;
+      margin-block-start: var(--storytel-track-gap);
+    }
+
+    .track {
+      position: relative;
+      display: flex;
+      gap: var(--case-tight);
+      block-size: var(--storytel-track-height);
+    }
+
+    .creative {
+      display: flex;
+      flex: 0 0 var(--storytel-creative-width);
+      align-items: center;
+      padding-inline: var(--space-inset);
+      overflow: hidden;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      white-space: nowrap;
+      color: var(--color-accent-on);
+      background-color: var(--local-fill);
+    }
+
+    .versions {
+      position: relative;
+      display: flex;
+      flex: 1 1 auto;
+      gap: var(--case-tight);
+      min-inline-size: 0;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: pan-y;
+      mask-image: var(--storytel-fade-mask);
+      animation: storytel-wipe var(--storytel-wipe-duration) var(--storytel-wipe-easing)
+        var(--storytel-wipe-wait) both;
+    }
+
+    @keyframes storytel-wipe {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+
+      to {
+        clip-path: inset(0);
+      }
+    }
+
+    .version {
+      display: block;
+      flex: none;
+      block-size: 100%;
+      aspect-ratio: var(--local-shape);
+      outline: var(--storytel-outline-thin) solid var(--storytel-control-line);
+      outline-offset: calc(-1 * var(--storytel-outline-thin));
+      transition:
+        background-color var(--storytel-pick-duration) var(--storytel-pick-easing),
+        outline-color var(--storytel-pick-duration) var(--storytel-pick-easing);
+    }
+
+    .version[data-on] {
+      background-color: var(--local-fill);
+      outline-color: transparent;
+    }
+
+    /* The playhead: where the creative team's part ends and the versions begin. */
+    .head {
+      position: absolute;
+      inset-block: var(--storytel-head-overhang);
+      inset-inline-start: calc(var(--storytel-creative-width) + var(--storytel-head-width));
+      inline-size: var(--storytel-head-width);
+      pointer-events: none;
+      background-color: var(--color-ink);
+      animation: storytel-head var(--storytel-head-duration) var(--storytel-head-easing)
+        var(--storytel-head-wait) both;
+    }
+
+    .head::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: var(--storytel-flag-offset);
+      inline-size: var(--storytel-flag-width);
+      block-size: var(--storytel-flag-height);
+      background-color: var(--local-fill);
+    }
+
+    @keyframes storytel-head {
+      from {
+        inset-inline-start: 0;
+      }
+    }
+
+    .under {
+      display: flex;
+      gap: var(--case-tight);
+      margin-block-start: var(--space-row);
+    }
+
+    .caption {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      text-wrap: balance;
+      color: var(--color-muted);
+    }
+
+    .caption:first-child {
+      flex: 0 0 var(--storytel-creative-width);
+      padding-inline-end: var(--space-inset);
+    }
+
+    .caption[data-picked] {
+      color: var(--color-accent-ink);
+    }
+  }
+</style>

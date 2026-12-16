@@ -355,15 +355,15 @@ All schemas live in `src/content.config.ts` (Astro 7 content layer: `defineColle
 
 **Collections:**
 
-| Collection                                    | Fields                                                                                                                                                                                         | References                 |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `caseStudies` (folder per entry, `index.mdx`) | slug, title, order, status, years, kind, role, line (≤ 13 words), lesson (closing line), cover { poster, clip?, alt, backdrop }, colours { fill, edgeOnLight, edgeOnDark }, seo, redirectsFrom | pieces[], notes[]          |
-| `notes` (`.mdx`)                              | slug, title, status, date, line, tags[], seo                                                                                                                                                   | related: caseStudy or note |
-| `pieces`                                      | slug, title, client, type → `pieceTypes`, year, line, formats[], tools[], slides[] { media, alt, ratio }, seo                                                                                  | caseStudy?                 |
-| `roles`                                       | title, place, years, text, links[], order                                                                                                                                                      | caseStudies[]              |
-| `tools`                                       | name, group, mark? (SVG), order                                                                                                                                                                | —                          |
-| `photographs`                                 | image, alt, series, link?, order                                                                                                                                                               | —                          |
-| `pieceTypes`                                  | name, order                                                                                                                                                                                    | —                          |
+| Collection                                    | Fields                                                                                                                                                                                                                                                                                     | References                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `caseStudies` (folder per entry, `index.mdx`) | slug, title, order, status, years, kind, role, line (≤ 13 words), lesson (closing line), body (`prose` \| `sections`), learned (`show` \| `hide`), cover { poster, clip?, alt, backdrop }, colours { fill, edgeOnLight, edgeOnDark, onFill?, inkOnLight?, inkOnDark? }, seo, redirectsFrom | pieces[], notes[]          |
+| `notes` (`.mdx`)                              | slug, title, status, date, line, tags[], seo                                                                                                                                                                                                                                               | related: caseStudy or note |
+| `pieces`                                      | slug, title, client, type → `pieceTypes`, year, line, formats[], tools[], slides[] { media, alt, ratio }, seo                                                                                                                                                                              | caseStudy?                 |
+| `roles`                                       | title, place, years, text, links[], order                                                                                                                                                                                                                                                  | caseStudies[]              |
+| `tools`                                       | name, group, mark? (SVG), order                                                                                                                                                                                                                                                            | —                          |
+| `photographs`                                 | image, alt, series, link?, order                                                                                                                                                                                                                                                           | —                          |
+| `pieceTypes`                                  | name, order                                                                                                                                                                                                                                                                                | —                          |
 
 **Derived, never typed by hand:**
 
@@ -375,7 +375,7 @@ All schemas live in `src/content.config.ts` (Astro 7 content layer: `defineColle
 
 - Each case's `index.mdx` is free-form and can import its own components from `./components/`, styled with tokens.
 - Shared MDX components are available but not required: `Figure` (column, wide or bleed), `Gallery`, `Quote`, `Code`, `Stat`, `Callout`.
-- When the same custom device appears in two cases, move it into the shared set.
+- When the same custom device appears in two cases, move it into the shared set. Composed bodies (`body: sections`, Yettel and Storytel) share `src/components/case/`; see its README.
 - Notes use the shared components only.
 
 **Placeholders** (this milestone):

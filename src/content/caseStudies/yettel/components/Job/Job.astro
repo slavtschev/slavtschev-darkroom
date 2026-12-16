@@ -1,0 +1,353 @@
+---
+/**
+ * Job — "From single ads to the process behind them", and four steps of it.
+ *
+ * Pick a step and the stage shows the real work at that scale: one ad; the
+ * template's nine formats at true relative size; a campaign's four ads in the
+ * order of the customer journey; the Figma files behind them all
+ * (design/HANDOFF.md §5.3). Every position comes from the stage's measured
+ * size, in `layout.ts`, so the island places the work rather than scaling a
+ * picture of it.
+ *
+ * Every step's pictures are in the page from the start, and only the chosen
+ * step's are shown. With no script, that is the first step — the one ad,
+ * centred by the stylesheet alone — and the page is complete without it.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import { asset, campaign, formats, phones, process, steps } from '../../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  id?: string;
+}
+
+const { label, note, id = 'yettel-job' } = Astro.props;
+
+/* The template step shows the first phone's nine formats. */
+const template = phones[0].ads;
+
+type Item = {
+  step: number;
+  src: ImageMetadata;
+  alt: string;
+  lang?: string | undefined;
+  /** The shape it is laid out at, which is the format's, not the file's. */
+  w: number;
+  h: number;
+};
+
+const items: Item[] = [
+  { step: 0, src: asset.src, alt: asset.alt, lang: asset.lang, w: 1, h: 1 },
+  ...template.map((src, i) => {
+    const { w, h, name } = formats[i] ?? { w: src.width, h: src.height, name: 'Ad' };
+    return { step: 1, src, alt: `${name}, ${w} by ${h}`, w, h };
+  }),
+  ...campaign.map((c) => ({ step: 2, src: c.src, alt: c.alt, w: c.src.width, h: c.src.height })),
+  ...process.map((p) => ({ step: 3, src: p.src, alt: p.alt, w: 1600, h: 822 })),
+];
+
+const first = steps[0];
+---
+
+<CasePart name="job" id={id} label={label} note={note}>
+  <slot />
+
+  <dm-yettel-job class="block" data-rv>
+    <div class="picker">
+      <p class="head">Pick a step</p>
+      <div role="group" aria-label="Steps, from one ad to the process">
+        {steps.map((step, i) => (
+          <button
+            type="button"
+            class="option"
+            data-step={i}
+            data-step-meta={step.meta}
+            data-step-caption={step.caption}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span class="mark-box" aria-hidden="true">
+              <span class="mark" />
+            </span>
+            <span class="title">{step.title}</span>
+            <span class="sub">{step.sub}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="show">
+      <div class="stage" data-stage>
+        <p class="meta" data-meta>
+          {first.meta}
+        </p>
+        {items.map((item, i) => (
+          <Image
+            class="item"
+            src={item.src}
+            alt={item.alt}
+            lang={item.lang}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            data-item={i}
+            data-step={item.step}
+            data-w={item.w}
+            data-h={item.h}
+            data-on={item.step === 0 ? '' : undefined}
+            aria-hidden={item.step === 0 ? undefined : 'true'}
+          />
+        ))}
+        {/* The labels under the campaign and the Figma views, and the arrows. The script places them. */}
+        {campaign.map((c, i) => (
+          <>
+            <span class="tag" data-step="2" data-tag={c.label} aria-hidden="true">
+              {c.label}
+            </span>
+            {i < campaign.length - 1 && (
+              <span class="tag" data-step="2" data-tag="→" data-arrow aria-hidden="true">
+                →
+              </span>
+            )}
+          </>
+        ))}
+        {process.map((p) => (
+          <span class="tag" data-step="3" data-tag={p.label} aria-hidden="true">
+            {p.label}
+          </span>
+        ))}
+      </div>
+      <CaseCopy kind="note" measure="note" class="caption" live>
+        <span data-said>{first.caption}</span>
+      </CaseCopy>
+    </div>
+  </dm-yettel-job>
+</CasePart>
+
+<script>
+  import './job.element';
+</script>
+
+<style>
+  @layer components {
+    .block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--case-block-gap) var(--grid-gutter);
+      align-items: start;
+      margin-block-start: var(--case-block-gap-top);
+    }
+
+    .picker,
+    .show {
+      min-inline-size: 0;
+    }
+
+    .head {
+      margin: 0;
+      padding-block-end: var(--space-head-gap);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+      border-block-end: var(--border-hairline);
+    }
+
+    .option {
+      --local-mark: var(--yettel-step-mark-1);
+
+      display: grid;
+      grid-template-columns: var(--yettel-step-column) minmax(0, 1fr);
+      gap: var(--case-tight) var(--space-inset);
+      align-items: start;
+      inline-size: 100%;
+      padding: var(--case-option-top) 0 var(--space-stack);
+      font: inherit;
+      color: var(--color-muted);
+      text-align: start;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      border-block-end: var(--border-hairline);
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .option[data-step='1'] {
+      --local-mark: var(--yettel-step-mark-2);
+    }
+
+    .option[data-step='2'] {
+      --local-mark: var(--yettel-step-mark-3);
+    }
+
+    .option[data-step='3'] {
+      --local-mark: var(--yettel-step-mark-4);
+    }
+
+    .option[aria-pressed='true'] {
+      color: var(--color-ink);
+    }
+
+    @media (hover: hover) {
+      .option:hover {
+        color: var(--color-ink);
+      }
+    }
+
+    .mark-box {
+      display: flex;
+      align-items: center;
+      block-size: calc(var(--case-option-size) * var(--case-tight-line-height));
+    }
+
+    .mark {
+      display: block;
+      inline-size: var(--local-mark);
+      block-size: var(--local-mark);
+      border: var(--border-width) solid var(--color-muted);
+      transition:
+        background-color var(--motion-quick-duration) var(--motion-quick-easing),
+        border-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .option[aria-pressed='true'] .mark {
+      background-color: var(--local-fill);
+      border-color: var(--color-accent-edge);
+    }
+
+    .title {
+      font-size: var(--case-option-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tight-line-height);
+      letter-spacing: var(--case-tracking);
+    }
+
+    .sub {
+      grid-column: 2;
+      font-size: var(--case-sub-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-small-line-height);
+      color: var(--color-muted);
+    }
+
+    /* ---------------------------------------------------------- stage -- */
+
+    .stage {
+      position: relative;
+      container-type: size;
+      block-size: var(--yettel-job-stage-height);
+      overflow: hidden;
+      background-color: var(--color-raised);
+      background-image: var(--yettel-stage-dots);
+      background-size: var(--yettel-stage-dots-step) var(--yettel-stage-dots-step);
+      border: var(--border-hairline);
+
+      --local-pad: var(--yettel-job-pad);
+    }
+
+    .meta {
+      position: absolute;
+      inset-block-start: var(--yettel-stage-inset-y);
+      inset-inline: var(--yettel-stage-inset-x);
+      z-index: var(--z-raised);
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted);
+    }
+
+    .item,
+    .tag {
+      position: absolute;
+      opacity: 0;
+      transform: translateY(var(--yettel-swap-rise));
+      transition:
+        opacity var(--yettel-swap-duration) var(--yettel-swap-easing),
+        transform var(--yettel-swap-duration) var(--yettel-swap-easing);
+      transition-delay: calc(var(--local-i, 0) * var(--yettel-swap-lag));
+    }
+
+    .item {
+      display: block;
+      object-fit: cover;
+      background-color: var(--color-raised);
+    }
+
+    .item[data-on],
+    .tag[data-on] {
+      opacity: 1;
+      transform: none;
+    }
+
+    /*
+     * The first step's ad, placed by the stylesheet: as large as fits below
+     * the meta line, centred. The script measures and places every item,
+     * this one included; this is what the page shows before it, or without it.
+     */
+    .item[data-step='0'] {
+      --local-side: min(
+        100cqw - 2 * var(--local-pad),
+        100cqh - var(--yettel-job-top) - var(--local-pad) - var(--space-inline)
+      );
+      --local-y: calc(
+        var(--yettel-job-top) +
+          (100cqh - var(--yettel-job-top) - var(--local-pad) - var(--local-side)) / 2 +
+          var(--space-inline)
+      );
+      --local-x: calc((100cqw - var(--local-side)) / 2);
+
+      inset-block-start: var(--local-y);
+      inset-inline-start: var(--local-x);
+      inline-size: var(--local-side);
+      block-size: var(--local-side);
+      outline: var(--border-width) solid var(--color-accent-edge);
+      outline-offset: var(--yettel-outline-offset);
+    }
+
+    .tag {
+      font-family: var(--type-label-family);
+      font-size: var(--yettel-tick-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    .tag[data-arrow] {
+      font-size: var(--case-caption-size);
+    }
+
+    .show :global(.caption) {
+      margin-block-start: var(--space-stack);
+    }
+
+    @container case (width < 42rem) {
+      .stage {
+        --local-pad: var(--yettel-job-pad-narrow);
+        --local-narrow: 1;
+
+        block-size: var(--yettel-job-stage-height-narrow);
+      }
+    }
+
+    @container case (width >= 56rem) {
+      .block {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+/**
+ * Pair — two paragraphs side by side when there is room for both at a
+ * readable width, one over the other when there is not. It follows a
+ * statement at the close gap (design/HANDOFF.md §5.3).
+ */
+interface Props {
+  rv?: boolean;
+}
+
+const { rv = false } = Astro.props;
+---
+
+<div class="pair" data-rv={rv ? '' : undefined}>
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(var(--yettel-pair-min), 100%), 1fr));
+      gap: var(--space-stack) var(--grid-gutter);
+      padding-block-start: var(--space-stack);
+    }
+  }
+</style>

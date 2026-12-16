@@ -1,0 +1,103 @@
+---
+/**
+ * Recap — where the work went, step by step: the steps on one rule, each
+ * with the case's mark on it, and a step marked `next` dashed, because it
+ * happened somewhere else. As many columns as steps; on a phone the rule turns
+ * to run down the left.
+ */
+interface Props {
+  steps: readonly { title: string; note: string; next?: boolean }[];
+  label: string;
+}
+
+const { steps, label } = Astro.props;
+---
+
+<ol class="recap" aria-label={label}>
+  {steps.map((step) => (
+    <li class="step" data-next={step.next ? '' : undefined}>
+      <span class="title">{step.title}</span>
+      <span class="note">{step.note}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @layer components {
+    .recap {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      column-gap: var(--space-stack);
+      margin: var(--case-panel-gap) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-tight);
+      padding-block-start: var(--case-recap-top);
+      border-block-start: var(--border-strong);
+    }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      inset-block-start: var(--case-recap-mark-offset);
+      inset-inline-start: 0;
+      inline-size: var(--case-mark);
+      block-size: var(--case-mark);
+      background-color: var(--local-fill);
+      border: var(--border-width) solid var(--color-accent-edge);
+    }
+
+    .step[data-next] {
+      border-block-start: var(--border-width) dashed var(--color-muted);
+    }
+
+    .step[data-next]::before {
+      background-color: var(--color-surface);
+      border: var(--border-width) dashed var(--color-muted);
+    }
+
+    .title {
+      font-size: var(--case-tile-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tile-line-height);
+      letter-spacing: var(--case-tracking);
+    }
+
+    .note {
+      font-size: var(--case-sub-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-small-line-height);
+      color: var(--color-muted);
+    }
+
+    @container case (width < 42rem) {
+      .recap {
+        grid-auto-flow: row;
+        gap: 0;
+      }
+
+      .step {
+        padding: 0 0 var(--case-recap-run) var(--case-recap-indent);
+        border-block-start: 0;
+        border-inline-start: var(--border-strong);
+      }
+
+      .step::before {
+        inset-block-start: var(--case-recap-mark-down);
+        inset-inline-start: var(--case-recap-mark-offset);
+      }
+
+      .step[data-next] {
+        border-block-start: 0;
+        border-inline-start: var(--border-width) dashed var(--color-muted);
+      }
+    }
+  }
+</style>

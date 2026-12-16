@@ -25,6 +25,16 @@
       "$value": "var(--local-edge-light)",
       "$description": "Which of a case study's two edges the current theme wants. The colour itself is content and arrives as --local-edge-light / --local-edge-dark (src/lib/accent.ts); this says which one is in force, so nothing has to branch on the theme to find out."
     },
+    "accent-on": {
+      "$type": "color",
+      "$value": "var(--local-on, var(--local-edge-light))",
+      "$description": "Text set on a case study's own fill, in either theme. It is the edge the case gives for a light ground, which is chosen to sit against the fill, so the two are already a pair — unless the case names its own (--local-on), as Storytel does, whose edge is its fill."
+    },
+    "accent-ink": {
+      "$type": "color",
+      "$value": "var(--local-ink-light, var(--local-edge-light))",
+      "$description": "A case study's brand as text and thin lines: a word in the brand, a bottleneck outlined, the sheet that stands for every market. Tuned per theme by the case so it stays readable (--local-ink-light / --local-ink-dark); a case that gives none falls back to its edges."
+    },
     "ink": {
       "$type": "color",
       "$value": "{color.grey.950}",

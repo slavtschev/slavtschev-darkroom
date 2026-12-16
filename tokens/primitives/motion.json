@@ -8,9 +8,21 @@
       "$type": "duration",
       "$value": "12ms"
     },
+    "30": {
+      "$type": "duration",
+      "$value": "30ms"
+    },
     "45": {
       "$type": "duration",
       "$value": "45ms"
+    },
+    "50": {
+      "$type": "duration",
+      "$value": "50ms"
+    },
+    "60": {
+      "$type": "duration",
+      "$value": "60ms"
     },
     "80": {
       "$type": "duration",
@@ -20,6 +32,10 @@
       "$type": "duration",
       "$value": "90ms"
     },
+    "100": {
+      "$type": "duration",
+      "$value": "100ms"
+    },
     "120": {
       "$type": "duration",
       "$value": "120ms"
@@ -27,6 +43,10 @@
     "140": {
       "$type": "duration",
       "$value": "140ms"
+    },
+    "150": {
+      "$type": "duration",
+      "$value": "150ms"
     },
     "160": {
       "$type": "duration",
@@ -44,6 +64,10 @@
       "$type": "duration",
       "$value": "240ms"
     },
+    "260": {
+      "$type": "duration",
+      "$value": "260ms"
+    },
     "280": {
       "$type": "duration",
       "$value": "280ms",
@@ -53,6 +77,30 @@
       "$type": "duration",
       "$value": "300ms"
     },
+    "320": {
+      "$type": "duration",
+      "$value": "320ms"
+    },
+    "350": {
+      "$type": "duration",
+      "$value": "350ms"
+    },
+    "400": {
+      "$type": "duration",
+      "$value": "400ms"
+    },
+    "420": {
+      "$type": "duration",
+      "$value": "420ms"
+    },
+    "480": {
+      "$type": "duration",
+      "$value": "480ms"
+    },
+    "500": {
+      "$type": "duration",
+      "$value": "500ms"
+    },
     "520": {
       "$type": "duration",
       "$value": "520ms"
@@ -61,9 +109,37 @@
       "$type": "duration",
       "$value": "640ms"
     },
+    "650": {
+      "$type": "duration",
+      "$value": "650ms"
+    },
     "700": {
       "$type": "duration",
       "$value": "700ms"
+    },
+    "900": {
+      "$type": "duration",
+      "$value": "900ms"
+    },
+    "1000": {
+      "$type": "duration",
+      "$value": "1000ms"
+    },
+    "1100": {
+      "$type": "duration",
+      "$value": "1100ms"
+    },
+    "1600": {
+      "$type": "duration",
+      "$value": "1600ms"
+    },
+    "1900": {
+      "$type": "duration",
+      "$value": "1900ms"
+    },
+    "2200": {
+      "$type": "duration",
+      "$value": "2200ms"
     },
     "2600": {
       "$type": "duration",
@@ -85,6 +161,16 @@
     "linear": {
       "$type": "cubicBezier",
       "$value": [0, 0, 1, 1]
+    },
+    "in-out": {
+      "$type": "cubicBezier",
+      "$value": [0.65, 0, 0.35, 1],
+      "$description": "Slow out, slow in: something that travels and resizes at once, so neither end jolts."
+    },
+    "out-quad": {
+      "$type": "cubicBezier",
+      "$value": [0.25, 0.46, 0.45, 0.94],
+      "$description": "A gentle slow-down: the Storytel hero track wiping in."
     }
   }
 }

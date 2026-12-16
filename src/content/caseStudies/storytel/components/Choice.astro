@@ -1,0 +1,106 @@
+---
+/**
+ * Choice — the one kind of button the Storytel page asks a reader to press:
+ * a job tab, a market count, a part of the frame, an answer.
+ *
+ * A thin outline at rest, the brand's ink on hover, and filled when pressed.
+ * The brand fills a choice that picks what is shown; ink fills an answer to a
+ * question, so the page's one orange stays for what is selected on screen
+ * (design/HANDOFF.md §6.2, §6.7). It is a pressed button, as designed
+ * (open question 13), so its state is `aria-pressed`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'button'> {
+  /** `tab` a job tab, two lines · `part` a stage or frame control · `option` an answer. */
+  size: 'tab' | 'part' | 'option';
+  /** How it looks pressed: the brand's fill, or ink. */
+  fill?: 'brand' | 'ink';
+  pressed?: boolean;
+}
+
+const { size, fill = 'brand', pressed = false, class: className, ...rest } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['choice', className]}
+  data-size={size}
+  data-fill={fill}
+  aria-pressed={pressed ? 'true' : 'false'}
+  {...rest}
+>
+  <slot />
+</button>
+
+<style>
+  @layer components {
+    .choice {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--storytel-choice-gap);
+      margin: 0;
+      padding: 0 var(--space-stack);
+      font: inherit;
+      font-size: var(--storytel-part-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      white-space: nowrap;
+      color: var(--color-ink);
+      cursor: pointer;
+      background-color: transparent;
+      border: 0;
+      outline: 1px solid var(--storytel-control-line);
+      outline-offset: calc(-1 * var(--border-width));
+      transition:
+        background-color var(--storytel-pick-duration) var(--storytel-pick-easing),
+        color var(--storytel-pick-duration) var(--storytel-pick-easing),
+        outline-color var(--storytel-pick-duration) var(--storytel-pick-easing);
+    }
+
+    @media (hover: hover) {
+      .choice:hover {
+        outline-color: var(--color-accent-ink);
+      }
+    }
+
+    .choice[data-size='part'] {
+      block-size: var(--storytel-control-height);
+    }
+
+    .choice[data-size='option'] {
+      block-size: var(--storytel-control-height);
+      padding-inline: var(--storytel-option-pad);
+      font-size: var(--storytel-option-size);
+    }
+
+    .choice[data-size='tab'] {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--case-tight);
+      min-block-size: var(--storytel-tab-height);
+      padding: var(--storytel-tab-pad);
+      text-align: start;
+      white-space: normal;
+    }
+
+    .choice[aria-pressed='true'][data-fill='brand'] {
+      color: var(--color-accent-on);
+      background-color: var(--local-fill);
+      outline-color: transparent;
+    }
+
+    .choice[aria-pressed='true'][data-fill='ink'] {
+      color: var(--color-surface);
+      background-color: var(--color-ink);
+      outline-color: transparent;
+    }
+
+    /* Last, so neither a hover nor a pressed state hides the ring. */
+    .choice[aria-pressed][data-fill]:focus-visible {
+      outline: 2px solid var(--color-accent-edge);
+      outline-offset: var(--storytel-focus-offset);
+    }
+  }
+</style>

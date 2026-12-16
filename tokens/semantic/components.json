@@ -146,6 +146,11 @@
     "border": {
       "$type": "raw",
       "$value": "var(--border-hairline)"
+    },
+    "small-size": {
+      "$type": "dimension",
+      "$value": "{size.13}",
+      "$description": "A small chip: a dense set beside other small type."
     }
   },
   "rule": {
@@ -443,20 +448,177 @@
     }
   },
   "case": {
-    "fact-name": {
-      "$type": "dimension",
-      "$value": "{size.88}",
-      "$description": "On a phone a fact reads as a name beside its value, so the names need one width to line up on."
+    "$description": "The case-study set: the frame, the copy and the closing rows that every case study composed from its own sections shares (src/components/case/). A case's own components may read these too.",
+    "section-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.64}",
+        "preferred": "8.3vw",
+        "max": "120px"
+      },
+      "$description": "Above each of a composed case study’s own sections. Tighter than space.section, because the sections carry one argument rather than starting new ones."
     },
-    "lesson-index": {
-      "$type": "dimension",
-      "$value": "{row.index}",
-      "$description": "The number column in the list of lessons at the end of a case study. The same column a row's number sits in, so the two lists line up."
+    "hero-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.16}",
+        "preferred": "2.8vw",
+        "max": "{space.40}"
+      },
+      "$description": "Between the case-study top and the hero line: the hero answers the title, so it follows closely."
     },
-    "lesson-measure": {
+    "mark": {
       "$type": "dimension",
-      "$value": "24em",
-      "$description": "A lesson is one sentence set large. It stops before it becomes a paragraph."
+      "$value": "{size.7}",
+      "$description": "The small brand square: the ends of a timeline, the steps of the recap, a selected subject."
+    },
+    "tight": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "Between a line and the line under it: a choice and its note, a callout's label and its words."
+    },
+    "panel-gap": {
+      "$type": "dimension",
+      "$value": "{size.32}"
+    },
+    "tracking": {
+      "$type": "raw",
+      "$value": "-0.02em"
+    },
+    "sub-size": {
+      "$type": "dimension",
+      "$value": "{size.13}",
+      "$description": "The line under a choice, and the chips here."
+    },
+    "small-line-height": {
+      "$type": "raw",
+      "$value": "1.4"
+    },
+    "tight-line-height": {
+      "$type": "raw",
+      "$value": "1.1"
+    },
+    "option-top": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "caption-size": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "caption-gap": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "Between a picture's title and its caption."
+    },
+    "tile-size": {
+      "$type": "fluid",
+      "$value": {
+        "min": "{size.19}",
+        "max": "23px"
+      },
+      "$description": "A tab tile and a recap step."
+    },
+    "tile-line-height": {
+      "$type": "raw",
+      "$value": "1.15"
+    },
+    "block-gap-top": {
+      "$type": "dimension",
+      "$value": "{space.40}",
+      "$description": "Between a section's opening words and what it shows."
+    },
+    "block-gap": {
+      "$type": "dimension",
+      "$value": "{size.32}"
+    },
+    "recap-top": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "From a recap step's rule to its title."
+    },
+    "recap-mark-offset": {
+      "$type": "dimension",
+      "$value": "-4px",
+      "$description": "Sets a recap mark centred on its rule."
+    },
+    "recap-mark-down": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    },
+    "recap-run": {
+      "$type": "dimension",
+      "$value": "22px",
+      "$description": "On a phone, the rule running down past each step to the next."
+    },
+    "recap-indent": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "measure-statement": {
+      "$type": "dimension",
+      "$value": "16em"
+    },
+    "measure-statement-wide": {
+      "$type": "dimension",
+      "$value": "22em"
+    },
+    "measure-statement-narrow": {
+      "$type": "dimension",
+      "$value": "14em"
+    },
+    "measure-hero": {
+      "$type": "dimension",
+      "$value": "12em"
+    },
+    "measure-text": {
+      "$type": "dimension",
+      "$value": "30em"
+    },
+    "measure-text-wide": {
+      "$type": "dimension",
+      "$value": "34em"
+    },
+    "measure-note": {
+      "$type": "dimension",
+      "$value": "44em"
+    },
+    "measure-figure": {
+      "$type": "dimension",
+      "$value": "36em"
+    },
+    "measure-body": {
+      "$type": "dimension",
+      "$value": "40em"
+    },
+    "measure-bridge": {
+      "$type": "dimension",
+      "$value": "32em"
+    },
+    "tab-min-height": {
+      "$type": "dimension",
+      "$value": "{size.44}"
+    },
+    "option-size": {
+      "$type": "fluid",
+      "$value": {
+        "min": "{size.22}",
+        "max": "{size.28}"
+      },
+      "$description": "A choice in a picker: a step, a phone."
+    },
+    "measure-statement-mid": {
+      "$type": "dimension",
+      "$value": "18em"
+    },
+    "measure-statement-long": {
+      "$type": "dimension",
+      "$value": "20em"
+    },
+    "measure-timeline": {
+      "$type": "dimension",
+      "$value": "44rem",
+      "$description": "A closing timeline: 44em of the design’s 16px base. In rem, so the larger body text at desktop does not stretch it."
     }
   },
   "prose": {
@@ -837,6 +999,965 @@
       "$type": "raw",
       "$value": "repeating-linear-gradient(var(--hatch-angle), var(--hatch-ink) 0 var(--hatch-band), var(--hatch-ground) var(--hatch-band) calc(2 * var(--hatch-band)))",
       "$description": "The board's ground: fine diagonal stripes, hard-edged bands of the raised tone on the page's own. CSS can only draw stripes as a repeating gradient, so this is the one gradient in the system, kept here where it is sanctioned once; Stylelint still refuses any gradient written in a component (principle 8 is about how a thing looks, and this does not look like a gradient). Written with var() rather than token references so it follows the theme: a resolved value would keep the light stripes in dark mode."
+    }
+  },
+  "yettel": {
+    "board-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.48}",
+        "preferred": "6.7vw",
+        "max": "{space.96}"
+      },
+      "$description": "Between the hero line and the board below it."
+    },
+    "board-max": {
+      "$type": "dimension",
+      "$value": "900px",
+      "$description": "The board stops growing here; past it the squares would read as panels."
+    },
+    "board-dots": {
+      "$type": "raw",
+      "$value": "radial-gradient(circle, color-mix(in srgb, var(--color-ink) 18%, transparent) 1px, transparent 1.5px)",
+      "$description": "The dark squares' dots. Kept as a token for the same reason as hatch.pattern: CSS can only draw a dot grid as a gradient, and Stylelint refuses one in a component."
+    },
+    "board-dots-step": {
+      "$type": "dimension",
+      "$value": "{size.24}"
+    },
+    "square-pad": {
+      "$type": "raw",
+      "$value": "14px 16px 18px",
+      "$description": "Inside a board square: the coordinate at the top left, the subject at the bottom left."
+    },
+    "square-pad-narrow": {
+      "$type": "raw",
+      "$value": "12px 14px 14px"
+    },
+    "square-focus-offset": {
+      "$type": "dimension",
+      "$value": "-6px",
+      "$description": "Inside the square, so the ring is not cut by its neighbours' hairlines."
+    },
+    "callout-measure": {
+      "$type": "dimension",
+      "$value": "26em"
+    },
+    "stage-dots": {
+      "$type": "raw",
+      "$value": "radial-gradient(circle, color-mix(in srgb, var(--color-ink) 14%, transparent) 1px, transparent 1.5px)",
+      "$description": "A stage's ground: a faint dot grid the work is laid out on. Fainter than the board's, because work sits on it."
+    },
+    "stage-dots-step": {
+      "$type": "dimension",
+      "$value": "22px"
+    },
+    "stage-inset-x": {
+      "$type": "dimension",
+      "$value": "{space.16}"
+    },
+    "stage-inset-y": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "job-stage-height": {
+      "$type": "raw",
+      "$value": "clamp(440px, 36vw, 540px)"
+    },
+    "job-stage-height-narrow": {
+      "$type": "dimension",
+      "$value": "400px"
+    },
+    "trade-stage-height": {
+      "$type": "raw",
+      "$value": "clamp(480px, 40vw, 600px)"
+    },
+    "trade-stage-height-narrow": {
+      "$type": "dimension",
+      "$value": "380px"
+    },
+    "step-mark-1": {
+      "$type": "dimension",
+      "$value": "{size.8}",
+      "$description": "A step's square grows with the step: the scale of the work is in the mark."
+    },
+    "step-mark-2": {
+      "$type": "dimension",
+      "$value": "{size.11}"
+    },
+    "step-mark-3": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "step-mark-4": {
+      "$type": "dimension",
+      "$value": "{size.17}"
+    },
+    "pick-mark": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "board-size": {
+      "$type": "fluid",
+      "$value": {
+        "min": "20px",
+        "max": "{size.24}"
+      },
+      "$description": "A subject on the board."
+    },
+    "caption-wide-size": {
+      "$type": "dimension",
+      "$value": "{size.15}",
+      "$description": "The captions under the TV ads, which sit under a picture alone and can be a step larger."
+    },
+    "tick-size": {
+      "$type": "dimension",
+      "$value": "{size.11}",
+      "$description": "The ad box's width and height, and the labels inside a stage."
+    },
+    "tick-offset": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "handle": {
+      "$type": "dimension",
+      "$value": "{size.7}",
+      "$description": "The corner handles of the ad box, as a layout tool draws them."
+    },
+    "handle-offset": {
+      "$type": "dimension",
+      "$value": "-9px"
+    },
+    "outline-offset": {
+      "$type": "dimension",
+      "$value": "{size.4}"
+    },
+    "glyph-box": {
+      "$type": "dimension",
+      "$value": "34px"
+    },
+    "use-min": {
+      "$type": "dimension",
+      "$value": "200px",
+      "$description": "The narrowest a TV ad gets in the grid before the grid drops a column."
+    },
+    "price-width": {
+      "$type": "raw",
+      "$value": "min(240px, 44%)"
+    },
+    "strip-width": {
+      "$type": "dimension",
+      "$value": "180px"
+    },
+    "swap": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.240}",
+        "easing": "{ease.out-quint}"
+      },
+      "$description": "A callout or a stage swapping its content: 8px of rise and a fade."
+    },
+    "swap-lag": {
+      "$type": "duration",
+      "$value": "{duration.30}",
+      "$description": "Between the parts of one swap: the label, then its text."
+    },
+    "swap-rise": {
+      "$type": "dimension",
+      "$value": "{size.8}"
+    },
+    "glide": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.650}",
+        "easing": "{ease.in-out}"
+      },
+      "$description": "The ad box travelling and resizing to the next format."
+    },
+    "fade-in": {
+      "$type": "duration",
+      "$value": "{duration.300}",
+      "$description": "The next ad appearing inside the box, linear."
+    },
+    "fade-out": {
+      "$type": "duration",
+      "$value": "{duration.150}"
+    },
+    "fade-wait": {
+      "$type": "duration",
+      "$value": "{duration.500}",
+      "$description": "How long the next ad waits for the box to arrive when the format changed."
+    },
+    "fade-wait-short": {
+      "$type": "duration",
+      "$value": "{duration.50}",
+      "$description": "The same wait when only the phone changed and the box stays put."
+    },
+    "tick": {
+      "$type": "duration",
+      "$value": "{duration.2200}",
+      "$description": "How long the template stage shows one format before moving to the next."
+    },
+    "step-column": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "The column a step's growing square sits in, wide enough for the largest."
+    },
+    "job-pad": {
+      "$type": "dimension",
+      "$value": "{space.40}"
+    },
+    "job-pad-narrow": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "job-top": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "Below a stage's meta line, where the work starts."
+    },
+    "pair-min": {
+      "$type": "dimension",
+      "$value": "320px",
+      "$description": "Two paragraphs sit side by side only if each can be at least this wide."
+    },
+    "trade-side": {
+      "$type": "dimension",
+      "$value": "{space.56}",
+      "$description": "Left and right of the ad box, so the height readout has room."
+    },
+    "trade-side-narrow": {
+      "$type": "dimension",
+      "$value": "{space.28}"
+    },
+    "trade-top": {
+      "$type": "dimension",
+      "$value": "{space.56}"
+    },
+    "trade-bottom": {
+      "$type": "dimension",
+      "$value": "{size.44}"
+    },
+    "trade-tight-stage": {
+      "$type": "raw",
+      "$value": "32.5rem",
+      "$description": "Below this stage width the ad box takes the narrow side room. The stylesheet's container query writes the same width out, since a query cannot read var(); the script reads it from tokens.ts."
+    },
+    "glyph": {
+      "$type": "dimension",
+      "$value": "30px",
+      "$description": "The longer side of a format's glyph."
+    },
+    "group-gap": {
+      "$type": "dimension",
+      "$value": "{size.32}"
+    },
+    "format-inset": {
+      "$type": "dimension",
+      "$value": "{size.4}"
+    },
+    "format-bottom": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "tile-inset": {
+      "$type": "dimension",
+      "$value": "{space.16}"
+    },
+    "tile-gap": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Between a tab's top line and its title."
+    },
+    "use-gap-x": {
+      "$type": "dimension",
+      "$value": "{space.24}"
+    },
+    "use-gap-x-narrow": {
+      "$type": "dimension",
+      "$value": "{space.16}"
+    },
+    "scroll-room": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$description": "Under a strip that scrolls sideways, so its scrollbar does not sit on the pictures."
+    },
+    "reengage-300": {
+      "$type": "dimension",
+      "$value": "300px",
+      "$description": "The re-engagement ads at the widths the design sets them, so their sizes compare as sizes."
+    },
+    "reengage-150": {
+      "$type": "dimension",
+      "$value": "150px"
+    },
+    "reengage-485": {
+      "$type": "dimension",
+      "$value": "485px"
+    },
+    "reengage-160": {
+      "$type": "dimension",
+      "$value": "160px"
+    },
+    "fade-easing": {
+      "$type": "cubicBezier",
+      "$value": "{ease.linear}",
+      "$description": "An ad fading across another in the template stage: an even cross-fade, as designed."
+    },
+    "bg-forms": {
+      "$type": "raw",
+      "$value": "\"locl\" 0",
+      "$description": "Bulgarian words set in the page's own type (the phone offers) keep the standard Cyrillic letterforms, as the reference shows. Satoshi's Bulgarian forms (т like m, в like 8) are what lang=\"bg\" switches on; set this to normal to use them."
+    }
+  },
+  "storytel": {
+    "$description": "The Storytel case study’s own dials (design/HANDOFF.md, December 2026). Values are the design’s; the drawings’ colours are content and arrive as --local-orange, --local-ink and --local-paper from the case’s content.ts.",
+    "cqw": {
+      "$type": "raw",
+      "$value": "1cqw",
+      "$description": "One percent of the drawing’s own width: posters and the lens frame size their words and marks in it, so a drawing looks the same at every size."
+    },
+    "word-tracking": {
+      "$type": "raw",
+      "$value": "-0.04em",
+      "$description": "The word on a drawn poster, and the frame’s headline."
+    },
+    "measure-hero": {
+      "$type": "dimension",
+      "$value": "13em"
+    },
+    "measure-note": {
+      "$type": "dimension",
+      "$value": "46rem",
+      "$description": "Notes under a figure and the credit line."
+    },
+    "measure-credit": {
+      "$type": "dimension",
+      "$value": "56rem",
+      "$description": "The credit for real work, under the work stage."
+    },
+    "measure-flip": {
+      "$type": "dimension",
+      "$value": "34rem"
+    },
+    "measure-verdict": {
+      "$type": "dimension",
+      "$value": "30rem"
+    },
+    "track-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.56}",
+        "preferred": "6.7vw",
+        "max": "{space.96}"
+      },
+      "$description": "Between the hero’s words and the version track."
+    },
+    "track-height": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{size.44}",
+        "preferred": "4.4vw",
+        "max": "64px"
+      }
+    },
+    "creative-width": {
+      "$type": "raw",
+      "$value": "clamp(120px, 22%, 300px)",
+      "$description": "The creative team’s block at the start of the track, in percent of the track; the caption under it matches."
+    },
+    "fade-mask": {
+      "$type": "raw",
+      "$value": "linear-gradient(to left, transparent, #000 min(160px, 30%))",
+      "$description": "The track’s versions fading out at the right: a mask, so they fade into whatever ground the theme gives."
+    },
+    "head-width": {
+      "$type": "dimension",
+      "$value": "{size.2}",
+      "$description": "The playhead."
+    },
+    "head-overhang": {
+      "$type": "dimension",
+      "$value": "-16px",
+      "$description": "The playhead runs past the track above and below."
+    },
+    "flag-width": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "flag-height": {
+      "$type": "dimension",
+      "$value": "{size.12}"
+    },
+    "flag-offset": {
+      "$type": "dimension",
+      "$value": "-6px"
+    },
+    "wipe": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.1600}",
+        "easing": "{ease.out-quad}"
+      },
+      "$description": "The versions wiping in, left to right, once on load."
+    },
+    "wipe-wait": {
+      "$type": "duration",
+      "$value": "{duration.900}"
+    },
+    "head": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.1000}",
+        "easing": "{ease.in-out}"
+      },
+      "$description": "The playhead sliding to the end of the creative, once on load."
+    },
+    "head-wait": {
+      "$type": "duration",
+      "$value": "{duration.150}"
+    },
+    "pick": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.200}",
+        "easing": "{ease.linear}"
+      },
+      "$description": "A version, a tab or a choice taking or losing its fill."
+    },
+    "outline-thin": {
+      "$type": "dimension",
+      "$value": "1.5px",
+      "$description": "A drawn outline: a version, a step, a sheet that stands for all markets."
+    },
+    "outline-strong": {
+      "$type": "dimension",
+      "$value": "2.5px",
+      "$description": "A bottleneck’s outline."
+    },
+    "control-line": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--color-ink) 30%, transparent)",
+      "$description": "A control’s outline at rest, and a drawn step’s."
+    },
+    "mark-line": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--color-ink) 55%, transparent)",
+      "$description": "A part’s small square before it is found."
+    },
+    "ghost-line": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--color-ink) 20%, transparent)",
+      "$description": "The placements drawn on a ghost sheet."
+    },
+    "ghost-bar": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--color-ink) 34%, transparent)",
+      "$description": "The line of text drawn in each ghost placement."
+    },
+    "focus-offset": {
+      "$type": "dimension",
+      "$value": "{size.3}",
+      "$description": "The focus ring on this page’s controls, as designed (§11)."
+    },
+    "control-height": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "A part, a market count, an answer."
+    },
+    "part-size": {
+      "$type": "dimension",
+      "$value": "{size.15}"
+    },
+    "option-size": {
+      "$type": "dimension",
+      "$value": "{size.16}"
+    },
+    "option-pad": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "choice-gap": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "tab-height": {
+      "$type": "dimension",
+      "$value": "64px"
+    },
+    "tab-pad": {
+      "$type": "raw",
+      "$value": "10px 16px"
+    },
+    "tab-size": {
+      "$type": "fluid",
+      "$value": {
+        "min": "{size.19}",
+        "max": "{size.22}"
+      },
+      "$description": "A job tab’s title and an honest-bit question."
+    },
+    "tabs-max": {
+      "$type": "dimension",
+      "$value": "600px"
+    },
+    "tabs-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{size.32}",
+        "preferred": "3.6vw",
+        "max": "{size.48}"
+      }
+    },
+    "sub-opacity": {
+      "$type": "raw",
+      "$value": "0.8",
+      "$description": "A job tab’s second line. The design has 0.72, which gives 4.0:1 on the pressed tab’s orange; 0.8 gives 4.7:1, inside WCAG AA (decisions.md, 2026-12-14)."
+    },
+    "sub-line-height": {
+      "$type": "raw",
+      "$value": "1.2"
+    },
+    "stage-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{size.32}",
+        "preferred": "4vw",
+        "max": "{space.56}"
+      },
+      "$description": "Between the tabs and the stage, and the panel’s words and its figure."
+    },
+    "split-gap": {
+      "$type": "dimension",
+      "$value": "{space.56}",
+      "$description": "Between the two halves of a panel on a wide page."
+    },
+    "term-width": {
+      "$type": "raw",
+      "$value": "minmax(72px, 96px)"
+    },
+    "term-line-height": {
+      "$type": "dimension",
+      "$value": "{size.24}"
+    },
+    "value-line-height": {
+      "$type": "raw",
+      "$value": "1.35"
+    },
+    "note-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.24}",
+        "preferred": "2.8vw",
+        "max": "{space.40}"
+      }
+    },
+    "figure-gap": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Inside a figure: the master, the arrow and the formats; a stage and its buttons."
+    },
+    "frame-gap": {
+      "$type": "dimension",
+      "$value": "{size.14}",
+      "$description": "Between the formats of a figure."
+    },
+    "adapt-room": {
+      "$type": "dimension",
+      "$value": "140px",
+      "$description": "What the one-row Adapt figure needs besides its six frames: the arrow, the gaps around it and between the frames, and a little to spare. The frames’ height is the rest over the sum of their shapes (7.5494)."
+    },
+    "cap-gap": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    },
+    "cap-gap-figure": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "cap-band": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "A figure caption and its gap: where the arrow lines up with the frames’ middles."
+    },
+    "cap-band-short": {
+      "$type": "dimension",
+      "$value": "34px"
+    },
+    "arrow-width": {
+      "$type": "dimension",
+      "$value": "{size.36}"
+    },
+    "arrow-height": {
+      "$type": "dimension",
+      "$value": "{size.16}"
+    },
+    "arrow-stroke": {
+      "$type": "raw",
+      "$value": "1.5"
+    },
+    "arrow-turned": {
+      "$type": "raw",
+      "$value": "-2px 0 -2px 24px",
+      "$description": "The arrow turned to point down, on a narrow page."
+    },
+    "master-max": {
+      "$type": "dimension",
+      "$value": "260px"
+    },
+    "mbox-max": {
+      "$type": "dimension",
+      "$value": "280px"
+    },
+    "code-pad": {
+      "$type": "raw",
+      "$value": "3px 5px"
+    },
+    "code-pad-large": {
+      "$type": "raw",
+      "$value": "4px 7px"
+    },
+    "code-size": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "code-size-large": {
+      "$type": "dimension",
+      "$value": "{size.12}"
+    },
+    "rung-name": {
+      "$type": "raw",
+      "$value": "clamp(96px, 16%, 128px)"
+    },
+    "step-height": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{size.28}",
+        "preferred": "3vw",
+        "max": "{size.44}"
+      }
+    },
+    "key-square": {
+      "$type": "dimension",
+      "$value": "{size.16}"
+    },
+    "key-gap": {
+      "$type": "raw",
+      "$value": "10px 28px"
+    },
+    "lead-size": {
+      "$type": "fluid",
+      "$value": {
+        "min": "{size.22}",
+        "max": "{size.28}"
+      },
+      "$description": "The Repeat note’s title and the flip lines."
+    },
+    "lead-line-height": {
+      "$type": "raw",
+      "$value": "1.2"
+    },
+    "rise": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.420}",
+        "easing": "{ease.out-quint}"
+      },
+      "$description": "A panel’s parts, a view’s words, a verdict: rising in when they change."
+    },
+    "rise-distance": {
+      "$type": "dimension",
+      "$value": "{size.12}"
+    },
+    "rise-lag": {
+      "$type": "duration",
+      "$value": "{duration.60}",
+      "$description": "Between the parts of one panel rising in."
+    },
+    "switch-max": {
+      "$type": "dimension",
+      "$value": "520px"
+    },
+    "switch-pad": {
+      "$type": "dimension",
+      "$value": "{size.4}"
+    },
+    "switch-height": {
+      "$type": "dimension",
+      "$value": "52px"
+    },
+    "switch-size": {
+      "$type": "dimension",
+      "$value": "{size.17}"
+    },
+    "switch-sub-opacity": {
+      "$type": "raw",
+      "$value": "0.82"
+    },
+    "switch-text": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.300}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "swap-out": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.140}",
+        "easing": "{ease.linear}"
+      },
+      "$description": "The side on screen fading out."
+    },
+    "swap-in": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.240}",
+        "easing": "{ease.out-quint}"
+      },
+      "$description": "The other side rising in, and the switch’s thumb moving."
+    },
+    "swap-rise": {
+      "$type": "dimension",
+      "$value": "{size.10}"
+    },
+    "switch-rest": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "After a flip, the intro’s bottom edge sits this far above the window, so the new side starts right under the switch."
+    },
+    "flip-gap": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.56}",
+        "preferred": "6vw",
+        "max": "{space.96}"
+      }
+    },
+    "flip-height": {
+      "$type": "dimension",
+      "$value": "{size.48}"
+    },
+    "flip-pad": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "flip-stroke": {
+      "$type": "raw",
+      "$value": "2"
+    },
+    "arrow-nudge": {
+      "$type": "dimension",
+      "$value": "{size.3}"
+    },
+    "lens-gap": {
+      "$type": "dimension",
+      "$value": "{space.40}",
+      "$description": "Between a stage and its panel, stacked."
+    },
+    "sheet-pad": {
+      "$type": "raw",
+      "$value": "clamp(14px, 2.8cqw, 28px)",
+      "$description": "The sheet’s layout before the island measures it, in the stage’s own width: the same rules the island computes (§6.3)."
+    },
+    "sheet-gap": {
+      "$type": "raw",
+      "$value": "clamp(8px, 1.8cqw, 18px)"
+    },
+    "sheet-row-gap": {
+      "$type": "raw",
+      "$value": "clamp(12px, 2.2cqw, 24px)"
+    },
+    "sheet-cap-gap": {
+      "$type": "dimension",
+      "$value": "{size.8}"
+    },
+    "sheet-cap-band": {
+      "$type": "dimension",
+      "$value": "34px"
+    },
+    "glide": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.650}",
+        "easing": "{ease.in-out}"
+      },
+      "$description": "The sheet gliding into the middle of the field, and back."
+    },
+    "edge": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.240}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "ghosts-in": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.320}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "ghosts-out": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.140}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "ghosts-wait-near": {
+      "$type": "duration",
+      "$value": "{duration.260}",
+      "$description": "The eight sheets around the middle appear first."
+    },
+    "ghosts-wait-far": {
+      "$type": "duration",
+      "$value": "{duration.350}"
+    },
+    "caps-in": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.200}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "caps-in-wait": {
+      "$type": "duration",
+      "$value": "{duration.480}",
+      "$description": "The captions come back once the sheet has nearly landed."
+    },
+    "caps-out": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.100}",
+        "easing": "{ease.linear}"
+      }
+    },
+    "work-seen": {
+      "$type": "number",
+      "$value": 0.4,
+      "$description": "How much of the work stage must be in view before it zooms out by itself."
+    },
+    "work-wait": {
+      "$type": "duration",
+      "$value": "{duration.1900}",
+      "$description": "How long it must stay in view first."
+    },
+    "lens": {
+      "$type": "raw",
+      "$value": "clamp(52px, 13cqw, 120px)",
+      "$description": "Half the lens’s side, in the frame’s width."
+    },
+    "ring": {
+      "$type": "raw",
+      "$value": "clamp(104px, 26cqw, 240px)"
+    },
+    "halo": {
+      "$type": "dimension",
+      "$value": "{size.8}"
+    },
+    "part": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.300}",
+        "easing": "{ease.linear}"
+      },
+      "$description": "A part’s outline turning solid."
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": "{size.4}",
+      "$description": "A question’s dot in the lens panel."
+    },
+    "frame-tracking": {
+      "$type": "raw",
+      "$value": "0.1em"
+    },
+    "frame-title-line-height": {
+      "$type": "raw",
+      "$value": "1.02"
+    },
+    "frame-sub-line-height": {
+      "$type": "raw",
+      "$value": "1.3"
+    },
+    "grid-strong": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--local-orange) 16%, transparent)",
+      "$description": "The system layer’s columns."
+    },
+    "grid-faint": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--local-orange) 8%, transparent)",
+      "$description": "The system layer’s rows."
+    },
+    "field-line": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--local-orange) 85%, transparent)",
+      "$description": "A field’s dashed outline."
+    },
+    "field-on": {
+      "$type": "color",
+      "$value": "color-mix(in srgb, var(--local-orange) 16%, transparent)",
+      "$description": "A found field’s fill, and the lens’s halo."
+    },
+    "row-gap": {
+      "$type": "dimension",
+      "$value": "{size.14}"
+    },
+    "question-line-height": {
+      "$type": "raw",
+      "$value": "1.3"
+    },
+    "question-tracking": {
+      "$type": "raw",
+      "$value": "-0.01em"
+    },
+    "verdict-min": {
+      "$type": "dimension",
+      "$value": "300px"
+    },
+    "verdict-size": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{size.44}",
+        "preferred": "5vw",
+        "max": "{size.72}"
+      }
+    },
+    "punch-gap": {
+      "$type": "dimension",
+      "$value": "{size.28}"
+    },
+    "punch-size": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "punch-wait": {
+      "$type": "duration",
+      "$value": "{duration.1100}",
+      "$description": "The confession arriving a moment after the verdict."
+    },
+    "dot-change": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.400}",
+        "easing": "{ease.linear}"
+      },
+      "$description": "A question’s dot filling."
+    },
+    "lens-glide": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{duration.500}",
+        "easing": "{ease.out-quint}"
+      },
+      "$description": "The lens gliding to a part picked below the frame."
+    },
+    "measure-footnote": {
+      "$type": "raw",
+      "$value": "calc(46em - 2 * var(--grid-side))",
+      "$description": "The credit line after the two sides. The design sets 46em on the whole line, its side margins included, so the words get 46em less the two margins; em, so it is measured in the line’s own small type."
     }
   }
 }

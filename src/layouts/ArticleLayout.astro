@@ -19,16 +19,21 @@ interface Props {
   description?: string | undefined;
   noindex?: boolean;
   accent?: Accent | undefined;
+  /**
+   * `sections` is a body that composes its own labelled sections. It follows
+   * the top straight on, since its first section opens with its own space.
+   */
+  body?: 'prose' | 'sections';
 }
 
-const { title, description, noindex = false, accent } = Astro.props;
+const { title, description, noindex = false, accent, body = 'prose' } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} noindex={noindex} accent={accent}>
   <main id="main" class="article wrap">
     <article class="sections">
       <slot name="top" />
-      <div class="body">
+      <div class="body" data-continues={body === 'sections' ? 'closely' : undefined}>
         <slot />
       </div>
       <slot name="end" />

@@ -1342,6 +1342,81 @@ darkened edges over a playing cover. Both are gradients (§3.8).
   the middle stays open further down than it will with a fourth, which is
   large and on the right.
 
+## 2026-12-14 — Two composed case studies: Yettel and Storytel
+
+Both built from approved handoff packages (`design/HANDOFF.md` in each), and
+both replace a placeholder body in place.
+
+### A body can compose its own sections
+
+`caseStudies` gained `body` (`prose` | `sections`) and `learned` (`show` |
+`hide`). A `sections` body is not wrapped in `Prose`: it brings its own
+sections, inside `CaseBody`. `learned: hide` leaves CaseEnd's list of lessons
+out, because both cases end on their own "what it taught me", and Next then
+follows at `space.section-close`. Polyglot and Photography keep the defaults.
+
+### The shared case set
+
+Yettel's frame, section, copy and closing devices moved to
+`src/components/case/` the moment Storytel needed them (§8's rule), and their
+tokens from `yettel.*` to `case.*`. Each case keeps only what is its own. The
+Recap now takes any number of steps (Yettel five, Storytel four).
+
+### The case's colours, two more of them
+
+`colours` gained three optional fields: `onFill` (text on the brand fill),
+`inkOnLight` and `inkOnDark` (the brand colour when it is text). They become
+`color.accent-on` and `color.accent-ink`; without them both fall back to the
+edge, as before.
+
+**Storytel's edge is now #FF5C28 in both themes**, as the canvas's CaseTop,
+CaseEnd and Header all draw it. It was #14110F on light. This changes
+Storytel's square in the header, on its card and in its row across the site.
+
+### Breakpoints become container widths
+
+The handoffs' 720, 960 and 1024px windows are container queries on `case`
+(42, 56 and 59.6rem of content), plus a few inner ones the stages need. Below
+720 is the phone arrangement; 720–959 the stacked one.
+
+### Handoff type against the site's tokens
+
+The handoffs' own clamps give 87.84px for the hero line and 40/44.8 for a
+statement at 1440. The site's Title and Statement tokens give 88 and 40/44
+(line height 1.1, not 1.12). Kept the tokens: within a pixel, and one type
+scale. The tests allow a pixel.
+
+### What the restraint rules changed
+
+No shadows, gradients or rounded corners (§3.8, and stylelint), so:
+outlines with a negative offset where the designs draw an inset shadow; a mask
+token (`storytel.fade-mask`) for the hero track's fade; an SVG pattern for a
+hatch; grid lines as elements. They look the same.
+
+### Without script
+
+Every island's page reads whole with no script: all of a tab set's panels
+under their names; both of Storytel's sides one after the other; the lens
+showing the whole system and listing every question; the honest bit's answers
+rendered disabled at their starting values with their verdict.
+
+### Exceptions, to confirm with Dimitar
+
+- **Storytel's hero track** has no keyboard path and no live region (§7.4
+  asks both of every island). It reads out the version under the pointer, which
+  is decoration: the captions under it say what it shows.
+- **Storytel's focus ring** is the brand edge at a 3px offset, as designed,
+  not the site's 4px. Yettel's is the site's.
+- **A job tab's second line** is at 0.8 opacity, not the design's 0.72: on the
+  pressed tab's orange, 0.72 measures 4.0:1 and fails WCAG AA.
+- **The sticky switch** is `z.bar` (5), under the header (10). The design says 30.
+
+### The timeline is 44rem
+
+The designs set the closing timeline 44em wide on a 16px base. In em it grew
+with the desktop body text to 792px; `case.measure-timeline` is 44rem (704px).
+This narrows Yettel's timeline too, to what its handoff measured.
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,
@@ -1380,3 +1455,10 @@ darkened edges over a playing cover. Both are gradients (§3.8).
   (newest first), so the delegation note is dated later on purpose.
 - **Every seed is still a placeholder**, which is the milestone. 28 entries, all
   `live` and all `placeholder: true`. `npm run report:placeholders` lists them.
+- **Storytel before publishing.** Storytel approves the page first; it has no
+  SEO title or description yet. The copy says "20+ countries" in the hero and
+  other counts elsewhere in the handoff; British "localise" throughout, against
+  "localization" in a few design labels.
+- **The case top on a phone** stacks each fact's label over its value; the
+  canvas sets them side by side, which is 39px shorter. Existing component,
+  unchanged by both handoffs.

@@ -1,0 +1,498 @@
+---
+/**
+ * Hero — "My school was a telecom", and the board of six subjects.
+ *
+ * Six squares in two tones, like a chessboard with its dark square at the
+ * bottom left. Pointing at one, tabbing to it or tapping it puts that subject's
+ * sentence in the callout beside the board (design/HANDOFF.md §5.2).
+ *
+ * The board is three by two, and two by three on a phone. The coordinates and
+ * the colouring follow the arrangement, so both are written here and the
+ * container query picks one; the script only reads which is in force.
+ *
+ * The callout is one grid cell holding every subject's words at once, hidden,
+ * with the live one on top. Its height is therefore the tallest of them all,
+ * and choosing a square never moves the page. With no script, the hidden ones
+ * are shown as a list instead, so every sentence can still be read.
+ */
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import { subjects } from '../../content';
+
+interface Props {
+  heading: string;
+  intro: string;
+  id?: string;
+}
+
+const { heading, intro, id = 'yettel-hero' } = Astro.props;
+
+const LETTERS = 'ABC';
+const WIDE = 3;
+const NARROW = 2;
+
+/** Where square `i` sits, and what that makes it, on a board of `cols` columns. */
+const place = (i: number, cols: number) => {
+  const rows = Math.ceil(subjects.length / cols);
+  const col = i % cols;
+  const row = Math.floor(i / cols);
+  return {
+    coord: `${LETTERS.charAt(col)}${row + 1}`,
+    /* Dark where the column and the row counted from the bottom add up to an
+       even number, so the bottom-left square is dark, as on a real board. */
+    dark: (col + (rows - 1 - row)) % 2 === 0,
+    /* The squares arrive from the bottom-left corner, diagonal by diagonal. */
+    step: Math.min(3, rows - 1 - row + col),
+  };
+};
+
+const squares = subjects.map((subject, i) => ({
+  ...subject,
+  wide: place(i, WIDE),
+  narrow: place(i, NARROW),
+}));
+---
+
+<div class="hero" data-section="hero">
+  <section class="layout" aria-labelledby={id}>
+    <h2 class="title" id={id} data-rv>
+      {heading}
+    </h2>
+    <CaseCopy kind="muted" measure="text" class="intro" rv>
+      {intro}
+    </CaseCopy>
+
+    <dm-yettel-board class="island">
+      <figure class="figure">
+        <div class="board" role="group" aria-label="Six subjects, laid out as a board" data-board>
+          {squares.map((square, i) => (
+            <button
+              type="button"
+              class="square"
+              data-index={i}
+              data-dark-wide={square.wide.dark ? '' : undefined}
+              data-dark-narrow={square.narrow.dark ? '' : undefined}
+              data-step-wide={square.wide.step}
+              data-step-narrow={square.narrow.step}
+              aria-pressed="false"
+              aria-label={`${square.wide.coord}, ${square.name}. ${square.line}`}
+            >
+              <span class="dots" aria-hidden="true" />
+              <span class="coord" aria-hidden="true">
+                <span data-for="wide">{square.wide.coord}</span>
+                <span data-for="narrow">{square.narrow.coord}</span>
+              </span>
+              <span class="name" aria-hidden="true">
+                {square.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      </figure>
+
+      <div class="callout" aria-live="polite">
+        <div class="cell">
+          {squares.map((square) => (
+            <div class="ghost" aria-hidden="true" data-ghost>
+              <p class="label">{square.name}</p>
+              <p class="words">{square.line}</p>
+            </div>
+          ))}
+          <div class="live" data-live>
+            <p class="label" data-label>
+              <span class="mark" aria-hidden="true"></span>
+              <span data-top>Six subjects</span>
+            </p>
+            <p class="words" data-words>
+              <span data-for="wide">Point at a square.</span>
+              <span data-for="narrow">Tap a square.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </dm-yettel-board>
+  </section>
+</div>
+
+<script>
+  import './hero.element';
+</script>
+
+<style>
+  @layer components {
+    .hero {
+      padding-block-start: var(--case-hero-gap);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: var(--grid-gutter);
+    }
+
+    /*
+     * The island holds the board and the callout, and lays out as neither:
+     * they are placed in the section's grid as if it were not there.
+     */
+    .island {
+      display: contents;
+    }
+
+    .title {
+      margin: 0;
+      max-width: var(--case-measure-hero);
+      font-family: var(--type-title-family);
+      font-size: var(--type-title-size);
+      font-weight: var(--type-title-weight);
+      line-height: var(--type-title-line-height);
+      letter-spacing: var(--type-title-tracking);
+    }
+
+    .layout :global(.intro) {
+      padding-block-start: var(--space-row);
+    }
+
+    .figure {
+      margin: var(--yettel-board-gap) 0 0;
+      padding: 0;
+    }
+
+    .callout {
+      margin-block-start: var(--space-stack);
+    }
+
+    /* ---------------------------------------------------------- board -- */
+
+    .board {
+      --local-cols: 3;
+
+      display: grid;
+      grid-template-columns: repeat(var(--local-cols), minmax(0, 1fr));
+      max-width: var(--yettel-board-max);
+      border-block-start: var(--border-strong);
+      border-inline-start: var(--border-hairline);
+    }
+
+    .square {
+      --local-ground: var(--color-surface);
+      --local-dots: 0;
+      --local-step: 0;
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      inline-size: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0;
+      padding: var(--yettel-square-pad);
+      overflow: hidden;
+      font: inherit;
+      color: var(--color-ink);
+      text-align: start;
+      cursor: pointer;
+      background-color: var(--local-ground);
+      border: 0;
+      border-inline-end: var(--border-hairline);
+      border-block-end: var(--border-hairline);
+      transition:
+        background-color var(--motion-quick-duration) var(--motion-quick-easing),
+        color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .square[data-dark-wide] {
+      --local-ground: var(--color-raised);
+      --local-dots: 1;
+    }
+
+    .square[data-step-wide='1'] {
+      --local-step: 1;
+    }
+
+    .square[data-step-wide='2'] {
+      --local-step: 2;
+    }
+
+    .square[data-step-wide='3'] {
+      --local-step: 3;
+    }
+
+    .dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: var(--yettel-board-dots);
+      background-size: var(--yettel-board-dots-step) var(--yettel-board-dots-step);
+      opacity: var(--local-dots);
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .coord {
+      position: relative;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+      transition: color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    [data-for='narrow'] {
+      display: none;
+    }
+
+    .name {
+      position: relative;
+      display: block;
+      max-width: 10em;
+      font-size: var(--yettel-board-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--case-tight-line-height);
+      letter-spacing: var(--case-tracking);
+      text-wrap: balance;
+    }
+
+    /* The chosen square takes the case's fill, with its edge drawn inside. */
+    .square[aria-pressed='true'] {
+      --local-ground: var(--local-fill);
+      --local-dots: 0;
+
+      z-index: var(--z-raised);
+      color: var(--color-accent-on);
+    }
+
+    .square::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: var(--border-width) solid transparent;
+      transition: border-color var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .square[aria-pressed='true']::after {
+      border-color: var(--color-accent-edge);
+    }
+
+    .square[aria-pressed='true'] .coord {
+      color: var(--color-accent-on);
+    }
+
+    .square:focus-visible {
+      outline: var(--focus-width) solid var(--color-accent-edge);
+      outline-offset: var(--yettel-square-focus-offset);
+    }
+
+    .square[aria-pressed='true']:focus-visible {
+      outline-color: var(--color-accent-on);
+    }
+
+    /* Arriving once, from the bottom-left corner. Only the script sets this. */
+    .board[data-arrive='pre'] .square {
+      opacity: 0;
+    }
+
+    .board[data-arrive='in'] .square {
+      animation: yettel-rise var(--motion-rise-duration) var(--motion-rise-easing) both;
+      animation-delay: calc(var(--local-step) * var(--motion-stagger));
+    }
+
+    @keyframes yettel-rise {
+      from {
+        opacity: 0;
+        transform: translateY(var(--motion-rise-distance));
+      }
+    }
+
+    /* -------------------------------------------------------- callout -- */
+
+    .cell {
+      display: grid;
+      padding-block-start: var(--space-inset);
+      border-block-start: var(--border-hairline);
+    }
+
+    .cell > * {
+      grid-area: 1 / 1;
+    }
+
+    .ghost {
+      visibility: hidden;
+    }
+
+    .label {
+      display: flex;
+      gap: var(--space-inline);
+      align-items: center;
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    .words {
+      max-width: var(--yettel-callout-measure);
+      margin: var(--case-tight) 0 0;
+      font-family: var(--type-text-family);
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+
+    .mark {
+      display: none;
+      flex: none;
+      inline-size: var(--case-mark);
+      block-size: var(--case-mark);
+      background-color: var(--local-fill);
+      border: var(--border-width) solid var(--color-accent-edge);
+    }
+
+    .live[data-on] :is(.label, .words) {
+      color: var(--color-ink);
+    }
+
+    .live[data-on] .mark {
+      display: block;
+    }
+
+    /* Two names for one animation, so choosing again restarts it. */
+    .live[data-swap='a'] .label {
+      animation: yettel-swap-a var(--yettel-swap-duration) var(--yettel-swap-easing) both;
+    }
+
+    .live[data-swap='a'] .words {
+      animation: yettel-swap-a var(--yettel-swap-duration) var(--yettel-swap-easing)
+        var(--yettel-swap-lag) both;
+    }
+
+    .live[data-swap='b'] .label {
+      animation: yettel-swap-b var(--yettel-swap-duration) var(--yettel-swap-easing) both;
+    }
+
+    .live[data-swap='b'] .words {
+      animation: yettel-swap-b var(--yettel-swap-duration) var(--yettel-swap-easing)
+        var(--yettel-swap-lag) both;
+    }
+
+    @keyframes yettel-swap-a {
+      from {
+        opacity: 0;
+        transform: translateY(var(--yettel-swap-rise));
+      }
+    }
+
+    @keyframes yettel-swap-b {
+      from {
+        opacity: 0;
+        transform: translateY(var(--yettel-swap-rise));
+      }
+    }
+
+    /* With no script, every subject is listed under the board instead. */
+    @media (scripting: none) {
+      .cell {
+        gap: var(--space-stack);
+      }
+
+      .cell > * {
+        grid-area: auto;
+      }
+
+      .ghost {
+        visibility: visible;
+      }
+
+      .ghost .words {
+        color: var(--color-ink);
+      }
+
+      .live {
+        display: none;
+      }
+    }
+
+    /* ------------------------------------------------------- layouts -- */
+
+    @container case (width < 42rem) {
+      .board {
+        --local-cols: 2;
+      }
+
+      .square[data-index] {
+        --local-ground: var(--color-surface);
+        --local-dots: 0;
+        --local-step: 0;
+
+        aspect-ratio: 4 / 3;
+        padding: var(--yettel-square-pad-narrow);
+      }
+
+      .square[data-dark-narrow] {
+        --local-ground: var(--color-raised);
+        --local-dots: 1;
+      }
+
+      .square[data-step-narrow='1'] {
+        --local-step: 1;
+      }
+
+      .square[data-step-narrow='2'] {
+        --local-step: 2;
+      }
+
+      .square[data-step-narrow='3'] {
+        --local-step: 3;
+      }
+
+      .square[aria-pressed='true'] {
+        --local-ground: var(--local-fill);
+        --local-dots: 0;
+      }
+
+      [data-for='wide'] {
+        display: none;
+      }
+
+      [data-for='narrow'] {
+        display: inline;
+      }
+    }
+
+    @container case (width >= 56rem) {
+      .layout {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .title {
+        grid-row: 1;
+        grid-column: 1 / -1;
+      }
+
+      .layout :global(.intro) {
+        grid-row: 2;
+        grid-column: 9 / 13;
+        align-self: start;
+        margin-block-start: var(--yettel-board-gap);
+        padding-block-start: 0;
+      }
+
+      .figure {
+        grid-row: 2 / span 2;
+        grid-column: 1 / 8;
+      }
+
+      .callout {
+        grid-row: 3;
+        grid-column: 9 / 13;
+        align-self: end;
+        margin-block-start: 0;
+      }
+    }
+  }
+</style>

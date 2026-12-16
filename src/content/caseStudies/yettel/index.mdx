@@ -4,11 +4,13 @@ title: Yettel
 order: 3
 status: live
 placeholder: true
-years: '[2018–2024]'
-kind: '[Campaign]'
-role: '[Lead designer]'
+years: 2018–2024
+kind: In-house, creative production
+role: Ads and campaigns, and the design process behind them
 line: Where my design career started, before AI became part of the creative workflow.
 lesson: '[The last line: what the work taught.]'
+body: sections
+learned: hide
 cover:
   poster: ./media/cover.png
   alt: '[What the cover shows.]'
@@ -25,15 +27,76 @@ seo:
   description: '[What this case study is about, in a sentence.]'
 ---
 
-[The opening paragraph. A case study's body is free-form MDX: it can import its
-own components from `./components/` and use the shared ones, and it is written
-last, once the frame around it is right.]
+import CaseBody from '~/components/case/CaseBody/CaseBody.astro';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import Pair from './components/Pair.astro';
+import Hero from './components/Hero/Hero.astro';
+import Job from './components/Job/Job.astro';
+import Trade from './components/Trade/Trade.astro';
+import Tv from './components/Tv/Tv.astro';
+import Production from './components/Production.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import CasePoint from '~/components/case/CasePoint/CasePoint.astro';
+import ChipList from '~/components/case/ChipList/ChipList.astro';
+import Timeline from '~/components/case/Timeline/Timeline.astro';
+import Recap from '~/components/case/Recap/Recap.astro';
 
-## [A heading]
+{/*
+  The Yettel case study, composed from its own sections (design/HANDOFF.md §5).
+  The words are Dimitar's, verbatim from the approved handoff; each component
+  only lays them out. The order is the argument: a school, the job, the
+  template, a campaign, the process, and what it added up to.
 
-[A paragraph under it. The body carries the argument; the frame — CaseTop
-before it, CaseEnd after — carries the facts.]
+  Keep each component's words on the line that opens it: on a line of their
+  own, MDX wraps them in a paragraph of its own.
+*/}
 
-## [Another heading]
+<CaseBody accent={frontmatter.colours}>
 
-[Another paragraph. Replace all of this.]
+<Hero heading="My school was a telecom." intro="I didn’t learn advertising and design at university. I learned them here, meeting by meeting, project by project, asset by asset." />
+
+<Job label="The job" note="6 years">
+  <CaseCopy kind="statement" measure="statement-wide" rv>From single ads to the process behind them.</CaseCopy>
+  <Pair rv>
+    <CaseCopy kind="muted" measure="text">Yettel is part of PPF Telecom Group: over 3 million customers and 200+ shops across the country, and a company set on adapting to the digital era. I joined in 2018 as an intern and stayed six years.</CaseCopy>
+    <CaseCopy kind="muted" measure="text">I grew into a full-time graphic designer, focused on digital design, mostly producing visuals for different teams. The role stayed design. What I was designing kept getting bigger.</CaseCopy>
+  </Pair>
+</Job>
+
+<Trade label="Everyday digital trading" note="Template">
+  <CaseCopy kind="statement" measure="statement" rv>New phone. Same template. 9 formats.</CaseCopy>
+  <CaseCopy kind="muted" measure="text-wide" after="close" rv>Here I stopped designing single ads and started designing the template behind them: adaptable, following the brand guidelines and display ad best practices, so every campaign is easy to adapt.</CaseCopy>
+</Trade>
+
+<Tv label="Always-on · Yettel TV" note="Campaign">
+  <CaseCopy kind="statement" measure="statement" rv>Launching TV in summer.</CaseCopy>
+  <CaseCopy kind="muted" measure="text-wide" after="close" rv>My team and I launched an always-on campaign at the least expected time of year. The approach: turn unexpected moments into the perfect TV rendezvous, across the whole customer journey.</CaseCopy>
+</Tv>
+
+<Production label="Design production" note="Process" captions={['The Yettel design system in Figma, which I adapted to my needs.', 'The Yettel Digital Design file in Figma.']}>
+  <CaseCopy kind="statement" measure="statement-narrow" rv>It’s not just about making content. It’s about how you make it.</CaseCopy>
+  <CaseCopy kind="muted" measure="bridge" after="loose" rv>I worked on many campaigns, and with a creative agency, and learned that how a team makes things matters as much as what it makes. I adapted the team’s design system and Figma workspaces to my needs.</CaseCopy>
+</Production>
+
+<CasePart name="added-up" id="yettel-added-up" label="What it added up to" note="2018 – 2024">
+  <div>
+    <CasePoint label="The craft">
+      <CaseCopy kind="statement" measure="statement">Tools were only the start.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose">The job asked for more than skill. Everything else mattered just as much.</CaseCopy>
+      <ChipList label="What mattered as much as craft" items={['Curiosity', 'Initiative', 'Adaptability', 'Critical thinking', 'Passion', 'Connecting unrelated ideas']} />
+    </CasePoint>
+    <CasePoint label="The operation">
+      <CaseCopy kind="statement" measure="statement" balance>The real lesson was the operation around the design.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose">I learned how big teams work, how complex communication gets, and how change happens.</CaseCopy>
+      <Timeline from={{ year: '2018', note: 'Start.' }} to={{ year: '2024', note: 'Six years later.' }} />
+    </CasePoint>
+    <CasePoint label="The direction">
+      <CaseCopy kind="statement" measure="statement">Curiosity set the direction.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose">The role grew smaller as my questions grew bigger. I wanted more technical, more systematic work.</CaseCopy>
+      <Recap label="Where the work went, step by step" steps={[{ title: 'Asset', note: 'One ad.' }, { title: 'Template', note: 'One design, every size.' }, { title: 'Campaign', note: 'The customer journey.' }, { title: 'Process', note: 'The system behind it.' }, { title: 'Automation', note: 'Storytel.', next: true }]} />
+      <CaseCopy kind="bridge" measure="bridge" balance>Each step moved me from making things to designing how they’re made. Storytel was next.</CaseCopy>
+    </CasePoint>
+  </div>
+</CasePart>
+
+</CaseBody>

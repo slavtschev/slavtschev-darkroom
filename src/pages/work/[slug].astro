@@ -29,12 +29,24 @@ const { Content } = await render(entry);
   title={entry.data.title}
   description={entry.data.seo?.description ?? entry.data.line}
   accent={accent}
+  body={entry.data.body}
 >
   <CaseTop slot="top" entry={entry} index={index} total={all.length} accent={accent} />
 
-  <Prose>
+  {entry.data.body === 'prose' ? (
+    <Prose>
+      <Content components={shared} />
+    </Prose>
+  ) : (
     <Content components={shared} />
-  </Prose>
+  )}
 
-  <CaseEnd slot="end" all={all} current={entry} next={next} accent={accent} />
+  <CaseEnd
+    slot="end"
+    all={all}
+    current={entry}
+    next={next}
+    accent={accent}
+    learned={entry.data.learned}
+  />
 </ArticleLayout>

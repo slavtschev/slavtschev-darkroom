@@ -378,9 +378,50 @@ function valueOf(token, declared) {
   return declared.has(name) ? `var(--${name})` : token.$value;
 }
 
-function cssBlock(selector, note, tokens, declared = new Set()) {
-  if (tokens.length === 0) return [];
-  const lines = [];
+/*
+ * A token that reads a --local-* property (a case study's colours, which
+ * content sets on the element that carries them) cannot be resolved on :root:
+ * a var() is resolved where it is declared, and :root has no case study, so
+ * it would be empty for every element below it. These are declared on every
+ * element instead, each resolving against the colours it inherits.
+ *
+ * Which theme is in force still has to reach them, and a theme is a nearest-
+ * ancestor matter: a light subtree inside a dark page. So the theme blocks set
+ * two switches that inherit like any other property, and a late token reads
+ * through them. A switch set to `initial` is unset, so its fallback — that
+ * theme's value — is used; set to nothing, it substitutes nothing.
+ */
+const isLate = (t) => String(t.$value).includes('var(--local-');
+
+function switches(mode) {
+  return mode === 'dark'
+    ? ['    --when-light: ;', '    --when-dark: initial;']
+    : ['    --when-light: initial;', '    --when-dark: ;'];
+}
+
+function lateBlock(base, dark) {
+  const darkByName = new Map(dark.map((t) => [t.name, t]));
+  const lines = base.filter(isLate).map((t) => {
+    const light = String(t.$value);
+    const other = darkByName.has(t.name) ? String(darkByName.get(t.name).$value) : light;
+    const value =
+      other === light ? light : `var(--when-light, ${light}) var(--when-dark, ${other})`;
+    return `    --${t.name}: ${value};`;
+  });
+  if (lines.length === 0) return [];
+  return [
+    '',
+    "  /* Read a case study's own colours, so resolved on each element that inherits them. */",
+    '  * {',
+    ...lines,
+    '  }',
+  ];
+}
+
+function cssBlock(selector, note, tokens, declared = new Set(), extra = []) {
+  tokens = tokens.filter((t) => !isLate(t));
+  if (tokens.length === 0 && extra.length === 0) return [];
+  const lines = [...extra];
   for (const t of tokens) {
     lines.push(`    --${t.name}: ${valueOf(t, declared)};`);
     for (const [name, value] of endsOf(t)) lines.push(`    --${name}: ${value};`);
@@ -495,6 +536,41 @@ export const piece = {
   wide: ${num('card-piece-wide')},
 } as const;
 
+/** The Yettel case study's stages, in milliseconds. */
+export const yettel = {
+  /** How long the template stage shows one format. */
+  tick: ${ms('yettel-tick')},
+  /** The ad box travelling to the next format's size. */
+  glide: { duration: ${ms('yettel-glide-duration')}, easing: '${read('yettel-glide-easing')}' },
+  /** The next ad fading in, and how long it waits for the box. */
+  fadeIn: ${ms('yettel-fade-in')},
+  fadeOut: ${ms('yettel-fade-out')},
+  fadeWait: ${ms('yettel-fade-wait')},
+  fadeWaitShort: ${ms('yettel-fade-wait-short')},
+  /** A stage or callout swapping its content, and the lag between its parts. */
+  swap: { duration: ${ms('yettel-swap-duration')}, easing: '${read('yettel-swap-easing')}' },
+  swapLag: ${ms('yettel-swap-lag')},
+  /** The template stage's room around the ad box, in px, as the stylesheet fits it. */
+  trade: {
+    side: ${px('yettel-trade-side')},
+    sideNarrow: ${px('yettel-trade-side-narrow')},
+    top: ${px('yettel-trade-top')},
+    bottom: ${px('yettel-trade-bottom')},
+    /** Below this stage width the side room is the narrow one. */
+    tight: ${px('yettel-trade-tight-stage')},
+  },
+} as const;
+
+/** The Storytel case study's islands, in milliseconds and px. */
+export const storytel = {
+  /** The work stage zooming out by itself: how much of it must be in view, and for how long. */
+  work: { seen: ${num('storytel-work-seen')}, wait: ${ms('storytel-work-wait')} },
+  /** The side on screen fading out before the other rises in. */
+  swapOut: ${ms('storytel-swap-out-duration')},
+  /** After a flip, where the intro's bottom edge comes to rest above the window. */
+  switchRest: ${px('storytel-switch-rest')},
+} as const;
+
 /** A dragged square settles on a grid of 1/snap of its own side. */
 export const snap = ${num('overlap-snap')} as const;
 
@@ -591,14 +667,16 @@ async function build() {
       'Primitives, semantic roles and component dials — the default direction, in light.',
       base,
       declared,
+      switches('light'),
     ),
     ...cssBlock(
       '[data-theme="light"]',
       'Light, stated rather than inherited, so a light subtree can sit inside a dark page. Derived from :root.',
       light,
       declared,
+      switches('light'),
     ),
-    ...cssBlock('[data-theme="dark"]', 'Semantic colour only.', dark, declared),
+    ...cssBlock('[data-theme="dark"]', 'Semantic colour only.', dark, declared, switches('dark')),
     /*
      * The same dark block again, for a machine asking for dark where no
      * choice has been made — and, crucially, where no script has run. With
@@ -614,8 +692,10 @@ async function build() {
       'Dark because the machine asked, and nobody has overruled it.',
       dark,
       new Set(),
+      switches('dark'),
     ).map((line) => (line === '' ? line : '  ' + line)),
     '  }',
+    ...lateBlock(base, dark),
     ...directionBlocks.flatMap((d) =>
       cssBlock(`[data-direction="${d.name}"]`, `Direction: ${d.name}.`, d.tokens, declared),
     ),

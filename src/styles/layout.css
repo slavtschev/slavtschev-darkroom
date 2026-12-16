@@ -115,6 +115,11 @@
   margin-block-start: var(--space-section-minor);
 }
 
+/* Straight on from the one before: a composed body after its top (§6.2). */
+.sections > [data-continues='closely'] {
+  margin-block-start: var(--space-section-close);
+}
+
 /*
  * The gap between a section's head and what it heads. One value, so every
  * section on the site opens the same way.

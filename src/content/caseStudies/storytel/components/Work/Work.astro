@@ -1,0 +1,382 @@
+---
+/**
+ * Work — "The work": one campaign in one market, a sheet of six placements,
+ * that zooms out into a field of 25 sheets with the real one in the middle
+ * (design/HANDOFF.md §6.3). An illustration of scale, not data.
+ *
+ * The page renders the one-market sheet as an ordinary layout — two rows of
+ * placements that keep their shapes and fill the width — so it is right at
+ * any width with no script. The island then measures the stage and takes the
+ * sheet over, placing everything in percent of the sheet so that the sheet
+ * can glide into the middle of the field as a whole.
+ *
+ * The panel beside the stage holds both states' words in one cell, the
+ * hidden one invisible, so its height never changes and nothing below moves.
+ */
+import Choice from '../Choice.astro';
+import Poster from '../Poster.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { fit, paletteVars, placements, sheetRows } from '../../content';
+
+const views = {
+  one: {
+    label: 'One market',
+    title: 'One market, every format.',
+    text: 'One campaign, adapted for print, screens and video. Every placement has its own shape.',
+    count: '1',
+    stage: 'One campaign in one market, adapted to six placements: OOH, DOOH, digital and TV.',
+  },
+  all: {
+    label: 'All markets',
+    title: 'Then every market.',
+    text: '20+ of them. Each one needs the full set, in its own language.',
+    count: '20+',
+    stage: 'The same set of placements, drawn once for each of 20+ markets.',
+  },
+};
+
+const byId = new Map(placements.map((p) => [p.id, p]));
+---
+
+<dm-storytel-work class="grid" style={paletteVars} data-rv>
+  <div class="left">
+    <div
+      class="stage"
+      role="img"
+      aria-label={views.one.stage}
+      data-stage
+      data-label-one={views.one.stage}
+      data-label-all={views.all.stage}
+    >
+      <span class="sheet" aria-hidden="true" data-sheet>
+        {sheetRows.map((row) => (
+          <span class="srow">
+            {row.map((id) => {
+              const placement = byId.get(id)!;
+              return (
+                <span class="place" style={{ '--local-r': placement.r }}>
+                  <span class="piece" data-piece={id}>
+                    <Poster look={id} size={fit(placement.cap, placement.room, 'Story')} tag="EN" />
+                  </span>
+                  <span class="cap" data-cap={id}>
+                    <b>{placement.name}</b>
+                    <span>{placement.ratio}</span>
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </span>
+    </div>
+    <div class="parts" role="group" aria-label="How many markets to show">
+      <Choice size="part" pressed data-zoom="one">
+        One market
+      </Choice>
+      <Choice size="part" data-zoom="all">
+        All markets
+      </Choice>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead">
+      <p class="label" data-muted>
+        Markets shown
+      </p>
+      <p class="label" data-count>
+        {views.one.count}
+      </p>
+    </div>
+    <VisuallyHidden as="div">
+      <span aria-live="polite" data-said></span>
+    </VisuallyHidden>
+    <div class="views">
+      {(['one', 'all'] as const).map((key) => (
+        <div
+          class="view"
+          data-view={key}
+          data-on={key === 'one' ? '' : undefined}
+          data-count-text={views[key].count}
+        >
+          <p class="label" data-brand>
+            {views[key].label}
+          </p>
+          <h3 class="title">{views[key].title}</h3>
+          <p class="text">{views[key].text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</dm-storytel-work>
+
+<script>
+  import './work.element';
+</script>
+
+<style>
+  @layer components {
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--storytel-lens-gap);
+    }
+
+    /* The stage. Before the island measures it, an ordinary layout of the one-market sheet. */
+    .stage {
+      position: relative;
+      container-type: inline-size;
+    }
+
+    .sheet {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-sheet-row-gap);
+      padding: var(--storytel-sheet-pad);
+      background-color: var(--color-surface);
+      outline: 1px solid var(--color-line);
+    }
+
+    .srow {
+      display: flex;
+      gap: var(--storytel-sheet-gap);
+    }
+
+    .place {
+      display: flex;
+      flex: var(--local-r) 1 0;
+      flex-direction: column;
+      gap: var(--storytel-sheet-cap-gap);
+      min-inline-size: 0;
+    }
+
+    .piece {
+      position: relative;
+      display: block;
+      aspect-ratio: var(--local-r);
+      overflow: hidden;
+      outline: 1px solid var(--color-line);
+    }
+
+    .cap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-cap-gap);
+      block-size: var(--storytel-sheet-cap-band);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      white-space: nowrap;
+    }
+
+    .cap b {
+      font-weight: var(--type-label-weight);
+    }
+
+    .cap span {
+      color: var(--color-muted);
+    }
+
+    /* Measured: the island places the sheet, and everything on it in percent of it. */
+    .stage[data-geom] {
+      block-size: var(--local-stage-h);
+      container-type: normal;
+    }
+
+    .stage[data-geom] .sheet {
+      position: absolute;
+      z-index: var(--z-raised);
+      display: block;
+      padding: 0;
+      transition:
+        left var(--storytel-glide-duration) var(--storytel-glide-easing),
+        top var(--storytel-glide-duration) var(--storytel-glide-easing),
+        width var(--storytel-glide-duration) var(--storytel-glide-easing),
+        height var(--storytel-glide-duration) var(--storytel-glide-easing),
+        outline-color var(--storytel-edge-duration) var(--storytel-edge-easing),
+        outline-width var(--storytel-edge-duration) var(--storytel-edge-easing);
+    }
+
+    .stage[data-geom] :is(.srow, .place) {
+      display: contents;
+    }
+
+    .stage[data-geom] :is(.piece, .cap) {
+      position: absolute;
+    }
+
+    .stage[data-geom] .cap {
+      block-size: auto;
+      transition: opacity var(--storytel-caps-in-duration) var(--storytel-caps-in-easing)
+        var(--storytel-caps-in-wait);
+    }
+
+    .stage[data-all] .sheet {
+      outline: var(--storytel-outline-thin) solid var(--color-accent-ink);
+    }
+
+    .stage[data-all] .cap {
+      opacity: 0;
+      transition: opacity var(--storytel-caps-out-duration) var(--storytel-caps-out-easing);
+    }
+
+    /* Resizing re-lays the field at once; only a change of view glides. */
+    .stage[data-still] :is(.sheet, .cap, :global(.ghost)) {
+      transition: none;
+    }
+
+    /* The other markets: drawn outlines only, a picture of scale. */
+    .stage :global(.ghost) {
+      position: absolute;
+      pointer-events: none;
+      background-color: var(--color-surface);
+      outline: 1px solid var(--color-line);
+      opacity: 0;
+      transition: opacity var(--storytel-ghosts-out-duration) var(--storytel-ghosts-out-easing);
+    }
+
+    .stage[data-all] :global(.ghost) {
+      opacity: 1;
+      transition: opacity var(--storytel-ghosts-in-duration) var(--storytel-ghosts-in-easing)
+        var(--local-wait);
+    }
+
+    .stage :global(.ghost[data-ring='1']) {
+      --local-wait: var(--storytel-ghosts-wait-near);
+    }
+
+    .stage :global(.ghost[data-ring='2']) {
+      --local-wait: var(--storytel-ghosts-wait-far);
+    }
+
+    .stage :global(.ghost i) {
+      position: absolute;
+      display: block;
+      outline: 1px solid var(--storytel-ghost-line);
+      outline-offset: calc(-1 * var(--border-width));
+    }
+
+    .stage :global(.ghost b) {
+      position: absolute;
+      display: block;
+      block-size: var(--storytel-outline-thin);
+      background-color: var(--storytel-ghost-bar);
+    }
+
+    .parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+      align-items: center;
+      margin-block-start: var(--storytel-figure-gap);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-figure-gap);
+    }
+
+    .phead {
+      display: flex;
+      gap: var(--space-stack);
+      align-items: baseline;
+      justify-content: space-between;
+      padding-block-end: var(--space-inset);
+      border-block-end: var(--border-hairline);
+    }
+
+    .label {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+    }
+
+    .label[data-muted] {
+      color: var(--color-muted);
+    }
+
+    .label[data-brand] {
+      color: var(--color-accent-ink);
+    }
+
+    /* Both views in one cell: the panel is as tall as the taller, and never changes. */
+    .views {
+      display: grid;
+    }
+
+    .view {
+      display: flex;
+      flex-direction: column;
+      grid-area: 1 / 1;
+      gap: var(--space-inset);
+      visibility: hidden;
+    }
+
+    .view[data-on] {
+      visibility: visible;
+    }
+
+    dm-storytel-work[data-moved] .view[data-on] {
+      animation: storytel-in var(--storytel-rise-duration) var(--storytel-rise-easing) both;
+    }
+
+    @keyframes storytel-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--storytel-rise-distance);
+      }
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+    }
+
+    .text {
+      margin: 0;
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      text-wrap: pretty;
+      color: var(--color-muted);
+    }
+
+    @container case (width >= 59.6rem) {
+      .grid {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+        gap: var(--space-block);
+        align-items: start;
+      }
+    }
+
+    /* With no script there is nothing to zoom with: the one market, and both views' words. */
+    @media (scripting: none) {
+      .parts,
+      .phead {
+        display: none;
+      }
+
+      .views {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-row);
+      }
+
+      .view {
+        visibility: visible;
+      }
+    }
+  }
+</style>

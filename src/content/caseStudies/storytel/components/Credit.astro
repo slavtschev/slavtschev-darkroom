@@ -1,0 +1,24 @@
+---
+/**
+ * Credit — the line after the two sides that says what on the page is drawn
+ * and what stays with the client (design/HANDOFF.md §5.4). A footnote to the
+ * whole body, so it sits on its own, small and muted, before the closing.
+ */
+---
+
+<p class="credit" data-section="credit">
+  <slot />
+</p>
+
+<style>
+  @layer components {
+    .credit {
+      max-width: var(--storytel-measure-footnote);
+      margin: 0;
+      padding-block-start: var(--space-section-close);
+      font-size: var(--case-caption-size);
+      line-height: var(--type-text-line-height);
+      color: var(--color-muted);
+    }
+  }
+</style>

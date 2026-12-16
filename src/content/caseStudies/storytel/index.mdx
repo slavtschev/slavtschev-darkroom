@@ -4,19 +4,24 @@ title: Storytel
 order: 1
 status: live
 placeholder: true
-years: '[2024–now]'
-kind: '[Motion]'
-role: '[Design and motion]'
+years: 2024–now
+kind: In-house
+role: Video production and automation
 line: Creative production for 20+ markets, across digital campaigns, video, print and DOOH.
 lesson: '[The last line: what the work taught.]'
+body: sections
+learned: hide
 cover:
   poster: ./media/cover.png
   alt: '[What the cover shows.]'
   backdrop: '#14110F'
 colours:
   fill: '#FF5C28'
-  edgeOnLight: '#14110F'
+  edgeOnLight: '#FF5C28'
   edgeOnDark: '#FF5C28'
+  onFill: '#14110F'
+  inkOnLight: '#C83A0A'
+  inkOnDark: '#FF5C28'
 pieces:
   - piece-three
 notes: []
@@ -24,15 +29,66 @@ seo:
   description: '[What this case study is about, in a sentence.]'
 ---
 
-[The opening paragraph. A case study's body is free-form MDX: it can import its
-own components from `./components/` and use the shared ones, and it is written
-last, once the frame around it is right.]
+import CaseBody from '~/components/case/CaseBody/CaseBody.astro';
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import CasePoint from '~/components/case/CasePoint/CasePoint.astro';
+import ChipList from '~/components/case/ChipList/ChipList.astro';
+import Timeline from '~/components/case/Timeline/Timeline.astro';
+import Recap from '~/components/case/Recap/Recap.astro';
+import Hero from './components/Hero/Hero.astro';
+import Job from './components/Job/Job.astro';
+import Sides from './components/Sides/Sides.astro';
+import Credit from './components/Credit.astro';
 
-## [A heading]
+{/*
+  The Storytel case study, composed from its own sections (design/HANDOFF.md §5).
+  The words are Dimitar's, verbatim from the approved handoff; each component
+  only lays them out. The order is the argument: the job at scale, its three
+  parts, the work and the system behind it, and what it taught.
 
-[A paragraph under it. The body carries the argument; the frame — CaseTop
-before it, CaseEnd after — carries the facts.]
+  The creative on this page is drawn, not Storytel's: the credit line says so,
+  and Storytel approves the page before it goes live.
 
-## [Another heading]
+  Keep each component's words on the line that opens it: on a line of their
+  own, MDX wraps them in a paragraph of its own.
+*/}
 
-[Another paragraph. Replace all of this.]
+<CaseBody accent={frontmatter.colours}>
+
+<Hero heading={['Design at scale,', 'and how it gets done.']} intro="My job title says designer. Much of the work is finding better ways to produce and localise assets for 20+ countries, and improving the process every time. This page is about how I worked and what all that volume taught me about process, systems and automation." />
+
+<Job label="The job" note="Adapt · Localise · Repeat">
+  <CaseCopy kind="statement" measure="statement-long" balance rv>The creative team set the direction. I adapted it for each format and market.</CaseCopy>
+  <CaseCopy kind="muted" measure="text-wide" after="close" pretty rv>I joined as design support: mostly digital ads, plus DOOH, print, TVCs and on-demand requests. Over time the focus moved to video production and localisation. By hand it was too much, so I started building tools for the parts that kept coming back.</CaseCopy>
+</Job>
+
+<Sides label="Two sides" note="The work · The system" honest={{ label: 'The honest bit', note: '3 questions, every task', statement: 'It changed how I work. The old way is gone for me.', text: 'I took the approach into everything I do. Sometimes I spend a lot of time on an automation nobody needed, just because I enjoy building it. These are the questions I ask every task now.' }}>
+  <CaseCopy kind="statement" measure="statement-long" balance rv>I care about both the thing and the system behind the thing.</CaseCopy>
+  <CaseCopy kind="muted" measure="text-wide" after="close" pretty rv>The work is what people see. The system is what makes it repeatable.</CaseCopy>
+</Sides>
+
+<Credit>Every illustration and placeholder on this page is drawn for it. Processes and data stay with Storytel.</Credit>
+
+<CasePart name="taught" id="storytel-taught" label="What it taught me" note="2024 – now">
+  <div>
+    <CasePoint label="Production">
+      <CaseCopy kind="statement" measure="statement" balance>How it gets made is part of the design.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose" pretty>The job was part design, part production. At that volume, the production needed design too.</CaseCopy>
+      <ChipList label="What I designed besides the visuals" items={['Templates', 'Scripts', 'Plugins', 'Asset organisation', 'Automations']} />
+    </CasePoint>
+    <CasePoint label="Process">
+      <CaseCopy kind="statement" measure="statement" balance>Each campaign taught the next one.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose" pretty>After each campaign I reviewed how it went and found the bottlenecks. My role changed with it.</CaseCopy>
+      <Timeline from={{ year: '2024', note: 'Design support.' }} to={{ year: 'Now', note: 'Video production and automation.' }} />
+    </CasePoint>
+    <CasePoint label="Automation">
+      <CaseCopy kind="statement" measure="statement" balance>Automate what repeats. Keep what needs a decision.</CaseCopy>
+      <CaseCopy kind="muted" measure="text-wide" after="loose" pretty>It started as a way to cope with the volume, one repeated task at a time.</CaseCopy>
+      <Recap label="From doing it by hand to Polyglot, step by step" steps={[{ title: 'By hand', note: 'Every version, one at a time.' }, { title: 'Scripts', note: 'The tasks that kept coming back.' }, { title: 'Extension', note: 'A tool for my own daily work.' }, { title: 'Platform', note: 'Polyglot, imagined.', next: true }]} />
+      <CaseCopy kind="bridge" measure="bridge" balance>I found what I enjoy where I wasn’t looking for it. Polyglot is where I took it next.</CaseCopy>
+    </CasePoint>
+  </div>
+</CasePart>
+
+</CaseBody>

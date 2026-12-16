@@ -20,9 +20,10 @@ interface Props {
   /**
    * This section carries on from the one before it rather than starting a new
    * idea, so it sits at `space.section-minor` instead of `space.section`
-   * (§6.2).
+   * (§6.2). `closely` follows straight on, at `space.section-close`: Next
+   * after a case-study body that has already closed on its own.
    */
-  continues?: boolean;
+  continues?: boolean | 'closely';
   /** A case study's colours, for the short rule drawn on the hairline. */
   accent?: Accent | undefined;
 }
@@ -32,7 +33,7 @@ const { label, note, id, as = 'h2', continues = false, accent } = Astro.props;
 
 <section
   aria-labelledby={id}
-  data-continues={continues ? '' : undefined}
+  data-continues={continues === 'closely' ? 'closely' : continues ? '' : undefined}
   data-accent={accent ? '' : undefined}
   style={accentVars(accent)}
 >

@@ -1,0 +1,46 @@
+---
+/**
+ * CaseBody — the frame around a case study's body when the body composes its
+ * own sections (`body: sections`), as Yettel and Storytel do.
+ *
+ * Two things hold for every section inside it. The case's colours take the
+ * place the site gives its blue, so the focus ring and a text selection are
+ * the brand's here; and the sections size themselves against this box, which
+ * is a container named `case`, rather than against the window.
+ *
+ * The widths the sections change at come from the case designs, measured as
+ * content widths: below 42rem (a window of about 720px) stages and boards go
+ * to their phone arrangement; from 56rem (about 960px) the closing rows take
+ * their twelve columns; from 59.6rem (about 1024px) a stage and its panel sit
+ * side by side. Logged in docs/system/decisions.md.
+ */
+import type { Accent } from '~/lib/accent';
+import { accentVars } from '~/lib/accent';
+
+interface Props {
+  accent: Accent;
+}
+
+const { accent } = Astro.props;
+---
+
+<div class="case-body" style={accentVars(accent)}>
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .case-body {
+      container: case / inline-size;
+    }
+
+    .case-body :global(:focus-visible) {
+      outline-color: var(--color-accent-edge);
+    }
+
+    .case-body :global(::selection) {
+      color: var(--color-accent-on);
+      background-color: var(--local-fill);
+    }
+  }
+</style>

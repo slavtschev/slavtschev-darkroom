@@ -1,0 +1,248 @@
+---
+/**
+ * Honest — "The honest bit": three questions Dimitar asks of every task, and
+ * the verdict they add up to (design/HANDOFF.md §6.7).
+ *
+ * Each question is a pair of answers; one is always chosen. The verdict is
+ * read from the answers in a fixed order: a creative decision keeps the task
+ * human, a one-off is done by hand, steps that change wait for their pattern,
+ * and the rest is automated. Choosing "Once" adds a confession a moment later.
+ *
+ * Every verdict is in the page and one shows. With no script the answers
+ * cannot change, so they stand as the starting answers, disabled, and the
+ * verdict is theirs.
+ */
+import CaseCopy from '~/components/case/CaseCopy/CaseCopy.astro';
+import CasePart from '~/components/case/CasePart/CasePart.astro';
+import Choice from '../Choice.astro';
+import VisuallyHidden from '~/components/primitives/VisuallyHidden/VisuallyHidden.astro';
+import { questions, verdictFor, verdicts } from '../../content';
+
+interface Props {
+  label: string;
+  note?: string;
+  statement: string;
+  text: string;
+  id?: string;
+}
+
+const { label, note, statement, text, id = 'storytel-honest' } = Astro.props;
+const start = verdictFor(Object.fromEntries(questions.map((q) => [q.id, q.start])));
+---
+
+<CasePart name="honest" id={id} label={label} note={note}>
+  <CaseCopy kind="statement" measure="statement-mid" balance rv>
+    {statement}
+  </CaseCopy>
+  <CaseCopy kind="muted" measure="text-wide" after="close" pretty rv>
+    {text}
+  </CaseCopy>
+
+  <dm-storytel-honest class="ask" data-rv>
+    <div class="card">
+      {questions.map((q, i) => (
+        <div class="row" data-question={q.id}>
+          <p class="qn">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            {q.question}
+          </p>
+          <div class="options" role="group" aria-label={q.question}>
+            {q.options.map((option) => (
+              <Choice
+                size="option"
+                fill="ink"
+                pressed={option.value === q.start}
+                data-value={option.value}
+                disabled
+              >
+                {option.label}
+              </Choice>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="verdict">
+      <p class="label">Verdict</p>
+      <VisuallyHidden as="div">
+        <span aria-live="polite" data-said></span>
+      </VisuallyHidden>
+      <div class="verdicts">
+        {verdicts.map((verdict) => (
+          <div
+            class="one"
+            data-verdict={verdict.id}
+            data-on={verdict.id === start ? '' : undefined}
+          >
+            <p class="big">{verdict.title}</p>
+            <p class="line">{verdict.line}</p>
+            {'punch' in verdict && <p class="punch">{verdict.punch}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </dm-storytel-honest>
+</CasePart>
+
+<script>
+  import './honest.element';
+</script>
+
+<style>
+  @layer components {
+    .ask {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--storytel-figure-gap);
+      margin-block-start: var(--case-block-gap-top);
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-row);
+      padding-block-start: var(--space-row);
+      border-block-start: var(--border-hairline);
+    }
+
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--storytel-row-gap);
+      padding-block-start: var(--space-row);
+      border-block-start: var(--border-hairline);
+    }
+
+    .row:first-child {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    .qn {
+      display: flex;
+      gap: var(--space-inset);
+      align-items: baseline;
+      margin: 0;
+      font-size: var(--storytel-tab-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--storytel-question-line-height);
+      letter-spacing: var(--storytel-question-tracking);
+    }
+
+    .qn span {
+      font-size: var(--type-label-size);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--color-muted);
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+    }
+
+    /* Disabled only until the island wakes: they look like the answers they stand for. */
+    .options :global(.choice:disabled) {
+      cursor: default;
+    }
+
+    /* The verdict carries the case top's short brand rule on its hairline. */
+    .verdict {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-block-gap-top);
+      justify-content: space-between;
+      min-block-size: var(--storytel-verdict-min);
+      padding-block-start: var(--space-row);
+      border-block-start: var(--border-hairline);
+    }
+
+    .verdict::before {
+      content: '';
+      position: absolute;
+      inset-block-start: calc(-1 * var(--border-width));
+      inset-inline-start: 0;
+      inline-size: var(--rule-accent-width);
+      block-size: var(--rule-accent-height);
+      background-color: var(--local-fill);
+    }
+
+    .label {
+      margin: 0;
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    .one {
+      display: none;
+    }
+
+    .one[data-on] {
+      display: block;
+    }
+
+    dm-storytel-honest[data-moved] .one[data-on] {
+      animation: storytel-in var(--storytel-rise-duration) var(--storytel-rise-easing) both;
+    }
+
+    @keyframes storytel-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--storytel-rise-distance);
+      }
+    }
+
+    .big {
+      margin: 0;
+      font-size: var(--storytel-verdict-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--type-title-tracking);
+    }
+
+    .line {
+      max-width: var(--storytel-measure-verdict);
+      margin: var(--storytel-figure-gap) 0 0;
+      font-size: var(--type-text-size);
+      line-height: var(--type-text-line-height);
+      text-wrap: pretty;
+      color: var(--color-muted);
+    }
+
+    .punch {
+      display: flex;
+      gap: var(--space-inset);
+      align-items: center;
+      margin: var(--storytel-punch-gap) 0 0;
+      font-size: var(--storytel-punch-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--storytel-question-line-height);
+      color: var(--color-accent-ink);
+      animation: storytel-in var(--storytel-rise-duration) var(--storytel-rise-easing)
+        var(--storytel-punch-wait) both;
+    }
+
+    .punch::before {
+      content: '';
+      display: block;
+      flex: none;
+      inline-size: var(--space-row);
+      block-size: var(--rule-accent-height);
+      background-color: var(--local-fill);
+    }
+
+    @container case (width >= 59.6rem) {
+      .ask {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--grid-gutter);
+      }
+    }
+  }
+</style>

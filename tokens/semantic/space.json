@@ -18,6 +18,15 @@
       },
       "$description": "A section continuing the one before it. 64 to 96, as §6.2 sets it."
     },
+    "section-close": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.48}",
+        "preferred": "5.6vw",
+        "max": "80px"
+      },
+      "$description": "A section that follows straight on from the one before, with nothing of its own to announce first: a composed case-study body after its top, and Next after that body. 48 to 80."
+    },
     "head-gap": {
       "$type": "dimension",
       "$value": "{space.12}",

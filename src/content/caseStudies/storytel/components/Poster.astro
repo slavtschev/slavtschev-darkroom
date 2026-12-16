@@ -1,0 +1,443 @@
+---
+/**
+ * Poster — one piece of the placeholder creative, drawn in the case's own
+ * colours: a tag, a book cover with three bars, and the word "story".
+ *
+ * Two families. The job's (`master`, `sq`, `p45`, `v916`, `h169`, `w191`) is
+ * one look in five shapes: orange ground, a paper cover, an ink word. The
+ * work's (`bb`, `d1`, `d2`, `sh`, `so`, `tv`) is one campaign across six
+ * placements, each with its own arrangement of the same three colours.
+ *
+ * It fills the box it is put in, whatever that box's shape, and sizes its word
+ * in percent of its own width, so the same poster works at every size. A real
+ * image replaces it later without the box changing (design/HANDOFF.md §8).
+ * It is a drawing: the figure around it carries the label, so it is hidden.
+ */
+interface Props {
+  look:
+    'master' | 'sq' | 'p45' | 'v916' | 'h169' | 'w191' | 'bb' | 'd1' | 'd2' | 'sh' | 'so' | 'tv';
+  word?: string;
+  /** The word's size, in percent of the poster's width. */
+  size: number;
+  lang?: string | undefined;
+  /** The text in the work's tag ("EN"). The job's tags are blocks. */
+  tag?: string | undefined;
+  /** The language code set over the poster's corner, for the master and the tiles. */
+  code?: string | undefined;
+}
+
+const { look, word = 'Story', size, lang, tag, code } = Astro.props;
+const family = ['master', 'sq', 'p45', 'v916', 'h169', 'w191'].includes(look) ? 'job' : 'work';
+---
+
+<span
+  class="poster"
+  data-look={look}
+  data-family={family}
+  style={{ '--local-word': size }}
+  aria-hidden="true"
+>
+  {look === 'v916' && (
+    <svg class="hatch" aria-hidden="true">
+      <defs>
+        <pattern
+          id="storytel-hatch"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="1" height="5" />
+        </pattern>
+      </defs>
+      <rect y="0" width="100%" height="13%" fill="url(#storytel-hatch)" />
+      <rect y="80%" width="100%" height="20%" fill="url(#storytel-hatch)" />
+    </svg>
+  )}
+  {look !== 'master' && <span class="tag">{family === 'work' ? tag : null}</span>}
+  <span class="book">
+    <i></i>
+    <i></i>
+    <i></i>
+  </span>
+  <span class="word" lang={lang}>
+    {word}
+  </span>
+  {code && <b class="code">{code}</b>}
+</span>
+
+<style>
+  @layer components {
+    .poster {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      container-type: inline-size;
+      background-color: var(--local-orange);
+    }
+
+    .tag {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--type-label-tracking);
+      white-space: nowrap;
+    }
+
+    .book {
+      position: absolute;
+      display: block;
+      overflow: hidden;
+      background-color: var(--local-paper);
+    }
+
+    .book i {
+      position: absolute;
+      inset-inline-start: 12%;
+      display: block;
+      block-size: 9%;
+      background-color: var(--local-ink);
+    }
+
+    .book i:nth-child(1) {
+      inset-block-start: 12%;
+      inline-size: 74%;
+    }
+
+    .book i:nth-child(2) {
+      inset-block-start: 25%;
+      inline-size: 52%;
+    }
+
+    .book i:nth-child(3) {
+      inset-block-start: 38%;
+      inline-size: 64%;
+    }
+
+    .word {
+      position: absolute;
+      font-size: calc(var(--local-word) * var(--storytel-cqw));
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--storytel-word-tracking);
+      white-space: nowrap;
+      color: var(--local-ink);
+    }
+
+    .code {
+      position: absolute;
+      inset-block-start: 8%;
+      inset-inline-start: 5%;
+      padding: var(--storytel-code-pad);
+      font-size: var(--storytel-code-size);
+      font-weight: var(--type-weight-medium);
+      line-height: var(--type-small-line-height);
+      letter-spacing: var(--type-label-tracking);
+      color: var(--local-paper);
+      background-color: var(--local-ink);
+    }
+
+    /* The job's family: one look, five shapes. Its tags are bare ink blocks. */
+    [data-family='job'] .tag {
+      background-color: var(--local-ink);
+    }
+
+    [data-look='master'] .book {
+      inset-block-start: 12%;
+      inset-inline-end: 7%;
+      inline-size: 22%;
+      block-size: 76%;
+    }
+
+    [data-look='master'] .word {
+      inset-block-end: 12%;
+      inset-inline-start: 6%;
+    }
+
+    [data-look='master'] .code {
+      padding: var(--storytel-code-pad-large);
+      font-size: var(--storytel-code-size-large);
+    }
+
+    [data-look='sq'] .tag {
+      inset-block-start: 7%;
+      inset-inline-start: 7%;
+      inline-size: 15%;
+      block-size: 5.5%;
+    }
+
+    [data-look='sq'] .book {
+      inset-block-start: 7%;
+      inset-inline-end: 7%;
+      inline-size: 34%;
+      block-size: 58%;
+    }
+
+    [data-look='sq'] .word {
+      inset-block-end: 8%;
+      inset-inline-start: 7%;
+    }
+
+    [data-look='p45'] .tag {
+      inset-block-start: 5%;
+      inset-inline-start: 8%;
+      inline-size: 15%;
+      block-size: 4%;
+    }
+
+    [data-look='p45'] .book {
+      inset-block-end: 7%;
+      inset-inline-end: 8%;
+      inline-size: 46%;
+      block-size: 50%;
+    }
+
+    [data-look='p45'] .word {
+      inset-block-start: 10%;
+      inset-inline-start: 8%;
+    }
+
+    [data-look='v916'] .tag {
+      inset-block-start: 15%;
+      inset-inline-start: 8%;
+      inline-size: 22%;
+      block-size: 2.6%;
+    }
+
+    [data-look='v916'] .book {
+      inset-block-start: 22%;
+      inset-inline-start: 14%;
+      inline-size: 72%;
+      block-size: 38%;
+    }
+
+    [data-look='v916'] .word {
+      inset-block-end: 25%;
+      inset-inline-start: 8%;
+    }
+
+    /* The safe zones of a story: hatched where the platform's own controls sit. */
+    .hatch {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      fill: var(--local-hatch);
+
+      --local-hatch: color-mix(in srgb, var(--local-ink) 28%, transparent);
+    }
+
+    [data-look='h169'] .tag {
+      inset-block-start: 9%;
+      inset-inline-start: 5%;
+      inline-size: 11%;
+      block-size: 8%;
+    }
+
+    [data-look='h169'] .book {
+      inset-block-start: 12%;
+      inset-inline-end: 7%;
+      inline-size: 17%;
+      block-size: 76%;
+    }
+
+    [data-look='h169'] .word,
+    [data-look='tv'] .word {
+      inset-block-start: 50%;
+      translate: 0 -50%;
+    }
+
+    [data-look='h169'] .word {
+      inset-inline-start: 5%;
+    }
+
+    [data-look='w191'] .tag {
+      inset-block-start: 9%;
+      inset-inline-start: 5%;
+      inline-size: 10%;
+      block-size: 8%;
+    }
+
+    [data-look='w191'] .book {
+      inset-block-start: 14%;
+      inset-inline-end: 6%;
+      inline-size: 15%;
+      block-size: 72%;
+    }
+
+    [data-look='w191'] .word {
+      inset-block-end: 12%;
+      inset-inline-start: 5%;
+    }
+
+    /* The work's family: one campaign, six placements, each its own arrangement. */
+    [data-family='work'] .tag {
+      padding-inline: var(--local-tag-pad);
+      font-size: var(--local-tag-size);
+      color: var(--local-paper);
+      background-color: var(--local-ink);
+    }
+
+    [data-look='bb'] .tag {
+      --local-tag-pad: calc(1.6 * var(--storytel-cqw));
+      --local-tag-size: calc(1.6 * var(--storytel-cqw));
+
+      inset-block-start: 9%;
+      inset-inline-start: 5%;
+      block-size: 7%;
+    }
+
+    [data-look='bb'] .book {
+      inset-block-start: 12%;
+      inset-inline-end: 7%;
+      inline-size: 21%;
+      block-size: 76%;
+    }
+
+    [data-look='bb'] .word {
+      inset-block-end: 12%;
+      inset-inline-start: 5%;
+    }
+
+    [data-look='d1'] {
+      background-color: var(--local-ink);
+    }
+
+    [data-look='d1'] .tag {
+      --local-tag-pad: calc(3 * var(--storytel-cqw));
+      --local-tag-size: calc(3.6 * var(--storytel-cqw));
+
+      inset-block-start: 5%;
+      inset-inline-start: 8%;
+      block-size: 3.6%;
+      background-color: transparent;
+      outline: calc(0.5 * var(--storytel-cqw)) solid var(--local-paper);
+      outline-offset: calc(-0.5 * var(--storytel-cqw));
+    }
+
+    [data-look='d1'] .book,
+    [data-look='tv'] .book {
+      background-color: var(--local-orange);
+    }
+
+    [data-look='d1'] .book {
+      inset-block-start: 14%;
+      inset-inline-start: 20%;
+      inline-size: 60%;
+      block-size: 46%;
+    }
+
+    [data-look='d1'] .word {
+      inset-block-end: 12%;
+      inset-inline-start: 8%;
+      color: var(--local-paper);
+    }
+
+    [data-look='d2'],
+    [data-look='sh'] {
+      background-color: var(--local-paper);
+    }
+
+    [data-look='d2'] .tag {
+      --local-tag-pad: calc(3 * var(--storytel-cqw));
+      --local-tag-size: calc(3.6 * var(--storytel-cqw));
+
+      inset-block-start: 5%;
+      inset-inline-end: 8%;
+      block-size: 3.6%;
+    }
+
+    [data-look='d2'] .word {
+      inset-block-start: 16%;
+      inset-inline-start: 8%;
+    }
+
+    [data-look='d2'] .book {
+      inset-block-end: 8%;
+      inset-inline-start: 8%;
+      inline-size: 60%;
+      block-size: 44%;
+      background-color: var(--local-orange);
+    }
+
+    [data-look='sh'] .tag {
+      --local-tag-pad: calc(2.6 * var(--storytel-cqw));
+      --local-tag-size: calc(3 * var(--storytel-cqw));
+
+      inset-block-start: 5%;
+      inset-inline-start: 8%;
+      block-size: 4.4%;
+      color: var(--local-ink);
+      background-color: var(--local-orange);
+    }
+
+    [data-look='sh'] .book {
+      inset-block-start: 14%;
+      inset-inline-start: 20%;
+      inline-size: 60%;
+      block-size: 52%;
+      background-color: var(--local-ink);
+    }
+
+    [data-look='sh'] .book i {
+      background-color: var(--local-orange);
+    }
+
+    [data-look='sh'] .word {
+      inset-block-end: 9%;
+      inset-inline-start: 8%;
+    }
+
+    [data-look='so'] .tag {
+      --local-tag-pad: calc(2.4 * var(--storytel-cqw));
+      --local-tag-size: calc(2.8 * var(--storytel-cqw));
+
+      inset-block-end: 8%;
+      inset-inline-end: 8%;
+      block-size: 5%;
+    }
+
+    [data-look='so'] .word {
+      inset-block-start: 9%;
+      inset-inline-start: 8%;
+    }
+
+    [data-look='so'] .book {
+      inset-block-end: 8%;
+      inset-inline-start: 8%;
+      inline-size: 40%;
+      block-size: 52%;
+    }
+
+    [data-look='tv'] {
+      background-color: var(--local-ink);
+    }
+
+    [data-look='tv'] .tag {
+      --local-tag-pad: calc(1.6 * var(--storytel-cqw));
+      --local-tag-size: calc(1.6 * var(--storytel-cqw));
+
+      inset-block-start: 9%;
+      inset-inline-start: 6%;
+      block-size: 7%;
+      background-color: transparent;
+      outline: calc(0.2 * var(--storytel-cqw)) solid var(--local-paper);
+      outline-offset: calc(-0.2 * var(--storytel-cqw));
+    }
+
+    [data-look='tv'] .word {
+      inset-inline-start: 6%;
+      color: var(--local-paper);
+    }
+
+    [data-look='tv'] .book {
+      inset-block-start: 14%;
+      inset-inline-end: 9%;
+      inline-size: 22%;
+      block-size: 72%;
+    }
+  }
+</style>

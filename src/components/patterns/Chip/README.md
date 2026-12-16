@@ -13,6 +13,8 @@ box is only there to say where one ends and the next begins.
 | `mark`     | `string` — inline SVG, a tool's logo | —       |
 | `selected` | `boolean`                            | `false` |
 | `external` | `boolean`                            | `false` |
+| `size`     | `'default' \| 'small'`               | default |
+| `state`    | `'kept' \| 'dropped'`                | —       |
 
 With no `href` it is a `<span>`; with one it is an `<a>` and looks exactly the
 same, because where it goes is a property of the words, not of the box.
@@ -25,6 +27,14 @@ same, because where it goes is a property of the words, not of the box.
 | hover      | the hairline becomes ink (pointer only)      |
 | `selected` | filled with ink, words in the surface colour |
 | `external` | gains the ↗ arrow                            |
+| `small`    | the words a step smaller (`chip.small-size`) |
+| `kept`     | ink words in an ink box                      |
+| `dropped`  | muted words, struck through, hairline box    |
+
+`kept` and `dropped` are for a set that shows which items of a fixed list
+something has — on the Yettel case study, which parts an ad format keeps. The
+strike-through is not read aloud, so put the state in the words as well, in a
+`VisuallyHidden` suffix.
 
 ## Accessibility
 

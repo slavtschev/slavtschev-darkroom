@@ -1,0 +1,105 @@
+---
+/**
+ * Timeline — two ends of a span, a rule between them and the case's mark at
+ * each end. It only illustrates the words above it, so it is hidden from
+ * assistive technology.
+ */
+interface Props {
+  from: { year: string; note: string };
+  to: { year: string; note: string };
+}
+
+const { from, to } = Astro.props;
+---
+
+<div class="timeline" aria-hidden="true">
+  <div class="line">
+    <span class="end" data-at="start"></span>
+    <span class="end" data-at="end"></span>
+  </div>
+  <div class="ends">
+    <p class="year">
+      <span class="when">{from.year}</span>
+      <span class="note">{from.note}</span>
+    </p>
+    <p class="year" data-at="end">
+      <span class="when">{to.year}</span>
+      <span class="note">{to.note}</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .timeline {
+      max-width: var(--case-measure-timeline);
+      margin-block-start: var(--case-panel-gap);
+    }
+
+    .line {
+      position: relative;
+      block-size: var(--case-mark);
+    }
+
+    .line::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 50%;
+      border-block-start: var(--border-strong);
+      translate: 0 -50%;
+    }
+
+    .end {
+      position: absolute;
+      inset-block-start: 0;
+      inline-size: var(--case-mark);
+      block-size: var(--case-mark);
+      background-color: var(--local-fill);
+      border: var(--border-width) solid var(--color-accent-edge);
+    }
+
+    .end[data-at='start'] {
+      inset-inline-start: 0;
+    }
+
+    .end[data-at='end'] {
+      inset-inline-end: 0;
+    }
+
+    .ends {
+      display: flex;
+      gap: var(--grid-gutter);
+      justify-content: space-between;
+      padding-block-start: var(--case-option-top);
+    }
+
+    .year {
+      display: flex;
+      flex-direction: column;
+      gap: var(--case-tight);
+      max-width: var(--case-measure-statement-narrow);
+      margin: 0;
+    }
+
+    .year[data-at='end'] {
+      text-align: end;
+    }
+
+    .when {
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note {
+      font-size: var(--case-caption-size);
+      line-height: var(--case-small-line-height);
+      color: var(--color-muted);
+    }
+  }
+</style>

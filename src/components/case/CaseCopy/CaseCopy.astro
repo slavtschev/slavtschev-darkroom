@@ -1,0 +1,171 @@
+---
+/**
+ * CaseCopy — a composed case study's running words, in the few shapes they take.
+ *
+ * Every section here opens the same way: a statement after the label, then a
+ * muted paragraph, then whatever the section shows, with a note under it. This
+ * names those shapes once so the sections only say which one a line is and how
+ * far it may run.
+ *
+ * The type is the site's own (§6.2): Statement, Text, Title. The measures and
+ * the caption sizes are the case-study set's, in the `case.*` tokens.
+ */
+interface Props {
+  /**
+   * `statement` the line after a section's label · `text` a paragraph in ink
+   * · `muted` a paragraph in muted ink · `bridge` a closing line in ink, set
+   * in the medium weight · `note` a note under a stage or a set of pictures ·
+   * `caption` the words under a figure.
+   */
+  kind: 'statement' | 'text' | 'muted' | 'bridge' | 'note' | 'caption';
+  as?: 'p' | 'span' | 'figcaption';
+  /** How far the line may run before it wraps. */
+  measure?:
+    | 'statement'
+    | 'statement-narrow'
+    | 'statement-mid'
+    | 'statement-long'
+    | 'statement-wide'
+    | 'text'
+    | 'text-wide'
+    | 'note'
+    | 'figure'
+    | 'body'
+    | 'bridge';
+  /** Balance a short line set large, so it does not end on one word. */
+  balance?: boolean;
+  /** Keep a paragraph from ending on a word or two alone. */
+  pretty?: boolean;
+  /**
+   * Follows a statement: `close` at 16px, as the stages' sections set it;
+   * `loose` at 24px, as the closing sections do.
+   */
+  after?: 'close' | 'loose';
+  /** Arrives with the reveal (§9). */
+  rv?: boolean;
+  /** Its words change with a choice, and that change is announced. */
+  live?: boolean;
+  class?: string | undefined;
+}
+
+const {
+  kind,
+  as: Tag = 'p',
+  measure,
+  balance = false,
+  pretty = false,
+  after,
+  rv = false,
+  live = false,
+  class: className,
+} = Astro.props;
+---
+
+<Tag
+  class:list={['copy', className]}
+  data-kind={kind}
+  data-measure={measure}
+  data-balance={balance ? '' : undefined}
+  data-pretty={pretty ? '' : undefined}
+  data-after={after}
+  data-part={kind === 'statement' ? 'statement' : undefined}
+  data-rv={rv ? '' : undefined}
+  aria-live={live ? 'polite' : undefined}
+>
+  <slot />
+</Tag>
+
+<style>
+  @layer components {
+    .copy {
+      margin: 0;
+      font-family: var(--type-text-family);
+      font-size: var(--type-text-size);
+      font-weight: var(--type-text-weight);
+      line-height: var(--type-text-line-height);
+      color: var(--color-ink);
+    }
+
+    .copy[data-kind='statement'] {
+      font-family: var(--type-statement-family);
+      font-size: var(--type-statement-size);
+      font-weight: var(--type-statement-weight);
+      line-height: var(--type-statement-line-height);
+      letter-spacing: var(--type-statement-tracking);
+    }
+
+    .copy[data-kind='muted'] {
+      color: var(--color-muted);
+    }
+
+    .copy[data-kind='bridge'] {
+      padding-block-start: var(--case-panel-gap);
+      font-weight: var(--type-weight-medium);
+    }
+
+    .copy:is([data-kind='note'], [data-kind='caption']) {
+      font-size: var(--case-caption-size);
+      color: var(--color-muted);
+    }
+
+    .copy[data-after='close'] {
+      padding-block-start: var(--space-stack);
+    }
+
+    .copy[data-after='loose'] {
+      padding-block-start: var(--space-row);
+    }
+
+    .copy[data-balance] {
+      text-wrap: balance;
+    }
+
+    .copy[data-pretty] {
+      text-wrap: pretty;
+    }
+
+    .copy[data-measure='statement'] {
+      max-width: var(--case-measure-statement);
+    }
+
+    .copy[data-measure='statement-narrow'] {
+      max-width: var(--case-measure-statement-narrow);
+    }
+
+    .copy[data-measure='statement-mid'] {
+      max-width: var(--case-measure-statement-mid);
+    }
+
+    .copy[data-measure='statement-long'] {
+      max-width: var(--case-measure-statement-long);
+    }
+
+    .copy[data-measure='statement-wide'] {
+      max-width: var(--case-measure-statement-wide);
+    }
+
+    .copy[data-measure='text'] {
+      max-width: var(--case-measure-text);
+    }
+
+    .copy[data-measure='text-wide'] {
+      max-width: var(--case-measure-text-wide);
+    }
+
+    .copy[data-measure='note'] {
+      max-width: var(--case-measure-note);
+    }
+
+    .copy[data-measure='figure'] {
+      max-width: var(--case-measure-figure);
+    }
+
+    .copy[data-measure='body'] {
+      max-width: var(--case-measure-body);
+    }
+
+    .copy[data-measure='bridge'] {
+      max-width: var(--case-measure-bridge);
+    }
+  }
+</style>

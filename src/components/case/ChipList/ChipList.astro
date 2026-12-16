@@ -1,0 +1,36 @@
+---
+/**
+ * ChipList — a short list of qualities as small chips: words in hairline
+ * boxes, never buttons.
+ */
+import Chip from '~/components/patterns/Chip/Chip.astro';
+
+interface Props {
+  items: readonly string[];
+  /** What the list is, for a screen reader: it has no heading of its own. */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<ul class="chips" aria-label={label}>
+  {items.map((item) => (
+    <li>
+      <Chip size="small">{item}</Chip>
+    </li>
+  ))}
+</ul>
+
+<style>
+  @layer components {
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-inline);
+      margin: var(--space-row) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+</style>

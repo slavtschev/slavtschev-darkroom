@@ -6,3 +6,9 @@ reference/
 package-lock.json
 src/styles/tokens.css
 src/lib/tokens.ts
+
+# Prettier reads MDX as MDX 1: it rewrites {/* comments */} and moves a
+# component's inline words onto their own lines, which MDX 2 then wraps in
+# paragraphs. Composed case-study bodies are kept as written.
+src/content/caseStudies/yettel/index.mdx
+src/content/caseStudies/storytel/index.mdx

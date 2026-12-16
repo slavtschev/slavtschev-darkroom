@@ -1,0 +1,73 @@
+---
+/**
+ * CasePoint — one row of a case study's closing ("What it added up to",
+ * "What it taught me"): a muted label on the left, what it says on the right.
+ *
+ * The labels are paragraphs, not headings, as designed: the section's own
+ * label is the heading, and these name the three things it says.
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="point" data-rv>
+  <p class="label">{label}</p>
+  <div class="body">
+    <slot />
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .point {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-inset) var(--grid-gutter);
+      padding-block: var(--case-block-gap-top) var(--space-block);
+      border-block-end: var(--border-hairline);
+    }
+
+    /* The section's own gap already stands above the first one. */
+    .point:first-child {
+      padding-block-start: calc(var(--case-block-gap-top) - var(--space-row));
+    }
+
+    .point:last-child {
+      border-block-end: 0;
+    }
+
+    .label {
+      margin: 0;
+      padding-block-start: var(--case-caption-gap);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      color: var(--color-muted);
+    }
+
+    .body {
+      min-inline-size: 0;
+    }
+
+    @container case (width >= 56rem) {
+      .point {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .label {
+        grid-column: 1 / 4;
+        padding-block-start: var(--case-option-top);
+      }
+
+      .body {
+        grid-column: 4 / 13;
+      }
+    }
+  }
+</style>
