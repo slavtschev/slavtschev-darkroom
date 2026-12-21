@@ -11,6 +11,9 @@
  * 0 is Latin, 1 is Cyrillic, and every position and opacity is derived from it
  * with calc(). Whoever owns the state — the Header, on hover and focus — sets
  * that one property, and the name switches with no script at all.
+ *
+ * It turns slowly, and only for a pointer that stays (`lockup.wait`): the
+ * change is something to watch once, not a flicker on the way past.
  */
 import { D, PAIRS, VIEW_BOX, CAP_UNITS, HEIGHT_UNITS, LATIN_UNITS, CYRILLIC_UNITS } from './paths';
 
@@ -93,7 +96,7 @@ const height = `calc(${HEIGHT_UNITS} * ${scale})`;
           (var(--local-latin-width) - var(--local-cyrillic-width))
       );
       color: inherit;
-      transition: inline-size var(--motion-swap-duration) var(--motion-swap-easing);
+      transition: inline-size var(--lockup-turn) var(--motion-page-easing) var(--lockup-wait);
     }
 
     .lockup[data-script='latin'] {
@@ -125,9 +128,9 @@ const height = `calc(${HEIGHT_UNITS} * ${scale})`;
       transform-box: fill-box;
       transform-origin: 50% 50%;
       transition:
-        opacity var(--motion-swap-duration) linear,
-        transform var(--motion-swap-duration) var(--motion-swap-easing);
-      transition-delay: calc(var(--local-i) * var(--lockup-stagger));
+        opacity var(--lockup-turn) linear,
+        transform var(--lockup-turn) var(--motion-page-easing);
+      transition-delay: calc(var(--lockup-wait) + var(--local-i) * var(--lockup-stagger));
     }
 
     .latin {
@@ -139,6 +142,14 @@ const height = `calc(${HEIGHT_UNITS} * ${scale})`;
     .cyrillic {
       opacity: var(--lockup-on);
       transform: translateX(calc((var(--lockup-on) - 1) * var(--local-dx) * 1px));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lockup,
+      .latin,
+      .cyrillic {
+        transition: none;
+      }
     }
   }
 </style>

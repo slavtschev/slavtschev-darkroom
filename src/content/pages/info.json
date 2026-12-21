@@ -51,6 +51,10 @@
     }
   },
   "heads": {
+    "squares": {
+      "label": "Design, systems, technology",
+      "note": "Drag the squares"
+    },
     "roles": {
       "label": "Roles",
       "note": "2018–now · pick one"

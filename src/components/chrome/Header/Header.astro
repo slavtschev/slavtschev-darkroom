@@ -37,6 +37,52 @@ const nav = sortedNav(settings.nav);
     <Lockup label={settings.name.spoken} />
   </a>
 
+  {/*
+    The name does not turn again because a page loaded. Inline, and right
+    after the name, so it is settled before the first paint: a page opens with
+    the name as the visitor left it, and it answers the pointer again only
+    once the pointer has been somewhere else.
+  */}
+  <script is:inline>
+    (() => {
+      const home = document.currentScript.previousElementSibling;
+      const KEY = 'lockup';
+      home.dataset.quiet = '';
+      try {
+        if (sessionStorage.getItem(KEY)) home.dataset.kept = '';
+        sessionStorage.removeItem(KEY);
+      } catch {
+        /* Storage is closed to the page: the name just starts Latin. */
+      }
+
+      const away = (event) => {
+        if (event.type === 'pointermove' && home.contains(event.target)) return;
+        delete home.dataset.quiet;
+        delete home.dataset.kept;
+        document.removeEventListener('pointermove', away);
+      };
+      document.addEventListener('pointermove', away, { passive: true });
+      home.addEventListener('pointerleave', away);
+
+      /* Followed with a mouse, in this tab: remember whether the name had turned. */
+      home.addEventListener('click', (event) => {
+        if (!event.detail || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        if (!matchMedia('(hover: hover)').matches) return;
+        const turned = getComputedStyle(home.querySelector('.cyrillic')).opacity > 0.5;
+        try {
+          if (turned) sessionStorage.setItem(KEY, 'on');
+        } catch {
+          /* The same. */
+        }
+      });
+
+      /* Back to a page kept whole by the browser: it is not mid-visit any more. */
+      addEventListener('pageshow', (event) => {
+        if (event.persisted) delete home.dataset.kept;
+      });
+    })();
+  </script>
+
   <nav class="nav" aria-label="Main">
     {nav.map((item) => {
       const here = item.key === current;
@@ -77,8 +123,18 @@ const nav = sortedNav(settings.nav);
     /*
      * Pointing at the name turns it from Latin into Cyrillic. The Lockup reads
      * this one number and derives every letter's place from it — no script.
+     * Not for a finger, which would leave it turned.
+     *
+     * `data-quiet` is a page that has just opened with the pointer already
+     * here; `data-kept` is a name that had turned when the link was followed.
      */
-    .home:hover,
+    @media (hover: hover) {
+      .home:hover:not([data-quiet]) {
+        --lockup-on: 1;
+      }
+    }
+
+    .home[data-kept],
     .home:focus-visible {
       --lockup-on: 1;
     }

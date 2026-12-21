@@ -3,10 +3,28 @@
 The Work hero: the line, and a pad where a stroke drawn by hand stands beside
 its version snapped to a grid — hand and system.
 
-**Phase 5 builds the static half only.** The line and the `Slot` where the two
-strokes will be. The drawing, the snapping and the cursor pen arrive in phase
-6 (§11); the markup here is what that island upgrades, and what anyone with
-no script keeps.
+With no script it is the line and a still of one stroke, drawn and snapped. The
+island draws on top of exactly that.
+
+## How it is drawn
+
+As SnapPanes.dc.html draws it, measured against it side by side:
+
+| Part                | Colour | Weight                                   |
+| ------------------- | ------ | ---------------------------------------- |
+| the grid            | Line   | `pad.line`, 1px, on whole pixels         |
+| the hand's stroke   | Muted  | `pad.stroke`, 2px; Ink while being drawn |
+| the system's stroke | Ink    | `pad.stroke`, 2px                        |
+| the crop marks      | Muted  | 1px, `pad.crop-arm` (14px) long          |
+
+Every stroke is `non-scaling-stroke`. The drawing is scaled to its sheet, and
+lines that scaled with it came out thinner than a pixel, which is why the grid
+once looked transparent.
+
+The grid is twelve columns by seven rows. Side by side, the rows are fitted to
+the window's height (three at least), so the line and both sheets make one
+first screen. Under each sheet is a caption: "Your hand · draw here", then the
+number of points; "The system" and the number of segments.
 
 ## Props
 
@@ -23,11 +41,6 @@ The hero line is the one place the Display style is used, and §6.2 says it is
 sets `--type-fit-characters`; the Display style does the arithmetic against
 the column it is in. So a longer line comes back smaller on its own, and
 nothing here holds a size.
-
-## Accessibility
-
-- The line is the page's `<h1>`.
-- The two tones are a `<span>` each, so the sentence reads as one sentence.
 
 ## Upgraded
 
@@ -48,7 +61,7 @@ keeps them all, draws them as subpaths of one `d`, and answers each against
 the same grid on the system side. A pad you can only draw on once is a demo,
 not a pad.
 
-The only way to lose a line is to say so — the **Clear** button, or Enter on
+The only way to lose a line is to say so — the **Clear** button beside the hand's caption, or Enter on
 the keyboard. Clear is hidden until there is something to clear and until the
 script that does the clearing is running: with no script the pad is a still,
 and a button that wiped nothing would be a lie. Clearing puts back the example
@@ -80,9 +93,9 @@ touch screen) are in the markup, hidden, and shown once the island is there —
 an element made in a script carries none of this component's styles, and a pen
 that cannot be moved is a picture of a cursor.
 
-The pad is sixteen cells by six at every width, so the still and the live pad
-are the same grid. The canvas used a different grid on phones; see
-`docs/system/decisions.md`.
+The cursor is `PenCursor`, driven by `src/lib/pen.ts`; ThreeSquares uses the
+same pair. A finger moving up or down over the pad scrolls the page
+(`touch-action: pan-y`); a stroke shorter than 24px is not a stroke.
 
 ## Accessibility
 

@@ -1417,6 +1417,68 @@ The designs set the closing timeline 44em wide on a 16px base. In em it grew
 with the desktop body text to 792px; `case.measure-timeline` is 44rem (704px).
 This narrows Yettel's timeline too, to what its handoff measured.
 
+## 2026-12-21 — Closer to the artifact: the pads, the squares, Found; a closed Home grid; the name
+
+Dimitar's round of refinements, and `HANDOFF-home-case-grid.md`.
+
+### The hero's grid was scaled away
+
+The pads were drawn with strokes that scaled with the drawing, so a hairline
+came out under a pixel and looked transparent. They are now `non-scaling-stroke`
+at the artifact's own values: 1px Line, 2px strokes, 14px crop marks. The grid
+is the artifact's 12 × 7 (it was 16 × 6), and side by side its rows fit the
+window. Clear moved into the hand's caption row. Kept from before: several lines
+stay on the pad at once, where the artifact replaces the last.
+
+### Home closes on four cases
+
+Replaces the staggered two columns after Ramotion's grid. Eight columns, one gap
+that is a share of the list's width; the slots are tables in `CardGrid`. Any
+number but four runs the handoff's open pattern. The switch to one column is at
+a 1024 window, not 700.
+
+- The handoff's light and edge gradients over a cover are left out, as before:
+  no gradients (§3.8).
+- Loops are fetched on the first hover, not when near. Together they are
+  megabytes.
+- **Photography sites** is the fourth case. The handoff takes its page to exist;
+  it did not, so it is a placeholder in brackets.
+
+### The name turns once per visit to it
+
+Slower (520ms a letter, 45ms apart; it was 240 and 12), only for a pointer that
+stays 120ms, and never because a page loaded. After a click the pointer is still
+on the name, so hover alone replayed the change on every page. An inline script
+in the Header carries the state across and waits for the pointer to leave.
+
+### The closing line's first round is quick
+
+`cta.hold-first`, 700ms a word, until the line is back at its first; then
+`cta.hold`.
+
+### Found goes faint, then settles
+
+The artifact's timing, and its faint passage — but only while the words are
+being found. Faint was taken out on 2026-12-10 for failing contrast, and that
+still holds for anything at rest, so the passage ends at Muted.
+
+### ThreeSquares is the artifact's
+
+Ported again from `ThreeSquares.dc.html`: Signal edge on the square pointed at,
+the pen cursor, names inside the squares, phrases placed round them, fades, the
+layout at each width, and its own section head. The visible list of phrases
+beside the stage is gone, as in the artifact; a hidden description keeps the
+words for a screen reader.
+
+`PenCursor` (pattern) and `src/lib/pen.ts` are new, shared by both pads and
+squares.
+
+### Storytel's X-ray button erased the drawing
+
+`[data-whole]` matched the frame, which carries it as state, before the button;
+setting the button's label replaced the frame's contents. Selected by tag now,
+with a test.
+
 ## Still open
 
 - **The domain.** `astro.config.mjs` now holds `https://slavtschev-darkroom.vercel.app`,

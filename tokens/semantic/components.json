@@ -35,6 +35,11 @@
       "$value": "{space.stack-tight}",
       "$description": "A card's name to its line."
     },
+    "stack-cases": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "The same on a Home card: its name is set larger, so the line under it sits a little closer."
+    },
     "title": {
       "$type": "dimension",
       "$value": "{type.size.statement}",
@@ -68,27 +73,46 @@
     "ratio-lead": {
       "$type": "raw",
       "$value": "4 / 3",
-      "$description": "A large card on Home, at every width: 1 and 4 of every four, and every card on a phone."
+      "$description": "A large card on Home, at every width, and every card on a phone."
     },
     "ratio-feature": {
       "$type": "raw",
       "$value": "{card.ratio-lead}",
-      "$description": "A small card on Home, from 700 up: 2 and 3 of every four. The large card's 4:3, so every case cover is landscape and in one shape; the small cards differ by width alone (Dimitar, December 2026: it was square). Kept as its own dial so the small cards can take another shape in one place."
+      "$description": "A small card on Home, from 700 up. The large card's 4:3, so every case cover is landscape and in one shape; the cards differ by width alone (Dimitar, December 2026). Kept as its own dial so the small cards can take another shape in one place."
     },
-    "gap-y-cases": {
-      "$type": "dimension",
-      "$value": "{space.48}",
-      "$description": "Between rows of the staggered Home grid. Every card spans two rows, so this is also the gap inside a card's area; the space between two cards in one column is at least this."
-    },
-    "gap-x-cases": {
-      "$type": "dimension",
-      "$value": "{space.64}",
-      "$description": "Between the two columns of the Home grid. Wider than the gutter: two columns read as two only if the middle stays open."
-    },
-    "width-small": {
+    "gap-cases": {
       "$type": "raw",
-      "$value": "72.5%",
-      "$description": "A small Home card from 1200 up: 72.5% of its column, set against the column's outer edge. Measured from the reference grid Dimitar chose (442 of 610 px), so the open middle is about a third of a column, not almost half (December 2026: it was two thirds)."
+      "$value": "4.6875cqi",
+      "$description": "The Home grid's one gap, across and — times one and a half — down: 60/1280 of the list's own width, the reference grid's ratio, so the whole composition scales as one picture. 63px at 1440."
+    },
+    "row-cases": {
+      "$type": "raw",
+      "$value": "calc(1.5 * var(--card-gap-cases))",
+      "$description": "Between the two rows of the Home grid when it closes on four."
+    },
+    "drop-cases": {
+      "$type": "raw",
+      "$value": "19.6289cqi",
+      "$description": "How much lower the fourth of four cases starts: a big cover's height less a small one's, so the two bottom covers end on one line whatever their captions do."
+    },
+    "row-cases-open": {
+      "$type": "raw",
+      "$value": "clamp(var(--card-gap-cases), calc(15.879cqi - (22px + 1.1 * var(--type-size-statement) + 2.9 * var(--type-size-text))), var(--card-row-cases))",
+      "$description": "Between rows when there are not four cases and the pattern runs on. It eases from one and a half gaps towards one on narrower screens, so the third case always starts beside the first one's cover."
+    },
+    "air-cases": {
+      "$type": "raw",
+      "$value": "max(56px, calc(8.3333cqi + 26px))",
+      "$description": "Between cases in one column: a column and its two gutters on the page's grid, 56 at least."
+    },
+    "top-cases": {
+      "$type": "fluidSpace",
+      "$value": {
+        "min": "{space.24}",
+        "preferred": "2.8vw",
+        "max": "{size.40}"
+      },
+      "$description": "The section's hairline to the first covers."
     },
     "ratio-compact": {
       "$type": "raw",
@@ -199,7 +223,7 @@
       "size": {
         "$type": "dimension",
         "$value": "{size.8}",
-        "$description": "The pen square over the drawing pad."
+        "$description": "The pen square: the cursor over the drawing pad and over the three squares."
       },
       "fill": {
         "$type": "color",
@@ -216,9 +240,20 @@
         "$type": "color",
         "$value": "{color.surface}"
       },
-      "inset": {
+      "pad": {
+        "$type": "raw",
+        "$value": "5px 7px 5px 8px",
+        "$description": "Inside the label. A pixel less at the end, because the last letter carries its tracking with it."
+      },
+      "offset": {
         "$type": "dimension",
-        "$value": "{space.8}"
+        "$value": "{size.14}",
+        "$description": "From the point of the pen to the label, on whichever side has room."
+      },
+      "rise": {
+        "$type": "dimension",
+        "$value": "-13px",
+        "$description": "The label's top from the point of the pen: half its own height, so the two are level."
       }
     }
   },
@@ -372,13 +407,23 @@
     },
     "stagger": {
       "$type": "duration",
-      "$value": "{duration.12}",
-      "$description": "Between one letter's turn and the next, left to right, as the name changes script."
+      "$value": "{duration.45}",
+      "$description": "Between one letter's turn and the next, left to right, as the name changes script. Far enough apart to be read as one letter after another."
     },
     "on": {
       "$type": "number",
       "$value": 0,
       "$description": "0 shows the name in Latin, 1 in Cyrillic. The header raises it to 1 while the home link is hovered or focused; everything between is interpolated, so the switch needs no script."
+    },
+    "wait": {
+      "$type": "duration",
+      "$value": "{duration.120}",
+      "$description": "How long the pointer rests on the name before it starts to turn, and how long after it leaves before it turns back. A pointer passing over on its way to the navigation changes nothing."
+    },
+    "turn": {
+      "$type": "duration",
+      "$value": "{duration.520}",
+      "$description": "One letter turning into the other script. With the stagger the whole name takes about 0.8s: slow enough to see what is happening, once, on purpose."
     }
   },
   "row": {
@@ -445,6 +490,11 @@
       "$type": "raw",
       "$value": "8%",
       "$description": "The mat around a piece that is squarer or taller than its cover: it sits in the middle with this much of the hatch around it, so it reads as a thing placed on the board, not cropped by it."
+    },
+    "fade": {
+      "$type": "duration",
+      "$value": "{duration.280}",
+      "$description": "The loop fading in over its poster, and out again."
     }
   },
   "case": {
@@ -700,7 +750,17 @@
     "step": {
       "$type": "duration",
       "$value": "{duration.280}",
-      "$description": "Between one word of the Info hero being found and the next. Slower than motion.stagger, because these are words being read, not blocks arriving."
+      "$description": "Between one word of the Info hero being found and the next. Slower than motion.stagger, because these are words being read, not blocks arriving (Found.dc.html)."
+    },
+    "wait": {
+      "$type": "duration",
+      "$value": "760ms",
+      "$description": "From the passage being seen to its first word being found: time to see it whole, and faint, first (Found.dc.html)."
+    },
+    "faint": {
+      "$type": "raw",
+      "$value": "color-mix(in srgb, var(--color-muted) 37%, var(--color-surface))",
+      "$description": "The passage while its words are being found. Too faint to read by (about 1.6:1), so it is never where anything stops: once the last word is found the passage settles to Muted. At Muted throughout, the words had nothing to rise out of."
     }
   },
   "board": {
@@ -730,6 +790,11 @@
       "$type": "duration",
       "$value": "{duration.2600}",
       "$description": "How long a word stays, whole, before it is taken back. Long enough to read the sentence twice."
+    },
+    "hold-first": {
+      "$type": "duration",
+      "$value": "{duration.700}",
+      "$description": "How long a word stays the first time round, until every word has been seen and the line is back at its first. The visitor has just arrived, and has to see that the word changes before they scroll on."
     },
     "measure": {
       "$type": "dimension",
@@ -845,25 +910,40 @@
     }
   },
   "pad": {
-    "hairline": {
-      "$type": "number",
-      "$value": 1,
-      "$description": "The pad's grid and crop marks, in the pad's own units. One unit is a hundredth of a cell, so this reads as a hairline at any size."
+    "line": {
+      "$type": "dimension",
+      "$value": "{border.width}",
+      "$description": "The pad's grid and crop marks. In screen pixels, not in the drawing's units: the drawing scales with the page and its hairlines must not, or they thin out until they are barely there."
     },
     "stroke": {
-      "$type": "number",
-      "$value": 6,
-      "$description": "A drawn line on the pad. Thicker than a hairline, because it is a mark and not a rule."
-    },
-    "pen": {
       "$type": "dimension",
-      "$value": "24px",
-      "$description": "The pen: the Signal square that follows the pointer over the pad. In pad units — one px inside the viewBox is one unit."
+      "$value": "{size.2}",
+      "$description": "A drawn line on the pad, by hand or by the system. In screen pixels, like the hairlines."
     },
-    "invite-size": {
+    "crop-arm": {
       "$type": "dimension",
-      "$value": "30px",
-      "$description": "The words beside the pen, in pad units."
+      "$value": "{size.14}",
+      "$description": "How far a crop mark runs along each edge of the hand's sheet."
+    },
+    "caption-gap": {
+      "$type": "dimension",
+      "$value": "{size.14}",
+      "$description": "A sheet to its caption, when the sheets are stacked."
+    },
+    "caption-gap-wide": {
+      "$type": "dimension",
+      "$value": "{size.22}",
+      "$description": "A sheet to its caption, when the sheets stand side by side."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{size.40}",
+      "$description": "Between the two sheets when they are stacked."
+    },
+    "open": {
+      "$type": "dimension",
+      "$value": "{size.40}",
+      "$description": "The header to the hero line. Tighter than other pages open, so the line and both sheets are on the first screen together."
     },
     "intro-wait": {
       "$type": "duration",
@@ -887,20 +967,115 @@
     }
   },
   "three": {
+    "side-share": {
+      "$type": "number",
+      "$value": 0.33333333,
+      "$description": "A square's side, as a share of the stage. Three squares go across it."
+    },
+    "side-share-phone": {
+      "$type": "number",
+      "$value": 0.6,
+      "$description": "The same on a phone, where the squares are as large as the row allows and pull apart downwards instead."
+    },
+    "side-most": {
+      "$type": "dimension",
+      "$value": "300px",
+      "$description": "The largest a square gets where the stage is the full row (700 to 1055)."
+    },
+    "side-most-phone": {
+      "$type": "dimension",
+      "$value": "260px",
+      "$description": "The largest a square gets on a phone."
+    },
+    "tall": {
+      "$type": "number",
+      "$value": 1.55,
+      "$description": "The stage's height, in sides of a square."
+    },
+    "tall-phone": {
+      "$type": "number",
+      "$value": 2.1,
+      "$description": "The stage's height on a phone: room to pull one square down and clear."
+    },
+    "cut": {
+      "$type": "number",
+      "$value": 0.3,
+      "$description": "How much of its width Technology shares with one neighbour alone, at rest: 9, 12 and 9 thirtieths across, so the middle holds its words in two lines."
+    },
+    "cut-phone": {
+      "$type": "number",
+      "$value": 0.33333333,
+      "$description": "The same on a phone: three equal thirds, so the words beside the middle still fit."
+    },
+    "open": {
+      "$type": "number",
+      "$value": 0.1,
+      "$description": "The stage's top edge to the squares at rest, in sides."
+    },
+    "open-phone": {
+      "$type": "number",
+      "$value": 0.03333333,
+      "$description": "The same on a phone."
+    },
     "name-inset": {
       "$type": "dimension",
       "$value": "{space.12}",
       "$description": "How far a square's name sits inside its edge."
     },
-    "phrase-pad": {
+    "name-foot": {
       "$type": "dimension",
-      "$value": "{space.8}",
-      "$description": "The breathing room around a phrase inside its overlap."
+      "$value": "{size.10}",
+      "$description": "How far Technology's name sits above the bottom edge."
     },
-    "phrase-size": {
+    "name-clear": {
       "$type": "dimension",
-      "$value": "{size.15}",
-      "$description": "A phrase on the stage. Smaller than Small: it is a caption on a diagram, and the same words are set properly in the list beside it."
+      "$value": "6px",
+      "$description": "Between a square's name and a phrase that has moved down to make room for it."
+    },
+    "phrase-share": {
+      "$type": "number",
+      "$value": 0.04444444,
+      "$description": "A phrase's size as a share of a square's side: 14px on a large stage, down to 11 with the squares."
+    },
+    "phrase-least": {
+      "$type": "dimension",
+      "$value": "{size.11}",
+      "$description": "The smallest a phrase is set."
+    },
+    "phrase-most": {
+      "$type": "dimension",
+      "$value": "{size.14}",
+      "$description": "The largest a phrase is set. Smaller than Small: it is a caption on a diagram."
+    },
+    "phrase-leading": {
+      "$type": "number",
+      "$value": 1.3,
+      "$description": "A phrase's line height."
+    },
+    "inset-share": {
+      "$type": "number",
+      "$value": 0.02702703,
+      "$description": "The room around a phrase, as a share of a square's side."
+    },
+    "inset-least": {
+      "$type": "dimension",
+      "$value": "5px",
+      "$description": "The least room around a phrase."
+    },
+    "inset-most": {
+      "$type": "dimension",
+      "$value": "{size.8}",
+      "$description": "The most room around a phrase."
+    },
+    "fade": {
+      "$type": "duration",
+      "$value": "{duration.200}",
+      "$description": "A fill, a phrase or the statement coming and going as the squares move."
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": "20em",
+      "$description": "The statement beside the stage."
     }
   },
   "roles": {

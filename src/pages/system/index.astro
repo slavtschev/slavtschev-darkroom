@@ -110,6 +110,7 @@ import Square from '~/components/primitives/Square/Square.astro';
 import CopyEmail from '~/components/islands/CopyEmail/CopyEmail.astro';
 import ThemeToggle from '~/components/patterns/ThemeToggle/ThemeToggle.astro';
 import Link from '~/components/primitives/Link/Link.astro';
+import PenCursor from '~/components/patterns/PenCursor/PenCursor.astro';
 import Lockup from '~/components/chrome/Lockup/Lockup.astro';
 
 const pending = [
@@ -141,21 +142,21 @@ const islands = [
   {
     name: 'Cta',
     where: '/',
-    adds: 'Three words of the closing line keep changing \u2014 one slot at a time, so the sentence always reads.',
+    adds: 'One word of the closing line keeps changing: quickly the first time round, then at its own pace.',
     keys: 'Nothing to operate: it is a sentence, not a control. A pointer over it holds it still.',
     still: 'The line as written: the first word of every slot.',
   },
   {
     name: 'Found',
     where: '/info',
-    adds: 'The found words arrive in ink one after another, once, when the passage is first seen.',
+    adds: 'The passage goes faint and the found words come out of it one after another, once, when it is first seen. Then it settles to Muted.',
     keys: 'Nothing to operate: it is a passage, not a control.',
     still: 'Every found word already in ink — the sentence the passage is for.',
   },
   {
     name: 'ThreeSquares',
     where: '/info',
-    adds: 'Three squares to move. Every overlap, its phrase, the statement and the line under it answer as you go.',
+    adds: 'Three squares to move; the one pointed at, focused or held takes the Signal edge. Every overlap, its phrase, the statement and the line under it answer as you go.',
     keys: 'Each square is its own stop. Arrows move it a thirtieth of a side, Shift six.',
     still: 'The squares at rest in the three-way overlap, with the statement in ink.',
   },
@@ -348,7 +349,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="Lockup"
-        line="The name in two scripts. The switch is one custom property, no script."
+        line="The name in two scripts. The switch is one custom property, no script, a letter at a time."
         path="src/components/chrome/Lockup/README.md"
       >
         <SystemCase caption="latin">
@@ -554,6 +555,19 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
       </SystemSpecimen>
 
       <SystemSpecimen
+        name="PenCursor"
+        line="In the cursor's place over something that can be dragged: the hero's pad and the three squares."
+        path="src/components/patterns/PenCursor/README.md"
+      >
+        <SystemCase caption="over it" wide span={0.3}>
+          <PenCursor state="on" />
+        </SystemCase>
+        <SystemCase caption="pressed · the words go" wide span={0.3}>
+          <PenCursor state="press" />
+        </SystemCase>
+      </SystemSpecimen>
+
+      <SystemSpecimen
         name="Card"
         line="One component, five weights. Every Home card sets its words the same, large or small; the cards differ by width. A case card's hover square takes the case's colours; a piece card says Open."
         path="src/components/patterns/Card/README.md"
@@ -702,11 +716,14 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
 
       <SystemSpecimen
         name="CardGrid"
-        line="The Home arrangement: two columns, the right one dropped, large and small alternating — after Ramotion's work grid."
+        line="The Home arrangement: four cases close it, big and small level above, small and big level below; any other number runs on."
         path="src/components/sections/CardGrid/README.md"
       >
-        <SystemCase caption="cases · the Home shape" wide span={1}>
-          <CardGrid items={caseCards} arrangement="cases" />
+        <SystemCase caption="cases · four, the Home shape" wide span={1}>
+          <CardGrid items={caseCards.slice(0, 4)} arrangement="cases" />
+        </SystemCase>
+        <SystemCase caption="cases · any other number, the open pattern" wide span={1}>
+          <CardGrid items={caseCards.slice(0, 3)} arrangement="cases" />
         </SystemCase>
         <SystemCase caption="even · three across" wide span={1}>
           <CardGrid items={pieceCards.slice(0, 3)} across={3} />
@@ -810,7 +827,7 @@ const yettel = { fill: '#B4FF00', edgeOnLight: '#002340', edgeOnDark: '#B4FF00' 
         line={`${cases.length} entries, ordered by \`order\`. Drafts are ${SHOWS_DRAFTS ? 'shown' : 'left out'}.`}
         path="src/lib/adapters.ts"
       >
-        <SystemCase caption="lead · a large one (1 and 4 of every 4)" wide span={0.66}>
+        <SystemCase caption="lead · a large one (first and third of four)" wide span={0.66}>
           <Card data={caseCards[0]!} variant="lead" sizes="66vw" />
         </SystemCase>
         {caseCards.slice(1).map((data) => (

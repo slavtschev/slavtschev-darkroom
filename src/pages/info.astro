@@ -18,11 +18,18 @@ const photographs = await getPhotographs();
 <PageLayout title="Info" description={info.seo?.description} bareTitle={false}>
   <Found parts={info.found.parts} name={info.found.name} role={info.found.role} />
 
-  <ThreeSquares
-    statement={info.threeSquares.statement}
-    phrases={info.threeSquares.phrases}
-    states={info.threeSquares.states}
-  />
+  <Section
+    id="squares-head"
+    label={info.heads['squares']?.label ?? 'Design, systems, technology'}
+    note={info.heads['squares']?.note}
+    continues
+  >
+    <ThreeSquares
+      statement={info.threeSquares.statement}
+      phrases={info.threeSquares.phrases}
+      states={info.threeSquares.states}
+    />
+  </Section>
 
   <Section
     id="roles-head"

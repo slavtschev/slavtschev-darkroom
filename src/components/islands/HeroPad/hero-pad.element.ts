@@ -17,13 +17,17 @@
  * Under reduced motion the line is simply there and the pen already rests.
  */
 import { calm, define, hoverable, say, whenSeen } from '~/lib/island';
+import { Pen } from '~/lib/pen';
 import type { Point } from '~/lib/stroke';
 import {
   CELL,
   COLUMNS,
   EXAMPLE,
   ROWS,
+  ROWS_LEAST,
+  WAVER,
   ease,
+  gridPath,
   handLine,
   handPath,
   onPad,
@@ -35,12 +39,12 @@ import {
 import { pad as timing } from '~/lib/tokens';
 
 const W = COLUMNS * CELL;
-const H = ROWS * CELL;
-const { xs, ys } = rules(W, H);
 
-/** The example, as the markup draws it: the same call, so the end is the same line. */
-const EXAMPLE_LINE = handLine(onPad(EXAMPLE, W, H), 2.1, CELL / 90);
-const EXAMPLE_END: Point = EXAMPLE_LINE[EXAMPLE_LINE.length - 1] ?? [W, H / 2];
+/** The room kept under the captions when the sheets are fitted to the window, in px. */
+const FOOT = 32;
+
+/** A line shorter than this, in px on screen, was a click or a slip. */
+const SHORTEST = 24;
 
 /** How far one arrow key moves the pen: a quarter cell, or a whole one with Shift. */
 const NUDGE = CELL / 4;
@@ -52,8 +56,7 @@ class HeroPadElement extends HTMLElement {
   #handInk: SVGPathElement | null = null;
   #sysInk: SVGPathElement | null = null;
   #region: HTMLElement | null = null;
-  #pen: SVGRectElement | null = null;
-  #invite: SVGGElement | null = null;
+  #pen: Pen | null = null;
 
   /**
    * Every line the visitor has drawn, in pad units, in the order they drew
@@ -68,13 +71,21 @@ class HeroPadElement extends HTMLElement {
   #strokes: Point[][] = [];
   #drawing = false;
   /** The still of a drawn and a snapped line that the markup ships with. */
-  #example: { hand: string; system: string } = { hand: '', system: '' };
+  #example = { hand: '', system: '', segments: 0 };
   #clear: HTMLButtonElement | null = null;
   /** Where the keyboard's pen is, between presses. */
-  #caret: Point = [CELL, H / 2];
+  #caret: Point = [CELL, (ROWS * CELL) / 2];
+
+  /** The pad as it stands: how many rows, how tall that is, and its rules. */
+  #rows = ROWS;
+  #h = ROWS * CELL;
+  #xs: number[] = [];
+  #ys: number[] = [];
+  /** The example line on this pad, and where it ends. */
+  #line: Point[] = [];
   /** Kept for measuring the hero line; making one per call is wasteful. */
   #paper: CanvasRenderingContext2D | null = null;
-  #tip: SVGRectElement | null = null;
+  #tip: HTMLElement | null = null;
   #frame = 0;
   #later = 0;
   #unsee: (() => void) | null = null;
@@ -122,6 +133,93 @@ class HeroPadElement extends HTMLElement {
     hero.style.setProperty('--type-fit-ratio', String(widest / characters));
   }
 
+  /**
+   * The sheets are as tall as the first screen allows, a whole row at a time,
+   * so the pad and its captions are seen together. Stacked sheets are read by
+   * scrolling anyway and keep every row.
+   */
+  #fitRows(): void {
+    if (!this.#hand || this.#strokes.length > 0) return;
+
+    const [first, second] = [...this.querySelectorAll('[data-pad]')];
+    const beside =
+      first && second && second.getBoundingClientRect().top === first.getBoundingClientRect().top;
+    let rows = ROWS;
+    if (first && beside) {
+      const box = this.#hand.getBoundingClientRect();
+      const under = first.getBoundingClientRect().height - box.height + FOOT;
+      const room = window.innerHeight - (box.top + window.scrollY) - under;
+      rows = Math.max(ROWS_LEAST, Math.min(ROWS, Math.floor(room / (box.width / COLUMNS))));
+    }
+    this.#lay(rows);
+  }
+
+  /** Lays the grid and the example out on a pad of this many rows. */
+  #lay(rows: number): void {
+    if (rows === this.#rows && this.#line.length > 0) return;
+    this.#rows = rows;
+    this.#h = rows * CELL;
+    ({ xs: this.#xs, ys: this.#ys } = rules(W, this.#h, rows));
+    this.#line = handLine(onPad(EXAMPLE, W, this.#h), 2.1, WAVER);
+    this.#caret = [CELL, this.#h / 2];
+
+    const snapped = snapLine(this.#line, this.#xs, this.#ys);
+    this.#example = {
+      hand: handPath(this.#line),
+      system: sysPath(snapped),
+      segments: snapped.length - 1,
+    };
+    for (const sheet of this.querySelectorAll('[data-sheet]')) {
+      sheet.setAttribute('viewBox', `0 0 ${W} ${this.#h}`);
+    }
+    this.querySelector('[data-grid]')?.setAttribute('d', gridPath(this.#xs, this.#ys));
+
+    /* A line already standing is redrawn; one still being introduced draws itself. */
+    if ('resting' in this.dataset) {
+      this.#still();
+      this.#pen?.place(...this.#share(this.#end()));
+    }
+  }
+
+  /** The example, whole, with its count. */
+  #still(): void {
+    this.#handInk?.setAttribute('d', this.#example.hand);
+    this.#sysInk?.setAttribute('d', this.#example.system);
+    this.#count(null, this.#example.segments);
+  }
+
+  #end(): Point {
+    return this.#line[this.#line.length - 1] ?? [W, this.#h / 2];
+  }
+
+  #share([x, y]: Point): [number, number] {
+    return [x / W, y / this.#h];
+  }
+
+  /** The captions count what goes in and what comes out. */
+  #count(points: number | null, segments: number): void {
+    const said = (n: number, one: string): string =>
+      `${String(n).replace(/\B(?=(\d{3})+$)/g, '\u2009')} ${one}${n === 1 ? '' : 's'}`;
+    const hand = this.querySelector('[data-points]');
+    const system = this.querySelector('[data-segments]');
+    if (hand) hand.textContent = points === null ? 'draw here' : said(points, 'point');
+    if (system) system.textContent = said(Math.max(0, segments), 'segment');
+  }
+
+  /** The system's pen, at the head of its line; none when nothing is being drawn. */
+  #head(at: Point | undefined): void {
+    if (!this.#tip) return;
+    this.#tip.toggleAttribute('data-on', Boolean(at));
+    if (!at) return;
+    const [u, v] = this.#share(at);
+    this.#tip.style.left = `${u * 100}%`;
+    this.#tip.style.top = `${v * 100}%`;
+  }
+
+  #refit = (): void => {
+    this.#fitRows();
+  };
+
   connectedCallback(): void {
     this.#hand = this.querySelector('[data-sheet="hand"]');
     this.#handInk = this.querySelector('[data-ink="hand"]');
@@ -130,10 +228,6 @@ class HeroPadElement extends HTMLElement {
     if (!this.#hand || !this.#handInk || !this.#sysInk) return;
 
     this.#clear = this.querySelector('[data-clear]');
-    this.#example = {
-      hand: this.#handInk.getAttribute('d') ?? '',
-      system: this.#sysInk.getAttribute('d') ?? '',
-    };
     this.#clear?.addEventListener('click', () => {
       this.#wipe();
       this.#hand?.focus({ preventScroll: true });
@@ -142,8 +236,14 @@ class HeroPadElement extends HTMLElement {
     this.#findPen();
     this.#tip = this.querySelector('[data-tip]');
     this.#fitLine();
+    this.#lay(ROWS);
+    this.#fitRows();
     /* Satoshi arriving changes every width, so measure again once it has. */
-    document.fonts?.ready.then(() => this.#fitLine());
+    document.fonts?.ready.then(() => {
+      this.#fitLine();
+      this.#fitRows();
+    });
+    window.addEventListener('resize', this.#refit);
     this.dataset['live'] = '';
 
     /*
@@ -161,10 +261,10 @@ class HeroPadElement extends HTMLElement {
     this.#hand.addEventListener('pointerdown', this.#down);
     this.#hand.addEventListener('pointermove', this.#move);
     this.#hand.addEventListener('pointerup', this.#up);
-    this.#hand.addEventListener('pointercancel', this.#up);
+    this.#hand.addEventListener('pointercancel', this.#cancel);
     this.#hand.addEventListener('pointerleave', this.#leave);
-    this.#hand.addEventListener('pointerenter', this.#near);
-    this.#hand.addEventListener('focus', this.#near);
+    this.#hand.addEventListener('pointerenter', this.#enter);
+    this.#hand.addEventListener('focus', this.#focus);
     this.#hand.addEventListener('blur', this.#far);
     this.#hand.addEventListener('keydown', this.#key);
 
@@ -179,6 +279,7 @@ class HeroPadElement extends HTMLElement {
    */
   #introduce(): void {
     if (calm()) {
+      this.#still();
       this.#rest();
       return;
     }
@@ -193,24 +294,20 @@ class HeroPadElement extends HTMLElement {
           if (this.#strokes.length > 0) return;
           const t = Math.max(0, Math.min(1, (now - start) / timing.draw));
           if (t >= 1) {
-            this.#handInk?.setAttribute('d', this.#example.hand);
-            this.#sysInk?.setAttribute('d', this.#example.system);
+            this.#still();
+            this.#head(undefined);
             delete this.dataset['intro'];
             this.#later = window.setTimeout(() => this.#rest(), timing.rest);
             return;
           }
-          const line = prefix(EXAMPLE_LINE, ease(t));
+          const line = prefix(this.#line, ease(t));
           if (line.length >= 2) {
-            const snapped = snapLine(line, xs, ys);
+            const snapped = snapLine(line, this.#xs, this.#ys);
             this.#handInk?.setAttribute('d', handPath(line));
             this.#sysInk?.setAttribute('d', sysPath(snapped));
-            const head = snapped[snapped.length - 1];
-            if (head && this.#tip) {
-              const size = this.#tip.getBBox().width || CELL / 4;
-              this.#tip.setAttribute('x', String(head[0] - size / 2));
-              this.#tip.setAttribute('y', String(head[1] - size / 2));
-              this.dataset['intro'] = '';
-            }
+            this.#head(snapped[snapped.length - 1]);
+            this.#count(null, snapped.length - 1);
+            this.dataset['intro'] = '';
           }
           this.#frame = requestAnimationFrame(tick);
         };
@@ -224,7 +321,15 @@ class HeroPadElement extends HTMLElement {
   #rest(): void {
     if (this.#strokes.length > 0) return;
     this.dataset['resting'] = '';
-    if (!('near' in this.dataset)) this.#placePen(EXAMPLE_END);
+    if ('near' in this.dataset) return;
+    this.#wait();
+  }
+
+  /** With a mouse the pen waits alone; where nothing hovers, it says what to do. */
+  #wait(): void {
+    this.#pen?.place(...this.#share(this.#end()));
+    this.#pen?.rest(hoverable() ? 'pen' : 'words');
+    this.#pen?.show(true);
   }
 
   /**
@@ -238,17 +343,22 @@ class HeroPadElement extends HTMLElement {
     this.#unsee = null;
     delete this.dataset['intro'];
     delete this.dataset['resting'];
+    this.#head(undefined);
+    this.#pen?.rest(null);
+    if (!('near' in this.dataset)) this.#pen?.show(false);
   }
 
   disconnectedCallback(): void {
     this.#takeOver();
+    this.#pen?.destroy();
+    window.removeEventListener('resize', this.#refit);
     this.#hand?.removeEventListener('pointerdown', this.#down);
     this.#hand?.removeEventListener('pointermove', this.#move);
     this.#hand?.removeEventListener('pointerup', this.#up);
-    this.#hand?.removeEventListener('pointercancel', this.#up);
+    this.#hand?.removeEventListener('pointercancel', this.#cancel);
     this.#hand?.removeEventListener('pointerleave', this.#leave);
-    this.#hand?.removeEventListener('pointerenter', this.#near);
-    this.#hand?.removeEventListener('focus', this.#near);
+    this.#hand?.removeEventListener('pointerenter', this.#enter);
+    this.#hand?.removeEventListener('focus', this.#focus);
     this.#hand?.removeEventListener('blur', this.#far);
     this.#hand?.removeEventListener('keydown', this.#key);
   }
@@ -259,11 +369,11 @@ class HeroPadElement extends HTMLElement {
    * which depends on what the visitor is holding.
    */
   #findPen(): void {
-    this.#pen = this.querySelector('[data-pen]');
-    this.#invite = this.querySelector('[data-pointer]');
-    const words = this.querySelector('[data-words]');
+    const cursor = this.querySelector<HTMLElement>('[data-cursor]');
+    if (!cursor || !this.#hand) return;
+    const words = cursor.querySelector('[data-words]');
     if (words) words.textContent = hoverable() ? 'Click and drag' : 'Touch and drag';
-    this.#placePen(this.#caret);
+    this.#pen = new Pen(cursor, this.#hand);
   }
 
   /** Pad units from a pointer event, clamped to the sheet. */
@@ -271,30 +381,31 @@ class HeroPadElement extends HTMLElement {
     const box = this.#hand!.getBoundingClientRect();
     return [
       clamp(((event.clientX - box.left) / box.width) * W, W),
-      clamp(((event.clientY - box.top) / box.height) * H, H),
+      clamp(((event.clientY - box.top) / box.height) * this.#h, this.#h),
     ];
   }
 
   #down = (event: PointerEvent): void => {
-    if (!this.#hand) return;
+    if (!this.#hand || event.button !== 0) return;
     event.preventDefault();
     this.#takeOver();
     this.#hand.setPointerCapture(event.pointerId);
     this.#drawing = true;
     this.dataset['drawing'] = '';
+    this.#pen?.press(true);
     this.#strokes.push([this.#at(event)]);
     this.#render();
   };
 
   #move = (event: PointerEvent): void => {
-    const point = this.#at(event);
-    this.#placePen(point);
+    if (event.pointerType !== 'touch') this.#pen?.follow(event);
     if (!this.#drawing) return;
 
     const stroke = this.#strokes[this.#strokes.length - 1];
     if (!stroke) return;
 
     /* Samples closer than this say nothing the line does not already say. */
+    const point = this.#at(event);
     const last = stroke[stroke.length - 1];
     if (last && Math.hypot(point[0] - last[0], point[1] - last[1]) < CELL / 12) return;
     stroke.push(point);
@@ -303,25 +414,84 @@ class HeroPadElement extends HTMLElement {
 
   #up = (): void => {
     if (!this.#drawing) return;
+    this.#stop();
+    /* A click, or a line too short to read, leaves the pad as it was. */
+    if (this.#reach() < SHORTEST) this.#takeBack();
+    else this.#render({ announce: true });
+  };
+
+  /** The browser took the gesture to scroll the page: the line was never meant. */
+  #cancel = (): void => {
+    if (!this.#drawing) return;
+    this.#stop();
+    this.#takeBack();
+  };
+
+  #stop(): void {
     this.#drawing = false;
     delete this.dataset['drawing'];
-    this.#render({ announce: true });
+    this.#pen?.press(false);
+    this.#head(undefined);
+  }
+
+  /** How long the line under the pen is, in px on screen. */
+  #reach(): number {
+    const stroke = this.#strokes[this.#strokes.length - 1] ?? [];
+    let run = 0;
+    for (let i = 1; i < stroke.length; i += 1) {
+      run += Math.hypot(stroke[i]![0] - stroke[i - 1]![0], stroke[i]![1] - stroke[i - 1]![1]);
+    }
+    return (run * (this.#hand?.getBoundingClientRect().width ?? 0)) / W;
+  }
+
+  /** Drops the last line. With none left the example stands again. */
+  #takeBack(): void {
+    this.#strokes.pop();
+    if (this.#strokes.length > 0) {
+      this.#render();
+      return;
+    }
+    this.#still();
+    this.removeAttribute('data-drawn');
+  }
+
+  #enter = (event: PointerEvent): void => {
+    /* A finger covers its own pen, so it is not given one. */
+    if (event.pointerType === 'touch') return;
+    this.#near();
+    this.#pen?.follow(event);
   };
 
   #near = (): void => {
     this.dataset['near'] = '';
+    this.#pen?.rest(null);
+    this.#pen?.show(true);
+  };
+
+  /** The keyboard's pen starts where its line would. A press focuses too, and is not a key. */
+  #focus = (): void => {
+    if (!this.#hand?.matches(':focus-visible')) return;
+    this.#near();
+    this.#pen?.place(...this.#share(this.#caret));
   };
 
   #far = (): void => {
-    if (!this.#drawing) delete this.dataset['near'];
+    if (this.#drawing || this.#hand?.matches(':hover')) return;
+    this.#away();
   };
 
-  #leave = (): void => {
-    if (this.#drawing) return;
-    /* Focus keeps the pen: the keyboard is still holding it. */
-    if (document.activeElement !== this.#hand) delete this.dataset['near'];
-    this.#placePen('resting' in this.dataset ? EXAMPLE_END : this.#caret);
+  #leave = (event: PointerEvent): void => {
+    if (this.#drawing || event.pointerType === 'touch') return;
+    /* Focus from the keyboard keeps the pen: the keyboard is still holding it. */
+    if (this.#hand?.matches(':focus-visible')) this.#pen?.place(...this.#share(this.#caret));
+    else this.#away();
   };
+
+  #away(): void {
+    delete this.dataset['near'];
+    if ('resting' in this.dataset) this.#wait();
+    else this.#pen?.show(false);
+  }
 
   /**
    * The keyboard draws too: an arrow moves the pen and leaves a mark where it
@@ -349,8 +519,8 @@ class HeroPadElement extends HTMLElement {
     event.preventDefault();
     this.#takeOver();
 
-    this.#caret = [clamp(this.#caret[0] + move[0], W), clamp(this.#caret[1] + move[1], H)];
-    this.#placePen(this.#caret);
+    this.#caret = [clamp(this.#caret[0] + move[0], W), clamp(this.#caret[1] + move[1], this.#h)];
+    this.#pen?.place(...this.#share(this.#caret));
     /* The arrows draw one continuous line; Enter starts a fresh pad. */
     const stroke = this.#strokes[this.#strokes.length - 1] ?? [];
     if (this.#strokes.length === 0) this.#strokes.push(stroke);
@@ -358,38 +528,15 @@ class HeroPadElement extends HTMLElement {
     this.#render({ announce: true });
   };
 
-  #placePen(point: Point): void {
-    if (!this.#pen || !this.#invite) return;
-    const size = this.#pen.getBBox().width || CELL / 4;
-    this.#pen.setAttribute('x', String(point[0] - size / 2));
-    this.#pen.setAttribute('y', String(point[1] - size / 2));
-
-    /* The words go on whichever side of the pen has room left in the sheet. */
-    const words = this.#invite.querySelector<SVGTextElement>('[data-words]');
-    const plate = this.#invite.querySelector<SVGRectElement>('[data-plate]');
-    if (!words || !plate) return;
-    const box = words.getBBox();
-    const pad = CELL / 10;
-    const right = point[0] + size + box.width + pad * 2 <= W;
-    const x = right ? point[0] + size : point[0] - size - box.width - pad * 2;
-    words.setAttribute('x', String(x + pad));
-    words.setAttribute('y', String(point[1] + box.height / 3));
-    plate.setAttribute('x', String(x));
-    plate.setAttribute('y', String(point[1] - box.height / 2 - pad / 2));
-    plate.setAttribute('width', String(box.width + pad * 2));
-    plate.setAttribute('height', String(box.height + pad));
-  }
-
   /**
    * Puts the pad back to the still it shipped with. The only way to lose a
    * line: nothing a visitor draws is thrown away by drawing again.
    */
   #wipe(): void {
     this.#strokes = [];
-    this.#caret = [CELL, H / 2];
-    this.#placePen(this.#caret);
-    this.#handInk?.setAttribute('d', this.#example.hand);
-    this.#sysInk?.setAttribute('d', this.#example.system);
+    this.#caret = [CELL, this.#h / 2];
+    if ('near' in this.dataset) this.#pen?.place(...this.#share(this.#caret));
+    this.#still();
     this.removeAttribute('data-drawn');
     say(this.#region, 'The pad is clear.');
   }
@@ -401,6 +548,7 @@ class HeroPadElement extends HTMLElement {
     const hand: string[] = [];
     const system: string[] = [];
     let turns = 0;
+    let points = 0;
 
     for (let i = 0; i <= last; i += 1) {
       const stroke = this.#strokes[i];
@@ -411,10 +559,12 @@ class HeroPadElement extends HTMLElement {
        * smoothing in handLine is enough to take the sampling out, and the one
        * still under the pen keeps its own samples so it follows without lag.
        */
-      const line = this.#drawing && i === last ? stroke : handLine(stroke, 2.1, CELL / 220);
+      const line = this.#drawing && i === last ? stroke : handLine(stroke, 2.1, WAVER / 3);
       hand.push(handPath(line));
 
-      const snapped = snapLine(line, xs, ys);
+      points += stroke.length;
+      const snapped = snapLine(line, this.#xs, this.#ys);
+      if (this.#drawing && i === last) this.#head(snapped[snapped.length - 1]);
       system.push(sysPath(snapped));
       turns += Math.max(0, snapped.length - 1);
     }
@@ -429,6 +579,7 @@ class HeroPadElement extends HTMLElement {
     this.#handInk.setAttribute('d', hand.join(' '));
     this.#sysInk.setAttribute('d', system.join(' '));
     this.setAttribute('data-drawn', '');
+    this.#count(points, turns);
 
     if (!announce) return;
 

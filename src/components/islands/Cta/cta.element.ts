@@ -7,6 +7,10 @@
  * one in, and moves the slot to the new word's width — one beat, eased, so
  * the space before the rest of the sentence is always a single space.
  *
+ * The first time round it is quicker: someone who has just scrolled here sees
+ * every word before they scroll on. Back at the first word it slows to its
+ * regular pace and keeps to it, for as long as the page is open.
+ *
  * It runs only while the line is on screen, holds still while a pointer is
  * over it, and does not start at all under reduced motion, where the first
  * word is the end state. Which word is going and which arriving is kept in
@@ -26,6 +30,8 @@ class CtaElement extends HTMLElement {
   #sizers: HTMLElement[] = [];
   #at = 0;
   #shown = 0;
+  /** How many times the word has changed: the first round is the quick one. */
+  #turns = 0;
   #timer = 0;
   #settle = 0;
   #running = false;
@@ -91,7 +97,12 @@ class CtaElement extends HTMLElement {
   #start(): void {
     if (this.#running || this.#held) return;
     this.#running = true;
-    this.#timer = window.setTimeout(() => this.#turn(), cta.hold);
+    this.#timer = window.setTimeout(() => this.#turn(), this.#pause());
+  }
+
+  /** How long the word now showing stays. */
+  #pause(): number {
+    return this.#turns < this.#words.length ? cta.holdFirst : cta.hold;
   }
 
   #stop(): void {
@@ -135,6 +146,7 @@ class CtaElement extends HTMLElement {
     const into = this.#cells[1 - this.#shown];
     if (!slot || !out || !into) return;
 
+    this.#turns += 1;
     this.#at = (this.#at + 1) % this.#words.length;
     into.textContent = this.#words[this.#at] ?? '';
 
@@ -150,7 +162,7 @@ class CtaElement extends HTMLElement {
       into.dataset['state'] = 'on';
     }, cta.swap);
 
-    this.#timer = window.setTimeout(() => this.#turn(), cta.swap + cta.hold);
+    this.#timer = window.setTimeout(() => this.#turn(), cta.swap + this.#pause());
   }
 }
 

@@ -126,6 +126,29 @@ test.describe('two sides', () => {
     await expect(system).toBeHidden();
   });
 
+  test('the whole system shows over the ad, and goes away again', async ({ page }) => {
+    await page.goto(PAGE);
+    await page.locator('[data-to="system"]').click();
+    const lens = page.locator('dm-storytel-lens');
+    await lens.scrollIntoViewIfNeeded();
+    const button = lens.locator('button[data-whole]');
+    const frame = lens.locator('.frame');
+    const before = await button.textContent();
+
+    await button.click();
+    /* The frame carries the same attribute as its state: its drawing must outlive the click. */
+    await expect(frame).toHaveAttribute('data-whole', '');
+    await expect(frame.locator('.creative')).toBeVisible();
+    await expect(frame.locator('.system .s')).not.toHaveCount(0);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(button).not.toHaveText(before ?? '');
+
+    await button.click();
+    await expect(frame).not.toHaveAttribute('data-whole', '');
+    await expect(frame.locator('.creative')).toBeVisible();
+    await expect(button).toHaveText(before ?? '');
+  });
+
   test('the lens finds a part’s question, and all seven bring up the last one', async ({
     page,
   }) => {

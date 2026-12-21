@@ -18,7 +18,10 @@ the script runs the first.
 
 ## Behaviour
 
-- A word is held for `cta.hold` (2600ms). Then, in one beat of `cta.swap`
+- A word is held for `cta.hold` (2600ms) — or `cta.hold-first` (700ms) the
+  first time round, until every word has shown and the line is back at its
+  first: someone who has just scrolled here sees that it changes. The count is
+  kept when the line leaves the window, so the quick round happens once. Then, in one beat of `cta.swap`
   (520ms, the page's curve): the old word lifts out by `cta.lift` and fades
   over `cta.out` (240ms); the new one rises into its place `cta.in-delay`
   (140ms) later; and the slot eases from the old word's width to the new

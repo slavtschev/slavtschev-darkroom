@@ -19,13 +19,13 @@ and differ by width alone (Dimitar, December 2026).
 
 ## Variants
 
-| Variant   | Where                                     | Cover                                                                   |
-| --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `lead`    | a large card on Home (1 and 4 of every 4) | 4:3 at every width; words the same as `feature`                         |
-| `feature` | a small card on Home (2 and 3 of every 4) | 4:3, like the large card (`card.ratio-feature`); a loop when pointed at |
-| `compact` | related work at the end of a case or note | 3:2, or none                                                            |
-| `piece`   | the Pieces board                          | 4:3 (`card.ratio-piece`); the piece placed inside it on the hatch       |
-| `text`    | a note shown as a card                    | none; the reading time drops below the line                             |
+| Variant   | Where                                         | Cover                                                                   |
+| --------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `lead`    | a large card on Home (five columns of eight)  | 4:3 at every width; words the same as `feature`                         |
+| `feature` | a small card on Home (three or four of eight) | 4:3, like the large card (`card.ratio-feature`); a loop when pointed at |
+| `compact` | related work at the end of a case or note     | 3:2, or none                                                            |
+| `piece`   | the Pieces board                              | 4:3 (`card.ratio-piece`); the piece placed inside it on the hatch       |
+| `text`    | a note shown as a card                        | none; the reading time drops below the line                             |
 
 ## States
 

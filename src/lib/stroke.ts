@@ -14,11 +14,19 @@
 
 export type Point = readonly [number, number];
 
-/** The pad's grid, in cells. The same at every width, so the two halves agree. */
-export const COLUMNS = 16;
-export const ROWS = 6;
+/**
+ * The pad's grid, in cells: twelve across, like the page, and seven down. The
+ * island may take rows away, so that both sheets fit a short window; it never
+ * adds any.
+ */
+export const COLUMNS = 12;
+export const ROWS = 7;
+/** Fewer than this and the example line has nowhere to go. */
+export const ROWS_LEAST = 3;
 /** One cell, in the units the static SVG is drawn in. */
 export const CELL = 100;
+/** How much a hand wavers, in those units: about a pixel and a half on screen. */
+export const WAVER = CELL / 55;
 
 /**
  * The example line, as fractions of the pad. It is the one thing here that is
@@ -276,11 +284,11 @@ export function gridPath(xs: readonly number[], ys: readonly number[]): string {
 }
 
 /** The rules of the pad's grid, in the units a pad of this size is drawn in. */
-export function rules(width: number, height: number): { xs: number[]; ys: number[] } {
+export function rules(width: number, height: number, rows = ROWS): { xs: number[]; ys: number[] } {
   const xs: number[] = [];
   const ys: number[] = [];
   for (let k = 0; k <= COLUMNS; k += 1) xs.push((k * width) / COLUMNS);
-  for (let j = 0; j <= ROWS; j += 1) ys.push((j * height) / ROWS);
+  for (let j = 0; j <= rows; j += 1) ys.push((j * height) / rows);
   return { xs, ys };
 }
 

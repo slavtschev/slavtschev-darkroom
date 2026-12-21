@@ -4,10 +4,11 @@
  *
  * Two arrangements, because the work asks for two:
  *
- *   `cases`   The Home grid (CLAUDE.md §7.3). Two columns, staggered: the
- *             right one starts lower, and the cards alternate large and
- *             small in a four-beat pattern — large, small / small, large —
- *             so no two neighbours are the same size or share a top.
+ *   `cases`   The Home grid (CLAUDE.md §7.3): eight columns of its own and
+ *             one gap that scales with the list. Four cases close it — big
+ *             and small starting level, then small and big ending level.
+ *             Any other number runs an open pattern that repeats every
+ *             eight, so adding a fifth case never breaks the page.
  *   `even`    Every card the same, as many across as fit. Related work, a
  *             board of pieces.
  *
@@ -42,48 +43,100 @@ const {
 
 const cases = arrangement === 'cases';
 
+type Slot = { at: number; span: number; row: number; rows: number; drop?: boolean };
+
 /*
- * Large or small, by place. Counting from one: 1 and 4 are large, 2 and 3
- * small, and the pattern repeats every four. Odd cards sit in the left
- * column, even in the right, so the left reads large, small, large… and the
- * right small, large, small… — the two columns never agree.
+ * Four cases: the first row starts on one line, the second ends on one. The
+ * list stays in reading order — top left, top right, bottom right, bottom
+ * left — so the tab order is the order the eye takes.
  */
-function isLarge(index: number): boolean {
-  const beat = index % 4;
-  return beat === 0 || beat === 3;
+const CLOSED: readonly Slot[] = [
+  { at: 1, span: 5, row: 1, rows: 1 },
+  { at: 6, span: 3, row: 1, rows: 1 },
+  { at: 4, span: 5, row: 2, rows: 1 },
+  { at: 1, span: 3, row: 2, rows: 1, drop: true },
+];
+
+/*
+ * Any other number: each card starts a row after the one before it, beside
+ * the middle of its neighbour, and the eighth ends level with the seventh.
+ * The ninth begins the pattern again, nine rows down.
+ */
+const OPEN: readonly Slot[] = [
+  { at: 1, span: 5, row: 1, rows: 3 },
+  { at: 6, span: 3, row: 1, rows: 2 },
+  { at: 6, span: 3, row: 3, rows: 2 },
+  { at: 1, span: 4, row: 4, rows: 2 },
+  { at: 5, span: 4, row: 5, rows: 2 },
+  { at: 1, span: 3, row: 6, rows: 2 },
+  { at: 4, span: 5, row: 7, rows: 3 },
+  { at: 1, span: 3, row: 8, rows: 2 },
+];
+const OPEN_ROWS = 9;
+const COLUMNS = 8;
+
+const closed = cases && items.length === CLOSED.length;
+
+function slotFor(index: number): Slot {
+  if (closed) return CLOSED[index]!;
+  const slot = OPEN[index % OPEN.length]!;
+  return { ...slot, row: slot.row + Math.floor(index / OPEN.length) * OPEN_ROWS };
 }
 
-function sizesFor(index: number): string {
-  if (!cases) return `${Math.round(100 / across)}vw`;
-  /* A column is half the frame; a small card is 72.5% of one from 1200 up. */
-  return isLarge(index)
-    ? '(min-width: 43.75rem) 50vw, 100vw'
-    : '(min-width: 75rem) 37vw, (min-width: 43.75rem) 50vw, 100vw';
-}
+const placed = items.map((item, index) => {
+  if (!cases) {
+    return {
+      item,
+      variant: 'compact' as const,
+      sizes: `${Math.round(100 / across)}vw`,
+      drop: false,
+      style: undefined,
+    };
+  }
+  const slot = slotFor(index);
+  return {
+    item,
+    variant: slot.span === 5 ? ('lead' as const) : ('feature' as const),
+    sizes: `(min-width: 64rem) ${Math.round((slot.span / COLUMNS) * 100)}vw, 100vw`,
+    drop: Boolean(slot.drop),
+    style: `--local-at: ${slot.at}; --local-span: ${slot.span}; --local-row: ${slot.row}; --local-rows: ${slot.rows}`,
+  };
+});
 ---
 
-<ol
-  class="grid"
-  data-arrangement={arrangement}
-  data-across={across}
-  aria-label={label}
-  aria-labelledby={labelledBy}
->
-  {items.map((item, index) => (
-    <li class="cell" data-size={cases ? (isLarge(index) ? 'large' : 'small') : undefined} data-rv>
-      <Card
-        data={item}
-        variant={cases ? (isLarge(index) ? 'lead' : 'feature') : 'compact'}
-        as={as}
-        priority={priority && index === 0}
-        sizes={sizesFor(index)}
-      />
-    </li>
-  ))}
-</ol>
+<div class="frame" data-arrangement={arrangement}>
+  <ol
+    class="grid"
+    data-arrangement={arrangement}
+    data-across={across}
+    data-closed={closed ? '' : undefined}
+    aria-label={label}
+    aria-labelledby={labelledBy}
+  >
+    {placed.map(({ item, variant, sizes, drop, style }, index) => (
+      <li class="cell" data-drop={drop ? '' : undefined} style={style} data-rv>
+        <Card
+          data={item}
+          variant={variant}
+          as={as}
+          priority={priority && index === 0}
+          sizes={sizes}
+        />
+      </li>
+    ))}
+  </ol>
+</div>
 
 <style>
   @layer components {
+    /*
+     * The list measures itself, so its one gap is a share of its own width
+     * wherever it is set — the page, or a specimen on /system.
+     */
+    .frame {
+      container: card-grid / inline-size;
+    }
+
     .grid {
       margin: 0;
       padding: 0;
@@ -127,49 +180,43 @@ function sizesFor(index: number): string {
 
     /* ── cases ───────────────────────────────────────────────────────── */
 
-    /*
-     * From 700 up: two columns, the right one dropped. Every card spans two
-     * rows and the second starts on row 2, so the cards interleave like
-     * bricks — 1 on rows 1–2, 2 on 2–3, 3 on 3–4 — and the reading order,
-     * the tab order and the order down the page stay the same thing. The
-     * rows size themselves to the cards; nothing is measured by script.
-     * After Ramotion's work grid, by Dimitar's choice (December 2026).
-     */
-    @media (width >= 43.75rem) {
-      .grid[data-arrangement='cases'] {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--card-gap-y-cases) var(--card-gap-x-cases);
-        align-items: start;
-      }
+    /* The section's hairline is a little further off than other sections' (§7.3). */
+    .frame[data-arrangement='cases'] {
+      margin-block-start: calc(var(--card-top-cases) - var(--space-row));
+    }
 
-      .grid[data-arrangement='cases'] > .cell {
-        grid-column: 1;
-        grid-row-end: span 2;
-      }
-
-      .grid[data-arrangement='cases'] > .cell:nth-child(even) {
-        grid-column: 2;
-      }
-
-      .grid[data-arrangement='cases'] > .cell:nth-child(2) {
-        grid-row-start: 2;
-      }
+    .grid[data-arrangement='cases'] {
+      row-gap: var(--card-air-cases);
     }
 
     /*
-     * From 1200 up a small card is narrower than its column (72.5%, measured
-     * from the reference) and keeps to the outer edge — left in the left
-     * column, right in the right — so the middle stays open by about a third
-     * of a column and the two columns still read as one composition.
+     * A 1024 window and up. The placing comes from the slots above; the rows
+     * size themselves to the cards. The space under the second case and over
+     * the fourth is meant, and mirrored.
      */
-    @media (width >= 75rem) {
-      .grid[data-arrangement='cases'] > .cell[data-size='small'] {
-        inline-size: var(--card-width-small);
-        justify-self: start;
+    @container card-grid (width >= 59.6rem) {
+      .grid[data-arrangement='cases'] {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: var(--card-row-cases-open) var(--card-gap-cases);
       }
 
-      .grid[data-arrangement='cases'] > .cell[data-size='small']:nth-child(even) {
-        justify-self: end;
+      .grid[data-arrangement='cases'][data-closed] {
+        row-gap: var(--card-row-cases);
+      }
+
+      .grid[data-arrangement='cases'] > .cell {
+        grid-column: var(--local-at) / span var(--local-span);
+        grid-row: var(--local-row) / span var(--local-rows);
+        align-self: start;
+      }
+
+      /*
+       * The covers end level, not the captions: two captions can have
+       * different numbers of lines, so this is the difference between the
+       * covers and never an alignment to the bottom.
+       */
+      .grid[data-arrangement='cases'] > .cell[data-drop] {
+        margin-block-start: var(--card-drop-cases);
       }
     }
   }

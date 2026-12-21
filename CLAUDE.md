@@ -228,7 +228,7 @@ Each layer may use only the layers below it.
 | Layer                 | Components                                                                                                                                                                                                                                                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 · Primitives        | `Text` (renders a named type style: `as`, `style`), `Link` (kinds: `internal` →, `external` ↗, `file` ↓; the arrow moves 3px on hover or focus), `Square` (the 10px Signal or brand mark for "selected"), `Rule`, `Media` (image or video loop with poster, ratio, fit, focal point, `Slot` when missing), `Icon`, `VisuallyHidden` |
-| 2 · Patterns          | `SectionHead` (label left, muted note right, hairline under), `Card`, `Row`, `Chip` (hairline box, tool mark or name, 32px tall), `Meta`, `Slot` (raised fill and bracketed label, e.g. `[Cover image and loop]`), `ThemeToggle`, `NextLink`                                                                                        |
+| 2 · Patterns          | `SectionHead` (label left, muted note right, hairline under), `Card`, `Row`, `Chip` (hairline box, tool mark or name, 32px tall), `Meta`, `Slot` (raised fill and bracketed label, e.g. `[Cover image and loop]`), `ThemeToggle`, `NextLink`, `PenCursor` (the pen in the cursor's place over something draggable)                  |
 | 3 · Sections          | `CardGrid`, `RowList`, `CaseTop`, `CaseEnd`, `NoteTop`, `Contents` (table of contents), `Prose` (MDX element mapping), `ToolList`, `PhotoStrip`, `Filters`, `Board`, `NotFoundMessage`                                                                                                                                              |
 | 4 · Islands           | `HeroPad`, `Found`, `ThreeSquares`, `Viewer`, `FilterBar` (enhances `Filters`), `CopyEmail`, `RolesTabs`, `Cta`                                                                                                                                                                                                                     |
 | Chrome (layouts only) | `Header`, `Menu`, `Footer`, `Lockup`, `SkipLink`                                                                                                                                                                                                                                                                                    |
@@ -263,31 +263,29 @@ type CardData = {
 };
 ```
 
-| Variant   | Where                                     | Shows                             | Media and behaviour                                                                                                                |
-| --------- | ----------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `lead`    | A large card on Home (1 and 4 of every 4) | Title (Statement), years, line    | 4:3 at every width, the full column                                                                                                |
-| `feature` | A small card on Home (2 and 3 of every 4) | Title, years, line                | 4:3, like the large card. Poster turns into a short loop on hover or focus (and when in view on touch)                             |
-| `compact` | Related work at the end of a case or note | Title, line                       | Small cover or none                                                                                                                |
-| `piece`   | Pieces board                              | Client · type · year, title, line | 4:3; a piece of another shape sits inside on the hatch. Hover says "Open"; pressing settles the cover 1.5%; click opens the viewer |
-| `text`    | A note shown as a card                    | Title, line, reading time         | None                                                                                                                               |
+| Variant   | Where                                         | Shows                             | Media and behaviour                                                                                                                |
+| --------- | --------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `lead`    | A large card on Home (five of eight columns)  | Title (Statement), years, line    | 4:3 at every width, the full column                                                                                                |
+| `feature` | A small card on Home (three or four of eight) | Title, years, line                | 4:3, like the large card. Poster turns into a short loop on hover or focus, fetched on the first one                               |
+| `compact` | Related work at the end of a case or note     | Title, line                       | Small cover or none                                                                                                                |
+| `piece`   | Pieces board                                  | Client · type · year, title, line | 4:3; a piece of another shape sits inside on the hatch. Hover says "Open"; pressing settles the cover 1.5%; click opens the viewer |
+| `text`    | A note shown as a card                        | Title, line, reading time         | None                                                                                                                               |
 
 `Row` is the list sibling. It takes the same `CardData` and renders number, title and line, years, and an arrow. There's no image. Hover moves the arrow 3px, and the number becomes the Signal square (or the case's colours). A case card's hover square takes the case's colours too. Any collection can be shown as cards or rows without new code.
 
-Home grid (after Ramotion's work grid, Dimitar's reference, December 2026; it replaces `Home.dc.html`'s lead-and-two and the large-medium-small rows tried before it): an asymmetric, editorial two-column grid.
+Home grid (`HANDOFF-home-case-grid.md`, December 2026; it replaces the staggered two columns after Ramotion's work grid): eight columns of its own, and one gap that is a share of the list's width (`card.gap-cases`, 63px at 1440), so the composition scales as one picture.
 
-- **≥700px:** two columns, the right one starting lower: every card spans two grid rows and the second starts on row 2, so they interleave like bricks and the reading order stays the visual order. Odd cards left, even right; 1 and 4 of every four large (the full column), 2 and 3 small. Every cover is 4:3, landscape: the cards differ by width, not shape.
-- **≥1200px:** a small card is 72.5% of its column (measured from the reference), against the column's outer edge.
-- Every card sets its words alike: Statement name, Text line. The cards differ by width, never by type.
-- **<700px:** one column, every cover 4:3.
-
-The gap is 48px vertical (`card.gap-y-cases`), 64px between the columns (`card.gap-x-cases`).
+- **Four cases, ≥1024px:** it closes. Large (5 of 8) and small (3) start level; below, small and large end level — by their covers, not their captions. Order: top left, top right, bottom right, bottom left.
+- **Any other number:** an open pattern that repeats every eight. Both are slot tables in `CardGrid`.
+- Every cover is 4:3, landscape, and every card sets its words alike: Statement name, Text line. The cards differ by width, never by shape or type.
+- **<1024px:** one column, `card.air-cases` apart.
 
 ### 7.4 Chrome and islands
 
 Specs come from the canvas files named here. Match their behaviour, then express it with tokens.
 
 - **Header** (`Header.dc.html`, `Header-menu.dc.html`):
-  - Left: the `Lockup`, Д SLAVTSCHEV.
+  - Left: the `Lockup`, Д SLAVTSCHEV. It turns Cyrillic for a pointer that stays on it, slowly, and never because a page loaded.
   - Right: Work, Pieces, Info. The current page is marked by a Signal `Square` before its label; on a case-study page the square takes the case's colours.
   - Phone: a two-line menu button opens a full-screen list at the top.
   - Sticky behaviour as in the canvas.
@@ -303,10 +301,11 @@ Specs come from the canvas files named here. Match their behaviour, then express
   - The static fallback is the hero line and a still of a drawn and a snapped stroke.
   - Read the canvas file closely: it holds the stroke-snapping logic to port.
 - **Found** (`Found.dc.html`): the Info hero.
-  - A paragraph in muted ink; certain "found" words turn to ink in sequence (`motion.stagger`) when it enters the view.
+  - A paragraph in muted ink; certain "found" words turn to ink in sequence (`found.step`) when it enters the view: the whole passage goes faint, the words come out of it, then it settles to Muted.
   - Then the name and role.
   - It's only as tall as its words; the next section follows at `space.section-minor`.
 - **ThreeSquares** (`ThreeSquares.dc.html`, the most detailed spec in the canvas). Three draggable squares: Design, Systems, Technology.
+  - **Edges:** the square pointed at, held or focused takes a Signal edge; the pen cursor says "Click and drag".
   - **Overlaps:** pair overlaps fill with `color.raised` and show that pair's phrase; the three-way overlap fills with `color.signal` and shows its phrase in the surface colour.
   - **Statement and line:** the statement beside it is in ink only while all three overlap, muted otherwise. A line under it reads the arrangement.
   - **Snapping:** on release, a square settles on a grid of 1/30 of its side (180ms).
@@ -380,7 +379,7 @@ All schemas live in `src/content.config.ts` (Astro 7 content layer: `defineColle
 
 **Placeholders** (this milestone):
 
-- Seed 3 case studies, 2 notes, 6 pieces across 3 types, 3 roles, 6 tools and 4 photographs.
+- Seed 4 case studies, 2 notes, 6 pieces across 3 types, 3 roles, 6 tools and 4 photographs.
 - Titles in brackets: `[Case study one]`, `[One line about it.]`.
 - Media: neutral grey images at the right ratios, generated by a script (`scripts/placeholders.mjs`), not stock photos.
 - Mark every seed `placeholder: true`. `npm run report:placeholders` lists every remaining placeholder.

@@ -3,7 +3,8 @@
  * passage is seen.
  *
  * The markup already has them in ink. All this does is take that back for the
- * length of the sequence and let CSS put it right, word by word. Written the
+ * length of the sequence — the passage faint, its words with it — and let CSS
+ * put it right, word by word, then the rest of the passage. Written the
  * other way round — muted in the markup, inked by script — a reader with no
  * script would be left with a passage whose point had been removed.
  *
@@ -17,10 +18,7 @@
  * an event that only sighted readers are having.
  */
 import { calm, define, whenSeen } from '~/lib/island';
-import { motion } from '~/lib/tokens';
-
-/** Matches `found.step`, the beat between one word and the next. */
-const STEP = 280;
+import { found, motion } from '~/lib/tokens';
 
 class FoundElement extends HTMLElement {
   #stopWatching: (() => void) | null = null;
@@ -48,7 +46,7 @@ class FoundElement extends HTMLElement {
      * Cleared once the last word has arrived, so nothing is left mid-animation
      * in the DOM and the ink is the markup's own again.
      */
-    const over = (words - 1) * STEP + motion.page.duration;
+    const over = found.wait + (words - 1) * found.step + motion.page.duration;
     this.#timer = window.setTimeout(() => delete this.dataset['finding'], over);
   }
 }

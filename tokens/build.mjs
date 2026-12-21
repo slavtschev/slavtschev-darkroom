@@ -512,10 +512,20 @@ export const pad = {
   rest: ${ms('pad-intro-rest')},
 } as const;
 
+/** The Info hero's words being found, in milliseconds. */
+export const found = {
+  /** From the passage being seen to its first word. */
+  wait: ${ms('found-wait')},
+  /** Between one word and the next. */
+  step: ${ms('found-step')},
+} as const;
+
 /** The closing invitation's timing, in milliseconds. */
 export const cta = {
   /** How long a word stays, whole. */
   hold: ${ms('cta-hold')},
+  /** The same, the first time round. */
+  holdFirst: ${ms('cta-hold-first')},
   /** One change of word, whole: the slot's glide to the new width. */
   swap: ${ms('cta-swap')},
 } as const;
@@ -526,6 +536,14 @@ export const size = {
   square: ${px('square-size')},
   /** The pen over the drawing pad. */
   pen: ${px('cursor-pen-size')},
+  /** From the point of the pen to its label. */
+  penGap: ${px('cursor-tag-offset')},
+} as const;
+
+/** A cover's loop, in milliseconds. */
+export const media = {
+  /** Fading in over the poster, and out again. */
+  fade: ${ms('media-fade')},
 } as const;
 
 /** How a piece sits in its card's cover. */
@@ -569,6 +587,32 @@ export const storytel = {
   swapOut: ${ms('storytel-swap-out-duration')},
   /** After a flip, where the intro's bottom edge comes to rest above the window. */
   switchRest: ${px('storytel-switch-rest')},
+} as const;
+
+/** The three squares' stage: shares of a square's side, and sizes in px. */
+export const three = {
+  side: ${num('three-side-share')},
+  sidePhone: ${num('three-side-share-phone')},
+  sideMost: ${px('three-side-most')},
+  sideMostPhone: ${px('three-side-most-phone')},
+  tall: ${num('three-tall')},
+  tallPhone: ${num('three-tall-phone')},
+  cut: ${num('three-cut')},
+  cutPhone: ${num('three-cut-phone')},
+  open: ${num('three-open')},
+  openPhone: ${num('three-open-phone')},
+  nameClear: ${px('three-name-clear')},
+  phrase: {
+    share: ${num('three-phrase-share')},
+    least: ${px('three-phrase-least')},
+    most: ${px('three-phrase-most')},
+    leading: ${num('three-phrase-leading')},
+  },
+  inset: {
+    share: ${num('three-inset-share')},
+    least: ${px('three-inset-least')},
+    most: ${px('three-inset-most')},
+  },
 } as const;
 
 /** A dragged square settles on a grid of 1/snap of its own side. */

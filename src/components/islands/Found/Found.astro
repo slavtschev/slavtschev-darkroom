@@ -8,8 +8,9 @@
  *
  * The server renders every found word already in ink, so with no script, with
  * reduced motion, or in print, the sentence is simply there (CLAUDE.md
- * §10.4). The island takes the ink back for a moment and then finds the words
- * one after another, which is the only thing it adds.
+ * §10.4). The island takes the ink back: the whole passage goes faint, is seen
+ * so for a moment, and the words are then found in it one after another. When
+ * the last one is, the passage settles to Muted, where it can be read.
  *
  * Which words are found is content, marked in the entry — never guessed from
  * the text here (§3.1).
@@ -63,8 +64,32 @@ const found = turn;
       gap: var(--space-block) var(--card-gap-x);
     }
 
+    /*
+     * The passage and the name under it rise with the page, as every hero
+     * does (Found.dc.html). The passage waits clear while it does, which is
+     * also when the island makes it faint, so that is never seen happening.
+     */
+    .found :global(.passage),
+    .who {
+      animation: found-rise var(--motion-rise-duration) var(--motion-rise-easing) backwards;
+      animation-delay: calc(var(--local-i, 0) * var(--motion-stagger) + var(--motion-delay));
+    }
+
+    @keyframes found-rise {
+      from {
+        opacity: 0;
+        translate: 0 var(--motion-rise-distance);
+      }
+    }
+
     .found :global(.passage) {
       grid-column: 1 / -1;
+      transition: color var(--motion-rise-duration) var(--motion-rise-easing);
+    }
+
+    .found[data-finding] :global(.passage) {
+      color: var(--found-faint);
+      transition: none;
     }
 
     /*
@@ -78,17 +103,19 @@ const found = turn;
 
     .found[data-finding] .part[data-found] {
       animation: found-find var(--motion-page-duration) var(--motion-page-easing) backwards;
-      animation-delay: calc(var(--local-turn) * var(--found-step));
+      animation-delay: calc(var(--local-turn) * var(--found-step) + var(--found-wait));
     }
 
     @keyframes found-find {
       from {
-        color: var(--color-muted);
+        color: var(--found-faint);
       }
     }
 
     /* Under the passage, where the eye ends up after reading it. */
     .who {
+      --local-i: 1;
+
       grid-column: 1 / -1;
     }
 
@@ -119,8 +146,11 @@ const found = turn;
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .found :global(.passage),
+      .who,
       .found[data-finding] .part[data-found] {
         animation: none;
+        transition: none;
       }
     }
   }

@@ -34,12 +34,11 @@ placeholder, a file in `public/` — is rendered as given.
 
 ## States
 
-| State        | What happens                                                                                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| no `poster`  | a `Slot` at the same ratio                                                                                                                |
-| `clip`, idle | the poster alone; the file is not even fetched                                                                                            |
-| `clip`, near | fetched once the card comes within 240px of the window                                                                                    |
-| `clip`, on   | the loop crossfades in over `motion.swap`, and the picture comes forward 1.4% (`media.lift`, over `media.lift-duration`) inside its frame |
+| State        | What happens                                                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| no `poster`  | a `Slot` at the same ratio                                                                                                               |
+| `clip`, idle | the poster alone; the file is not fetched, however near it is                                                                            |
+| `clip`, on   | the loop crossfades in over `media.fade`, and the picture comes forward 1.4% (`media.lift`, over `media.lift-duration`) inside its frame |
 
 ## The loop
 

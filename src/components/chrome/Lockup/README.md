@@ -28,6 +28,14 @@ position is `calc()`ed from it, so whoever owns the state sets one property:
 The canvas does this from a component's state. Deriving it instead means the
 name switches for a reader with no script at all, which is the rule (§3.5).
 
+It turns slowly, and only on purpose:
+
+| Token            | Value | What it is for                                                 |
+| ---------------- | ----- | -------------------------------------------------------------- |
+| `lockup.wait`    | 120ms | The pointer has to stay. One passing by changes nothing        |
+| `lockup.turn`    | 520ms | One letter becoming the other                                  |
+| `lockup.stagger` | 45ms  | Between letters, left to right; about 0.95s for the whole name |
+
 `hold` matters for a pointer: the Cyrillic name is shorter, so without it the
 box would narrow out from under a cursor resting at the end of the word.
 
@@ -51,4 +59,5 @@ changes mid-transition.
 
 ## Don't
 
-- Animate it with a script. One custom property is the whole mechanism.
+- Animate it with a script. One custom property is the whole mechanism; the
+  Header's script only decides when it may change.

@@ -38,7 +38,19 @@ there with JavaScript off.
 ## The name
 
 Pointing at the lockup turns it Cyrillic. The Header only sets `--lockup-on: 1`
-on hover and focus — see the Lockup's README.
+on hover (where there is a pointer) and focus — see the Lockup's README.
+
+**A page loading never turns it.** The pointer is still on the name after a
+click, so each new page used to play the change again. A small inline script
+right after the link, run before first paint, sees to it:
+
+- the click remembers, for this tab, whether the name had turned
+  (`sessionStorage`), and the next page opens with it that way (`data-kept`);
+- a page that opens under a resting pointer does not answer it (`data-quiet`)
+  until the pointer has been somewhere else.
+
+So one visit to the name is one change there and one back, across however many
+pages. Without script, hover still works; only the replay comes back.
 
 ## Accessibility
 

@@ -13,25 +13,24 @@ Cards on the 12-column grid, in one of two arrangements.
 | `as`          | heading level       | `'h3'`   |
 | `priority`    | `boolean`           | `false`  |
 
-`cases` is the Home arrangement, after Ramotion's work grid (Dimitar,
-December 2026): an asymmetric, editorial two-column grid.
+`cases` is the Home arrangement (`HANDOFF-home-case-grid.md`, December 2026).
+It has eight columns of its own and one gap, `card.gap-cases`, which is a share
+of the list's own width — so the whole composition scales as one picture.
 
-- **Columns.** From 700px, two columns with `card.gap-x-cases` (64) between
-  them. Odd cards go left, even cards right.
-- **Stagger.** Every card spans two grid rows and the second card starts on
-  row 2, so the cards interleave like bricks and the right column starts
-  about half a card lower. The rows size themselves; nothing is measured by
-  script, and the reading order, the tab order and the order down the page
-  are the same thing.
-- **Sizes.** A four-beat pattern: cards 1 and 4 of every four are large
-  (`lead`, the full column), 2 and 3 small (`feature`). So the left column
-  reads large, small, large… and the right small, large, small… Every cover
-  is 4:3, landscape (Dimitar, December 2026): the cards differ by width, not
-  shape.
-- **Small cards from 1200px** are 72.5% of their column
-  (`card.width-small`, measured from the reference grid) and keep to the outer edge — left in the left column,
-  right in the right — so the middle of the page stays open.
-- Below 700px, one column; every cover 4:3.
+- **Four cases close it.** Big (5 of 8) and small (3) start on one line; small
+  and big end on one. The third is bottom right and the fourth bottom left, so
+  reading order, tab order and the order the eye takes are the same.
+- **Covers end level, not captions.** The fourth is pushed down by
+  `card.drop-cases`, the difference between a big cover's height and a small
+  one's. It is never aligned to the bottom: two captions can have different
+  numbers of lines.
+- **Any other number** runs the open pattern, a brick-like run of eight that
+  repeats, so a fifth case cannot break the page. The slots for both are the
+  `CLOSED` and `OPEN` tables in the component.
+- **Every cover is 4:3.** A five-column card is the `lead` variant, any other
+  `feature`: they differ by width, never by shape or type.
+- **Below a 1024 window**, one column, `card.air-cases` apart. The switch is a
+  container query on the list (59.6rem wide), not on the window.
 
 `even` is `across` equal columns.
 
@@ -39,18 +38,19 @@ December 2026): an asymmetric, editorial two-column grid.
 
 ## States
 
-| State | What it looks like                       |
-| ----- | ---------------------------------------- |
-| empty | renders nothing; the section says so     |
-| one   | the large card alone, in the left column |
+| State | What it looks like                   |
+| ----- | ------------------------------------ |
+| empty | renders nothing; the section says so |
+| one   | the large card alone, on the left    |
 
 ## Accessibility
 
-- It is a `<ul>`, so a screen reader counts the cards.
+- It is an `<ol>`, so a screen reader counts the cards.
 - `labelledBy` points at the section head, which names the list.
 
 ## Do and don't
 
+- **Do** order the cases by `order`. The slot follows from the place in the list.
 - **Don't** add a third arrangement for a page that is nearly `cases`. Either
   it is the Home shape or it is even.
 - **Don't** pass `priority` below the fold: it costs the first paint.

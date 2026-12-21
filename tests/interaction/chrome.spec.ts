@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * The chrome, checked in a real browser.
@@ -111,6 +111,53 @@ test.describe('the name switches without a script', () => {
 
     await expect(latin).toHaveCSS('opacity', '0');
     await expect(cyrillic).toHaveCSS('opacity', '1');
+  });
+});
+
+test.describe('the name, pointed at and followed', () => {
+  test.skip(({ viewport }) => viewport?.width === 390, 'A mouse gesture.');
+
+  const lit = (page: Page) =>
+    page
+      .locator('header > .home .cyrillic')
+      .last()
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  test('a pointer passing over it changes nothing; one that stays turns it', async ({ page }) => {
+    await page.goto('/info');
+    const name = (await page.locator('header > .home').boundingBox())!;
+    const y = name.y + name.height / 2;
+    await page.mouse.move(600, 400);
+    await page.mouse.move(name.x + 20, y);
+    await page.mouse.move(600, 400);
+    await page.waitForTimeout(400);
+    expect(await lit(page)).toBe(0);
+
+    await page.mouse.move(name.x + 20, y);
+    await expect.poll(() => lit(page)).toBe(1);
+  });
+
+  test('followed, the next page opens with it as it was, and nothing replays', async ({ page }) => {
+    await page.goto('/info');
+    const name = (await page.locator('header > .home').boundingBox())!;
+    const [x, y] = [name.x + 20, name.y + name.height / 2];
+    await page.mouse.move(600, 400);
+    await page.mouse.move(x, y);
+    await expect.poll(() => lit(page)).toBe(1);
+
+    await page.mouse.click(x, y);
+    await page.waitForURL((url) => url.pathname === '/');
+    /* From the first moment, and through everything the pointer does on the name. */
+    expect(await lit(page)).toBe(1);
+    await page.mouse.move(x + 4, y);
+    await page.waitForTimeout(300);
+    expect(await lit(page)).toBe(1);
+
+    /* It turns back once, when the pointer leaves, and answers it again after. */
+    await page.mouse.move(600, 400);
+    await expect.poll(() => lit(page)).toBe(0);
+    await page.mouse.move(x, y);
+    await expect.poll(() => lit(page)).toBe(1);
   });
 });
 

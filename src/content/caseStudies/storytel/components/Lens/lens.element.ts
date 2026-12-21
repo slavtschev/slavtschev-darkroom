@@ -59,7 +59,7 @@ class StorytelLens extends HTMLElement {
         if (part) this.#pick(part);
       }),
     );
-    this.querySelector('[data-whole]')?.addEventListener('click', () => {
+    this.querySelector('button[data-whole]')?.addEventListener('click', () => {
       this.#whole = !this.#whole;
       this.#render();
     });
@@ -149,12 +149,17 @@ class StorytelLens extends HTMLElement {
     const count = this.querySelector('[data-found-count]');
     if (count) count.textContent = String(this.#found.size);
 
-    const whole = this.querySelector<HTMLButtonElement>('[data-whole]');
+    /*
+     * The button, by its tag: the frame carries `data-whole` too, as its state,
+     * and comes first. Asking for the attribute alone found the frame, and the
+     * label below then replaced the whole drawing with a line of text.
+     */
+    const whole = this.querySelector<HTMLButtonElement>('button[data-whole]');
     if (whole) {
       whole.setAttribute('aria-pressed', String(this.#whole));
       whole.textContent = (this.#whole ? whole.dataset.onLabel : whole.dataset.offLabel) ?? '';
     }
-    const reset = this.querySelector<HTMLButtonElement>('[data-reset]');
+    const reset = this.querySelector<HTMLButtonElement>('button[data-reset]');
     if (reset) reset.hidden = this.#found.size === 0;
 
     this.querySelectorAll<HTMLElement>('[data-q]').forEach((box) => {

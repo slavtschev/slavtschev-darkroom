@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Phase 4: the content rules that are derived rather than typed.
@@ -17,7 +17,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 const CONTENT = '#system-content';
 
 test.describe('numbers are positions', () => {
-  test('case-study rows are numbered 01, 02, 03 in order', async ({ page }) => {
+  test('case-study rows are numbered 01 to 04 in order', async ({ page }) => {
     await page.goto('/system');
 
     const numbers = await page
@@ -26,7 +26,7 @@ test.describe('numbers are positions', () => {
       .locator('.row .number')
       .allTextContents();
 
-    expect(numbers).toEqual(['01', '02', '03']);
+    expect(numbers).toEqual(['01', '02', '03', '04']);
   });
 
   test('the number and the title agree, row by row', async ({ page }) => {
@@ -48,6 +48,7 @@ test.describe('numbers are positions', () => {
       { number: '01', title: 'Storytel' },
       { number: '02', title: 'Polyglot' },
       { number: '03', title: 'Yettel' },
+      { number: '04', title: 'Photography sites' },
     ]);
   });
 });
@@ -220,20 +221,55 @@ test.describe('the Home grid', () => {
     expect(new Set(sizes.map((size) => size.line)).size).toBe(1);
   });
 
-  test('from 1200 a small card is 72.5% of its column', async ({ page }, info) => {
+  /* home-case-grid handoff, December 2026: the numbers its acceptance list names. */
+  const covers = (page: Page) =>
+    page.locator('.grid[data-arrangement="cases"] > .cell').evaluateAll((cells) => {
+      const list = cells[0]!.parentElement!.getBoundingClientRect();
+      return cells.map((cell) => {
+        const cover = cell.querySelector('.cover')!.getBoundingClientRect();
+        return {
+          left: cover.left - list.left,
+          right: list.right - cover.right,
+          top: cover.top - list.top,
+          bottom: cover.bottom - list.top,
+          width: cover.width / list.width,
+          ratio: cover.width / cover.height,
+        };
+      });
+    });
+
+  test('four cases close the grid: tops level above, covers level below', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name === 'phone', 'One column on a phone.');
     await page.goto('/');
-    const widths = await page
-      .locator('.grid[data-arrangement="cases"] > .cell')
-      .evaluateAll((cells) =>
-        cells.map((cell) => ({
-          size: cell.getAttribute('data-size'),
-          width: cell.getBoundingClientRect().width,
-        })),
-      );
-    const large = widths.find((cell) => cell.size === 'large');
-    const small = widths.find((cell) => cell.size === 'small');
-    expect(large && small).toBeTruthy();
-    expect(small!.width / large!.width).toBeCloseTo(0.725, 2);
+    const [first, second, third, fourth] = await covers(page);
+
+    expect(first!.top).toBeCloseTo(second!.top, 0);
+    expect(Math.abs(third!.bottom - fourth!.bottom)).toBeLessThan(0.5);
+    for (const [cover, share] of [
+      [first, 0.6074],
+      [second, 0.3457],
+      [third, 0.6074],
+      [fourth, 0.3457],
+    ] as const) {
+      expect(cover!.width).toBeCloseTo(share, 3);
+      expect(cover!.ratio).toBeCloseTo(4 / 3, 2);
+    }
+    /* Both sides of the list are held, top and bottom. */
+    for (const edge of [first!.left, fourth!.left, second!.right, third!.right]) {
+      expect(Math.abs(edge)).toBeLessThan(0.5);
+    }
+  });
+
+  test('below 1024 every cover is one shape, the full column, in order', async ({ page }) => {
+    await page.setViewportSize({ width: 834, height: 1100 });
+    await page.goto('/');
+    const all = await covers(page);
+    expect(all).toHaveLength(4);
+    all.forEach((cover, i) => {
+      expect(cover.width).toBeCloseTo(1, 3);
+      if (i > 0) expect(cover.top).toBeGreaterThan(all[i - 1]!.bottom);
+    });
   });
 });

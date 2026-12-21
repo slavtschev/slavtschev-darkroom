@@ -23,11 +23,13 @@
  * end of the line, handed over to the visitor.
  */
 import Text from '~/components/primitives/Text/Text.astro';
+import PenCursor from '~/components/patterns/PenCursor/PenCursor.astro';
 import {
   CELL,
   COLUMNS,
   EXAMPLE,
   ROWS,
+  WAVER,
   gridPath,
   handLine,
   handPath,
@@ -65,19 +67,12 @@ const w = COLUMNS * CELL;
 const h = ROWS * CELL;
 const { xs, ys } = rules(w, h);
 
-const drawn = handLine(onPad(EXAMPLE, w, h), 2.1, CELL / 90);
+const drawn = handLine(onPad(EXAMPLE, w, h), 2.1, WAVER);
 const handD = handPath(drawn);
-const sysD = sysPath(snapLine(drawn, xs, ys));
+const snapped = snapLine(drawn, xs, ys);
+const sysD = sysPath(snapped);
+const segments = Math.max(0, snapped.length - 1);
 const grid = gridPath(xs, ys);
-
-/* Crop marks: the hand's sheet has no grid, so its corners say where it ends. */
-const arm = CELL * 0.4;
-const crop = [
-  `M0 ${arm}V0H${arm}`,
-  `M${w - arm} 0H${w}V${arm}`,
-  `M${w} ${h - arm}V${h}H${w - arm}`,
-  `M${arm} ${h}H0V${h - arm}`,
-].join('');
 ---
 
 <section
@@ -119,60 +114,70 @@ const crop = [
 
   <dm-hero-pad class="pads" data-columns={COLUMNS} data-rows={ROWS}>
     <figure class="pad" data-pad="hand">
-      <svg
-        class="sheet"
-        viewBox={`0 0 ${w} ${h}`}
-        role="img"
-        aria-label="A line drawn by hand."
-        data-sheet="hand"
-      >
-        <path class="crop" d={crop} />
-        <path class="stroke" data-ink="hand" d={handD} />
-
+      <div class="sheet-box">
+        {/* Crop marks: the hand's sheet has no grid, so its corners say where it ends. */}
+        {['tl', 'tr', 'br', 'bl'].map((corner) => (
+          <span class="crop" data-corner={corner} aria-hidden="true" />
+        ))}
+        <svg
+          class="sheet"
+          viewBox={`0 0 ${w} ${h}`}
+          role="img"
+          aria-label="A line drawn by hand."
+          data-sheet="hand"
+        >
+          <path class="stroke" data-ink="hand" d={handD} />
+        </svg>
+        <PenCursor />
+      </div>
+      <figcaption class="caption">
+        <span>
+          Your hand
+          {/* Only once it can be drawn on: with no script this is a still. */}
+          <span class="count" data-invite>
+            <span class="dot"> · </span>
+            <span data-points>draw here</span>
+          </span>
+        </span>
         {/*
-          The pen and the words beside it. They are here rather than made by
-          the script so they carry this component's styles and its tokens —
-          and they are hidden until the island says otherwise, because a pen
-          that cannot be moved is a picture of a cursor.
+          Clearing is a real action, so it is a real button — and the only way
+          the pad loses a line. It is in the markup from the start and keeps
+          its place whether or not it can be seen; `visibility` rather than
+          `hidden` keeps it off the tab order and out of the a11y tree
+          meanwhile. With no script there is nothing to clear and it never
+          shows.
         */}
-        <g class="pointer" data-pointer aria-hidden="true">
-          <rect class="invite" data-plate />
-          <text class="invite-text" data-words>
-            Click and drag
-          </text>
-          <rect class="pen" data-pen />
-        </g>
-      </svg>
-      <figcaption class="caption">Your hand</figcaption>
+        <button type="button" class="clear" data-clear>
+          Clear
+        </button>
+      </figcaption>
     </figure>
 
     <figure class="pad" data-pad="system">
-      <svg
-        class="sheet"
-        viewBox={`0 0 ${w} ${h}`}
-        role="img"
-        aria-label="The same line, snapped to the grid."
-        data-sheet="system"
-      >
-        <path class="grid" d={grid} />
-        <path class="stroke" data-ink="system" d={sysD} />
-        {/* The system's own pen: where the snapped line has got to, while the intro draws it. */}
-        <rect class="tip" data-tip aria-hidden="true" />
-      </svg>
-      <figcaption class="caption">The system</figcaption>
+      <div class="sheet-box">
+        <svg
+          class="sheet"
+          viewBox={`0 0 ${w} ${h}`}
+          role="img"
+          aria-label="The same line, snapped to the grid."
+          data-sheet="system"
+        >
+          <path class="grid" data-grid d={grid} />
+          <path class="stroke" data-ink="system" d={sysD} />
+        </svg>
+        {/* The system's own pen: where the snapped line has got to, while a line is being drawn. */}
+        <span class="tip" data-tip aria-hidden="true"></span>
+      </div>
+      <figcaption class="caption">
+        <span>
+          The system
+          <span class="count">
+            <span class="dot"> · </span>
+            <span data-segments>{segments} segments</span>
+          </span>
+        </span>
+      </figcaption>
     </figure>
-
-    {/*
-      Clearing is a real action, so it is a real button — and the only way
-      the pad loses a line. It is in the markup from the start and keeps its
-      row whether or not it can be seen, so arriving costs the page no
-      reflow; `visibility` rather than `hidden` is what reserves the space
-      while still keeping it off the tab order and out of the a11y tree.
-      With no script running there is nothing to clear and it never shows.
-    */}
-    <button type="button" class="clear" data-clear>
-      Clear
-    </button>
 
     <p class="visually-hidden" role="status" aria-live="polite"></p>
   </dm-hero-pad>
@@ -185,9 +190,11 @@ const crop = [
      * At the wide layout SnapPanes puts the line across ten of the twelve
      * columns and the note in the last two, level with the line's top, so
      * the page opens with the thought on the left and the gloss on the
-     * right rather than a stack.
+     * right rather than a stack. It opens closer to the header than other
+     * pages do, so the line and both sheets make one first screen.
      */
     .hero {
+      margin-block-start: calc(var(--pad-open) - var(--space-section-minor));
       display: grid;
       gap: var(--space-block) var(--space-gutter);
     }
@@ -242,80 +249,122 @@ const crop = [
     }
 
     /*
-     * Two sheets, one above the other: the argument is read down the page —
-     * this line, then that same line — so side by side would make it a
-     * comparison of two things instead of one thing twice.
+     * Two sheets: one above the other where the page is narrow, side by side
+     * where there is room, a gutter apart.
      */
     .pads {
       display: grid;
-      gap: var(--space-block);
+      gap: var(--pad-gap) var(--space-gutter);
     }
 
     .pad {
       margin: 0;
       display: grid;
-      gap: var(--space-head-gap);
+      align-content: start;
+      gap: var(--local-caption-gap, var(--pad-caption-gap));
     }
 
     /* The sheets fade in after the line has begun to rise: the intro, below. */
-    .sheet {
+    .sheet-box {
+      position: relative;
       animation: hero-show var(--motion-rise-duration) var(--motion-rise-easing)
         var(--pad-sheets-delay) backwards;
+    }
+
+    /*
+     * Up and down still scrolls the page under a finger; across draws. The
+     * grid's outer rules are drawn on the edge, so they are not clipped.
+     */
+    .sheet {
       inline-size: 100%;
       block-size: auto;
       display: block;
-      touch-action: none;
+      overflow: visible;
+      touch-action: pan-y;
     }
 
-    /* Hairlines, like the rest of the layout: the grid is the page's grid. */
-    .grid {
+    /*
+     * Every line on the pad is measured on the screen, not in the drawing:
+     * the drawing is twelve hundred units wide and shown at half that, and a
+     * hairline that shrank with it was a third of a pixel — there, and
+     * almost invisible. `crispEdges` keeps a rule on whole pixels.
+     */
+    .grid,
+    .stroke {
       fill: none;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .grid {
       stroke: var(--color-line);
-      stroke-width: var(--pad-hairline);
+      stroke-width: var(--pad-line);
+      shape-rendering: crispedges;
     }
 
     .crop {
-      fill: none;
-      stroke: var(--color-line);
-      stroke-width: var(--pad-hairline);
+      position: absolute;
+      box-sizing: border-box;
+      inline-size: var(--pad-crop-arm);
+      block-size: var(--pad-crop-arm);
+      border: 0 solid var(--color-muted);
+      pointer-events: none;
     }
 
+    .crop[data-corner^='t'] {
+      inset-block-start: 0;
+      border-block-start-width: var(--pad-line);
+    }
+
+    .crop[data-corner^='b'] {
+      inset-block-end: 0;
+      border-block-end-width: var(--pad-line);
+    }
+
+    .crop[data-corner$='l'] {
+      inset-inline-start: 0;
+      border-inline-start-width: var(--pad-line);
+    }
+
+    .crop[data-corner$='r'] {
+      inset-inline-end: 0;
+      border-inline-end-width: var(--pad-line);
+    }
+
+    /* The hand's line is quiet until a hand is drawing it. */
     .stroke {
-      fill: none;
-      stroke: var(--color-ink);
+      stroke: var(--color-muted);
       stroke-width: var(--pad-stroke);
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
-    /* The snapped line is the one the system drew, so it is marked as such. */
+    .pads[data-drawing] .stroke[data-ink='hand'] {
+      stroke: var(--color-ink);
+    }
+
+    /* The system's is ink, square and on whole pixels: the answer, not the question. */
     .stroke[data-ink='system'] {
-      stroke: var(--color-signal);
-      stroke-linecap: butt;
+      stroke: var(--color-ink);
+      stroke-linecap: square;
       stroke-linejoin: miter;
+      shape-rendering: crispedges;
     }
 
     .clear {
-      grid-column: 1 / -1;
-      justify-self: start;
       padding: 0;
       border: 0;
       background: none;
-      font-family: var(--type-label-family);
-      font-size: var(--type-label-size);
-      font-weight: var(--type-label-weight);
-      line-height: var(--type-label-line-height);
-      letter-spacing: var(--type-label-tracking);
-      text-transform: var(--type-label-transform);
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
       color: var(--color-muted);
       cursor: pointer;
 
       /*
-       * Reserved, not removed. The row is there from first paint, so the
-       * pads never move when the button arrives; only its opacity changes.
-       * `visibility: hidden` keeps it unfocusable and unannounced
-       * meanwhile, and is switched at the end of the fade out so the fade
-       * out can be seen.
+       * Reserved, not removed. Only its opacity changes, so nothing moves
+       * when it arrives. `visibility: hidden` keeps it unfocusable and
+       * unannounced meanwhile, and is switched at the end of the fade out so
+       * the fade out can be seen.
        */
       visibility: hidden;
       opacity: 0;
@@ -340,6 +389,9 @@ const crop = [
     }
 
     .caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-gutter);
       font-family: var(--type-label-family);
       font-size: var(--type-label-size);
       font-weight: var(--type-label-weight);
@@ -349,56 +401,45 @@ const crop = [
       color: var(--color-muted);
     }
 
-    /*
-     * Upgraded: the pad can be drawn on, so it says so with the cursor and
-     * holds the pen where the line ends.
-     */
+    .count {
+      font-variant-numeric: tabular-nums;
+      white-space: pre;
+    }
+
+    .dot {
+      color: var(--color-line);
+    }
+
+    .pads:not([data-live]) [data-invite] {
+      display: none;
+    }
+
+    /* Upgraded: the pad can be drawn on, and the pen takes the cursor's place. */
     .pads[data-live] [data-pad='hand'] .sheet {
       cursor: none;
     }
 
-    /* Nothing of the pointer exists until there is a pointer to answer. */
-    .pointer {
+    .tip {
+      position: absolute;
+      inline-size: var(--cursor-pen-size);
+      block-size: var(--cursor-pen-size);
+      translate: -50% -50%;
+      background: var(--cursor-pen-fill);
+      pointer-events: none;
       opacity: 0;
     }
 
-    .pads[data-live][data-near] .pointer {
+    .tip[data-on] {
       opacity: 1;
-    }
-
-    .pads[data-live][data-drawing] .invite,
-    .pads[data-live][data-drawing] .invite-text {
-      opacity: 0;
-    }
-
-    .pen {
-      width: var(--pad-pen);
-      height: var(--pad-pen);
-      fill: var(--color-signal);
-    }
-
-    .invite {
-      fill: var(--color-signal);
-    }
-
-    .invite-text {
-      fill: var(--color-surface);
-      font-family: var(--type-label-family);
-      font-size: var(--pad-invite-size);
-      font-weight: var(--type-label-weight);
-      letter-spacing: var(--type-label-tracking);
-      text-transform: var(--type-label-transform);
-    }
-
-    .pointer,
-    .invite,
-    .invite-text {
-      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
     }
 
     @container page (width >= 60rem) {
       .pads {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pad {
+        --local-caption-gap: var(--pad-caption-gap-wide);
       }
     }
 
@@ -440,44 +481,14 @@ const crop = [
       --local-i: 5;
     }
 
-    /* The system's pen shows only while the intro draws. */
-    .tip {
-      width: var(--pad-pen);
-      height: var(--pad-pen);
-      fill: var(--color-signal);
-      opacity: 0;
-    }
-
-    .pads[data-intro] .tip {
-      opacity: 1;
-    }
-
-    /*
-     * At rest, after the intro: the pen waits at the end of the line. With a
-     * mouse it is the square alone — the words come with the cursor; on
-     * touch, where nothing hovers, it says "Touch and drag" beside it.
-     */
-    .pads[data-live][data-resting] .pointer {
-      opacity: 1;
-    }
-
-    @media (hover: hover) {
-      .pads[data-resting]:not([data-near]) :is(.invite, .invite-text) {
-        opacity: 0;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .part,
       .hero :global(.note),
       .caption,
-      .sheet {
+      .sheet-box {
         animation: none;
       }
 
-      .pointer,
-      .invite,
-      .invite-text,
       .clear,
       .pads[data-drawn] .clear {
         transition: none;

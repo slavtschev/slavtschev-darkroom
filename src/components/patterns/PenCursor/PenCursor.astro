@@ -1,0 +1,113 @@
+---
+/**
+ * PenCursor — the pen that stands in for the cursor over something draggable:
+ * the 8px Signal square, and an inverted label that says what to do.
+ *
+ * It is in the markup, hidden, rather than made by a script, so it carries
+ * its own styles and its tokens. An island shows and moves it through
+ * `~/lib/pen`; with no script it never appears, because a pen that cannot be
+ * moved is a picture of a cursor.
+ */
+interface Props {
+  /** What the gesture is called. An island may say it differently on touch. */
+  words?: string;
+  /** Fixed in one state and standing in the text, for /system. */
+  state?: 'on' | 'press';
+}
+
+const { words = 'Click and drag', state } = Astro.props;
+---
+
+<span
+  class="cursor"
+  data-cursor
+  data-still={state ? '' : undefined}
+  data-on={state ? '' : undefined}
+  data-press={state === 'press' ? '' : undefined}
+  aria-hidden="true"
+>
+  <span class="pen"></span>
+  <span class="tag" data-words>
+    {words}
+  </span>
+</span>
+
+<style>
+  @layer components {
+    /* A point, not a box: the pen is centred on it and the label hangs off it. */
+    .cursor {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      z-index: var(--z-cursor);
+      inline-size: 0;
+      block-size: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .cursor[data-on] {
+      opacity: 1;
+    }
+
+    .cursor[data-still] {
+      position: relative;
+      display: block;
+      margin: var(--space-inline);
+    }
+
+    .pen {
+      position: absolute;
+      inset-block-start: calc(var(--cursor-pen-size) / -2);
+      inset-inline-start: calc(var(--cursor-pen-size) / -2);
+      inline-size: var(--cursor-pen-size);
+      block-size: var(--cursor-pen-size);
+      background: var(--cursor-pen-fill);
+    }
+
+    .tag {
+      position: absolute;
+      inset-block-start: var(--cursor-tag-rise);
+      inset-inline-start: var(--cursor-tag-offset);
+      padding: var(--cursor-tag-pad);
+      background: var(--cursor-tag-bg);
+      color: var(--cursor-tag-fg);
+      font-family: var(--type-label-family);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-label-weight);
+      line-height: var(--type-label-line-height);
+      letter-spacing: var(--type-label-tracking);
+      text-transform: var(--type-label-transform);
+      white-space: nowrap;
+      transition: opacity var(--motion-quick-duration) var(--motion-quick-easing);
+    }
+
+    .cursor[data-side='left'] .tag {
+      inset-inline: auto var(--cursor-tag-offset);
+    }
+
+    /* Pressing hides the words: by then the hand is doing what they say. */
+    .cursor[data-press] .tag {
+      opacity: 0;
+    }
+
+    /* At rest: with a mouse the pen alone; on touch, the words in ink with no plate. */
+    .cursor[data-rest='pen'] .tag {
+      opacity: 0;
+    }
+
+    .cursor[data-rest='words'] .tag {
+      background: none;
+      color: var(--color-ink);
+      padding-inline: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor,
+      .tag {
+        transition: none;
+      }
+    }
+  }
+</style>

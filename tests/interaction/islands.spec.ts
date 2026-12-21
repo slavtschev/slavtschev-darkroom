@@ -22,7 +22,7 @@ test.describe('with no script at all', () => {
     expect((await system.getAttribute('d'))?.length ?? 0).toBeGreaterThan(20);
 
     /* The pen explains a gesture that is not available, so it is not shown. */
-    await expect(page.locator('[data-pointer]')).toHaveCSS('opacity', '0');
+    await expect(page.locator('dm-hero-pad [data-cursor]')).toHaveCSS('opacity', '0');
   });
 
   test('the found words are already in ink', async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('with no script at all', () => {
 
     await expect(page.locator('[data-square]')).toHaveCount(3);
     /* Three pairs and the middle. */
-    await expect(page.locator('[data-meet][data-on]')).toHaveCount(4);
+    await expect(page.locator('[data-pair][data-on], [data-middle][data-on]')).toHaveCount(4);
     await expect(page.locator('.statement')).toHaveCSS('color', 'rgb(22, 22, 22)');
   });
 
@@ -123,7 +123,7 @@ test.describe('HeroPad', () => {
     await expect(pads).toHaveAttribute('data-resting', '', { timeout: 6000 });
     await expect(pads).not.toHaveAttribute('data-intro', '');
     expect((await hand.getAttribute('d'))?.length ?? 0).toBeGreaterThan(partway);
-    await expect(page.locator('[data-pointer]')).toHaveCSS('opacity', '1');
+    await expect(page.locator('dm-hero-pad [data-cursor]')).toHaveCSS('opacity', '1');
 
     /* The type rose in on the way. */
     const rise = await page
@@ -131,6 +131,32 @@ test.describe('HeroPad', () => {
       .first()
       .evaluate((el) => getComputedStyle(el).animationName);
     expect(rise).toBe('hero-rise');
+  });
+
+  test('the grid is a 1px hairline and the strokes 2px, at every size', async ({ page }) => {
+    await page.goto('/');
+    const drawn = await page.locator('dm-hero-pad path').evaluateAll((all) =>
+      all.map((el) => {
+        const style = getComputedStyle(el);
+        return {
+          ink: el.getAttribute('data-ink'),
+          stroke: style.stroke,
+          width: style.strokeWidth,
+          effect: style.vectorEffect,
+          opacity: style.opacity,
+        };
+      }),
+    );
+    const strokes = drawn.filter((path) => path.ink);
+    const rules = drawn.filter((path) => !path.ink);
+    expect(strokes.length).toBe(2);
+    expect(rules.length).toBeGreaterThan(0);
+    /* Not scaled with the drawing, which is what had thinned them to nothing. */
+    for (const path of drawn) expect(path.effect).toBe('non-scaling-stroke');
+    for (const path of strokes) expect(path.width).toBe('2px');
+    for (const path of rules) {
+      expect(path).toMatchObject({ width: '1px', stroke: 'rgb(218, 218, 218)', opacity: '1' });
+    }
   });
 
   test('drawing during the intro takes the pen at once', async ({ page }, info) => {
@@ -206,7 +232,7 @@ test.describe('HeroPad', () => {
     });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator('[data-words]')).toHaveText('Touch and drag');
+    await expect(page.locator('dm-hero-pad [data-words]')).toHaveText('Touch and drag');
     await context.close();
   });
 });
@@ -216,9 +242,14 @@ test.describe('Found', () => {
     await page.goto('/info');
     const found = page.locator('dm-found');
     await expect(found).toHaveAttribute('data-finding', '');
+    /* The passage goes faint, so there is something for the words to come out of. */
+    const passage = page.locator('dm-found .passage');
+    await expect(passage).not.toHaveCSS('color', 'rgb(107, 107, 107)');
     /* And when the sequence is over the ink is the markup's own again. */
     await expect(found).not.toHaveAttribute('data-finding', '', { timeout: 4000 });
     await expect(page.locator('.part[data-found]').first()).toHaveCSS('color', 'rgb(22, 22, 22)');
+    /* Faint is too faint to read by: the passage settles where it can be. */
+    await expect(passage).toHaveCSS('color', 'rgb(107, 107, 107)');
   });
 
   test('under reduced motion it never starts', async ({ browser }) => {
@@ -261,7 +292,7 @@ test.describe('ThreeSquares', () => {
      * the same corner clears more. What must hold everywhere is that the
      * middle is gone, and with it the statement's claim.
      */
-    await expect(page.locator('[data-meet="all"][data-on]')).toHaveCount(0);
+    await expect(page.locator('[data-middle][data-on]')).toHaveCount(0);
     await expect(page.locator('.statement')).toHaveCSS('color', 'rgb(107, 107, 107)');
     /*
      * That the line changed, not what it says. It used to match on the word
@@ -284,9 +315,41 @@ test.describe('ThreeSquares', () => {
     for (let i = 0; i < 8; i += 1) await page.keyboard.press('Shift+ArrowLeft');
 
     await expect(square).not.toHaveAttribute('style', before ?? '');
-    /* A thirtieth of a side, as a percentage of a stage three sides wide. */
-    const left = Number(/left: ([\d.]+)%/.exec((await square.getAttribute('style')) ?? '')?.[1]);
-    expect(Math.abs((left / 100) * 3 * 30 - Math.round((left / 100) * 3 * 30))).toBeLessThan(0.01);
+    /* On a thirtieth of its side, to the pixel its edge is drawn on. */
+    await expect
+      .poll(() =>
+        square.evaluate((el: HTMLElement) => {
+          const step = el.offsetWidth / 30;
+          return Math.abs(el.offsetLeft - Math.round(el.offsetLeft / step) * step);
+        }),
+      )
+      .toBeLessThanOrEqual(0.5);
+  });
+
+  test('the edge of the square pointed at, and only that one, turns Signal', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'A mouse gesture.');
+    await page.goto('/info');
+    await page.locator('[data-field]').scrollIntoViewIfNeeded();
+    const edges = () =>
+      page
+        .locator('[data-square]')
+        .evaluateAll((all) => all.map((el) => getComputedStyle(el).borderTopColor));
+    const ink = 'rgb(22, 22, 22)';
+    const signal = 'rgb(59, 75, 255)';
+    expect(await edges()).toEqual([ink, ink, ink]);
+
+    const design = (await page.locator('[data-square="0"]').boundingBox())!;
+    await page.mouse.move(design.x + 20, design.y + design.height / 2);
+    await expect.poll(edges).toEqual([signal, ink, ink]);
+    await expect(page.locator('dm-three-squares [data-cursor]')).toHaveAttribute('data-on', '');
+
+    /* Held, it keeps the colour, whatever it is dragged under. */
+    await page.mouse.down();
+    await page.mouse.move(design.x + design.width, design.y + design.height / 2, { steps: 6 });
+    await expect.poll(edges).toEqual([signal, ink, ink]);
+    await page.mouse.up();
   });
 });
 
@@ -330,6 +393,27 @@ test.describe('Cta', () => {
     for (const s of settled) expect(Math.abs(s.gap)).toBeLessThan(1);
     /* …and the line, so the page under it, never changed height. */
     expect(new Set(samples.map((s) => Math.round(s.height))).size).toBe(1);
+  });
+
+  test('the first round is quicker than the ones after it', async ({ page }) => {
+    await page.goto('/');
+    const cta = page.locator('dm-cta');
+    await cta.scrollIntoViewIfNeeded();
+    /* When each new word comes in: three in the first round, one after it. */
+    const at = await cta.evaluate(
+      (host) =>
+        new Promise<number[]>((done) => {
+          const times: number[] = [];
+          new MutationObserver((all) => {
+            if (!all.some((m) => (m.target as HTMLElement).dataset['state'] === 'in')) return;
+            times.push(performance.now());
+            if (times.length === 4) done(times);
+          }).observe(host, { subtree: true, attributeFilter: ['data-state'] });
+        }),
+    );
+    expect(at[1]! - at[0]!).toBeLessThan(1600);
+    expect(at[2]! - at[1]!).toBeLessThan(1600);
+    expect(at[3]! - at[2]!).toBeGreaterThan(2800);
   });
 
   test('under reduced motion it reads the line as written', async ({ browser }) => {

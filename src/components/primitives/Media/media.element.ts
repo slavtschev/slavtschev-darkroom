@@ -5,25 +5,19 @@
  * Everyone else keeps the still, which is the first frame of the loop anyway,
  * so nothing is lost — the cut is only ever felt as motion starting.
  *
- * The file is fetched when the card comes near the window, so it is ready by
- * the time a pointer arrives, and never on a connection that will not use it.
+ * The file is fetched the first time the card is pointed at and not before:
+ * the covers' loops are megabytes together, and most visitors scroll past.
  */
-import { motion } from '~/lib/tokens';
-
-/** How far ahead of the window to start fetching. */
-const PREFETCH_MARGIN = '240px';
+import { media } from '~/lib/tokens';
 
 class MediaElement extends HTMLElement {
   #video: HTMLVideoElement | null = null;
   #wanted = false;
   #stopTimer = 0;
-  #observer: IntersectionObserver | null = null;
 
   connectedCallback(): void {
     this.#video = this.querySelector('video');
     if (!this.#video || !this.#allowed()) return;
-
-    this.#prefetchWhenNear();
 
     /*
      * The trigger is the card, not the picture: a pointer over the title
@@ -38,7 +32,6 @@ class MediaElement extends HTMLElement {
 
   disconnectedCallback(): void {
     window.clearTimeout(this.#stopTimer);
-    this.#observer?.disconnect();
   }
 
   #allowed(): boolean {
@@ -46,23 +39,6 @@ class MediaElement extends HTMLElement {
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
       window.matchMedia('(hover: hover)').matches
     );
-  }
-
-  #prefetchWhenNear(): void {
-    const video = this.#video;
-    if (!video || !('IntersectionObserver' in window)) return;
-
-    this.#observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        video.preload = 'auto';
-        video.load();
-        this.#observer?.disconnect();
-        this.#observer = null;
-      },
-      { rootMargin: PREFETCH_MARGIN },
-    );
-    this.#observer.observe(video);
   }
 
   #start(): void {
@@ -94,7 +70,7 @@ class MediaElement extends HTMLElement {
       if (!video || this.#wanted) return;
       video.pause();
       video.currentTime = 0;
-    }, motion.swap.duration);
+    }, media.fade);
   }
 }
 

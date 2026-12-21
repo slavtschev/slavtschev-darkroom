@@ -155,6 +155,11 @@ const Title = as;
       container: card-words / inline-size;
     }
 
+    .card[data-variant='lead'] .words,
+    .card[data-variant='feature'] .words {
+      gap: var(--card-stack-cases);
+    }
+
     .line-one {
       display: flex;
       gap: var(--space-stack);

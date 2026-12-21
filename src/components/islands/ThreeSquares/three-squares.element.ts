@@ -1,104 +1,88 @@
 /**
  * ThreeSquares, upgraded: the squares can be moved.
  *
- * The page already shows them at rest, overlapping, with every overlap worked
- * out at build time. This adds the gesture — drag one, or focus it and use
- * the arrow keys — and keeps the overlaps, the phrases, the statement and the
- * line under it true as the arrangement changes.
+ * The page already shows them at rest, overlapping. This adds the gesture —
+ * drag one, or focus it and use the arrow keys — and keeps the overlaps, the
+ * phrases, the statement and the line under it true as the arrangement
+ * changes. Everything about where things go is in `~/lib/squares`; this reads
+ * the pointer and writes the boxes.
  *
- * Positions are kept in units of a square's side, so nothing has to be
- * recomputed on a resize: the stage is a ratio and the squares are
- * percentages of it.
- *
- * A phrase is only shown where it fits. The canvas this came from measured
- * the typeface once and carried a table of word widths; this measures the
- * words as they are actually set, because the typeface here is not settled
- * (CLAUDE.md §2) and a table for one family would quietly lie about another.
+ * A phrase is only shown where it fits, and whether it does is measured from
+ * the words as they are actually set, never from a table of widths.
  */
 import { calm, define, say } from '~/lib/island';
-import { motion } from '~/lib/tokens';
-import type { Rect, Spot } from '~/lib/squares';
+import { Pen } from '~/lib/pen';
+import { breakpoint, motion } from '~/lib/tokens';
+import type { Box, Measure, Place, Side, Spot, Stage } from '~/lib/squares';
 import {
   NAMES,
   PAIRS,
-  PHONE_V,
   STEP,
-  U,
-  V,
   arrange,
   atRest,
   bands,
+  boxOf,
+  chooseBand,
   hold,
   lineFor,
-  partsOf,
+  placePhrase,
   settle,
+  stageFor,
   stateOf,
-  styleOf,
 } from '~/lib/squares';
 
 /** Shift moves a square six steps at once: a fifth of its side. */
 const STRIDE = 6;
 
-type Measure = (text: string, width: number) => number;
-
-/**
- * How many lines a phrase takes at a given width, or Infinity if a word in it
- * cannot fit at all.
- *
- * A phrase breaks after its comma — what it is, then what that makes — and
- * each part wraps on its own, which is why this counts them separately.
- */
-function linesOf(text: string, width: number, measure: Measure): number {
-  const parts = partsOf(text);
-  let total = 0;
-  for (const part of parts) {
-    const n = measure(part, width);
-    if (!Number.isFinite(n)) return Infinity;
-    total += n;
-  }
-  return total;
-}
+const KEYS: Record<string, Spot> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
 
 class ThreeSquaresElement extends HTMLElement {
   #field: HTMLElement | null = null;
-  #region: HTMLElement | null = null;
-  #section: HTMLElement | null = null;
+  #root: HTMLElement | null = null;
   #line: HTMLElement | null = null;
+  #squares: HTMLElement[] = [];
+  #pen: Pen | null = null;
 
+  #stage: Stage | null = null;
   #spots: Spot[] = [];
-  #v = V;
-  #held = -1;
-  #grab: Spot = { x: 0, y: 0 };
-  #frame = 0;
+  /** Back to front: the last one touched is on top, and stays above the rest. */
+  #order = [0, 1, 2];
+  #grab: { index: number; pointer: number; x: number; y: number } | null = null;
+  #tween: { index: number; to: Spot; frame: number } | null = null;
+  /** The part of its overlap each pair's phrase was in last. */
+  #sides: (Side | null)[] = [null, null, null];
 
-  /** Read off the page, so the words on the stage are the content's words. */
   #phrases: Record<string, string> = {};
   #states: Record<string, string> = {};
-
   #ruler: CanvasRenderingContext2D | null = null;
+  #resized: ResizeObserver | null = null;
 
   connectedCallback(): void {
     this.#field = this.querySelector('[data-field]');
-    this.#region = this.querySelector('[role="status"]');
-    this.#section = this.closest('section');
+    this.#root = this.closest('.three');
     /*
      * By class, not by a data attribute: Text renders the element, and a
      * primitive that forwarded arbitrary attributes would be a primitive
      * pages could style through.
      */
-    this.#line = this.#section?.querySelector('.line') ?? null;
-    if (!this.#field) return;
+    this.#line = this.#root?.querySelector('.line') ?? null;
+    this.#squares = [...this.querySelectorAll<HTMLElement>('[data-square]')];
+    if (!this.#field || this.#squares.length < 3) return;
 
-    this.#read();
-    this.#v = this.#phoneSized() ? PHONE_V : V;
-    this.#spots = atRest(this.#v);
+    /* The words come off the page, never out of this file (§3.1). */
+    this.#states = JSON.parse(this.dataset['states'] ?? '{}') as Record<string, string>;
+    this.#phrases = JSON.parse(this.dataset['phrases'] ?? '{}') as Record<string, string>;
 
-    for (const [index, square] of this.#squares().entries()) {
+    for (const [index, square] of this.#squares.entries()) {
       /*
        * Each square is a control of its own: it can be reached by keyboard,
-       * it says what it is and where it stands, and it carries its own
-       * instructions. Three squares, three stops — not one widget with a
-       * hidden mode.
+       * it says what it is and carries its own instructions. Three squares,
+       * three stops — not one widget with a hidden mode.
        */
       square.tabIndex = 0;
       square.setAttribute('role', 'application');
@@ -106,186 +90,202 @@ class ThreeSquaresElement extends HTMLElement {
         'aria-label',
         `${NAMES[index]}. A square you can move with the arrow keys, or drag. Hold Shift to move further.`,
       );
-      /* The line under the statement reads the arrangement, so it describes
-         every square: whatever you move, that line is the answer. */
       if (this.#line?.id) square.setAttribute('aria-describedby', this.#line.id);
-      square.addEventListener('pointerdown', this.#down);
-      /*
-       * On the square, not on the stage: the square captures the pointer, so
-       * every move after the press is delivered to it. Listening on the
-       * stage would hear the press and then nothing.
-       */
-      square.addEventListener('pointermove', this.#move);
-      square.addEventListener('pointerup', this.#up);
-      square.addEventListener('pointercancel', this.#up);
-      square.addEventListener('keydown', this.#key);
     }
 
+    const cursor = this.querySelector<HTMLElement>('[data-cursor]');
+    if (cursor) this.#pen = new Pen(cursor, this.#field, this.#root ?? this.#field);
+
+    this.#field.addEventListener('pointerdown', this.#down);
+    this.#field.addEventListener('pointermove', this.#move);
+    this.#field.addEventListener('pointerup', this.#up);
+    this.#field.addEventListener('pointercancel', this.#up);
+    this.#field.addEventListener('pointerleave', this.#leave);
+    this.#field.addEventListener('keydown', this.#key);
+
     this.dataset['live'] = '';
-    this.style.setProperty('--three-v', String(this.#v));
-    this.#render();
+    this.#measure();
+    this.#resized = new ResizeObserver(() => this.#measure());
+    this.#resized.observe(this);
+    /* Satoshi arriving changes which phrases fit. */
+    document.fonts?.ready.then(() => this.#render());
   }
 
   disconnectedCallback(): void {
-    for (const square of this.#squares()) {
-      square.removeEventListener('pointerdown', this.#down);
-      square.removeEventListener('pointermove', this.#move);
-      square.removeEventListener('pointerup', this.#up);
-      square.removeEventListener('pointercancel', this.#up);
-      square.removeEventListener('keydown', this.#key);
-    }
-    cancelAnimationFrame(this.#frame);
+    this.#finish();
+    this.#pen?.destroy();
+    this.#resized?.disconnect();
+    this.#field?.removeEventListener('pointerdown', this.#down);
+    this.#field?.removeEventListener('pointermove', this.#move);
+    this.#field?.removeEventListener('pointerup', this.#up);
+    this.#field?.removeEventListener('pointercancel', this.#up);
+    this.#field?.removeEventListener('pointerleave', this.#leave);
+    this.#field?.removeEventListener('keydown', this.#key);
   }
 
-  #squares(): HTMLElement[] {
-    return [...this.querySelectorAll<HTMLElement>('[data-square]')];
-  }
+  /** The stage follows its column; the squares keep their places unless the layout changes. */
+  #measure(): void {
+    if (!this.#field || !this.#root) return;
+    const width = Math.round(this.#field.getBoundingClientRect().width);
+    const row = this.#root.getBoundingClientRect().width;
+    if (!width || (width === this.#stage?.width && this.#spots.length > 0)) return;
 
-  /** The words come off the page, never out of this file (§3.1). */
-  #read(): void {
-    const list = this.#section?.querySelectorAll('.phrases li');
-    const keys = [...PAIRS.map((p) => p.key), 'all'];
-    list?.forEach((item, index) => {
-      const key = keys[index];
-      if (key) this.#phrases[key] = item.textContent?.trim() ?? '';
-    });
-
-    /* The resting line is in the markup; the other three come with it. */
-    this.#states = JSON.parse(this.dataset['states'] ?? '{}') as Record<string, string>;
-  }
-
-  /** A phone gets a taller stage, so a square can be pulled clear downwards. */
-  #phoneSized(): boolean {
-    return (this.#field?.getBoundingClientRect().width ?? 0) < 440;
+    const layout = row >= breakpoint.lg ? 'wide' : row >= breakpoint.sm ? 'row' : 'phone';
+    const was = this.#stage?.phone;
+    const stage = stageFor(width, layout);
+    this.#stage = stage;
+    if (was !== stage.phone) this.#spots = atRest(stage);
+    this.#spots = this.#spots.map((spot) => hold(spot, stage));
+    this.#field.style.blockSize = `${stage.height}px`;
+    this.#render();
   }
 
   /* Pointer ------------------------------------------------------------- */
 
-  #at(event: PointerEvent): Spot {
-    const box = this.#field!.getBoundingClientRect();
-    return {
-      x: ((event.clientX - box.left) / box.width) * U,
-      y: ((event.clientY - box.top) / box.height) * this.#v,
-    };
-  }
-
   #down = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
-    const square = (event.currentTarget as HTMLElement) ?? null;
-    const index = Number(square.dataset['square']);
-    if (!Number.isInteger(index)) return;
+    const square = (event.target as Element).closest<HTMLElement>('[data-square]');
+    if (event.button !== 0 || !square || this.#grab || !this.#stage || !this.#field) return;
 
     event.preventDefault();
-    square.setPointerCapture(event.pointerId);
-    this.#held = index;
-    square.dataset['held'] = '';
+    this.#finish();
+    this.#field.setPointerCapture(event.pointerId);
+
+    const index = Number(square.dataset['square']);
+    const { side } = this.#stage;
+    const spot = this.#spots[index]!;
     /* Grabbed where it was grabbed, so the square does not jump to the cursor. */
-    const where = this.#at(event);
-    this.#grab = { x: where.x - this.#spots[index]!.x, y: where.y - this.#spots[index]!.y };
-    this.#toFront(square);
+    this.#grab = {
+      index,
+      pointer: event.pointerId,
+      x: event.clientX - spot.x * side,
+      y: event.clientY - spot.y * side,
+    };
+    square.dataset['held'] = '';
+    this.dataset['dragging'] = '';
+    this.#toFront(index);
+    this.#point(event, true);
+    this.#pen?.press(true);
   };
 
   #move = (event: PointerEvent): void => {
-    if (this.#held < 0) return;
-    const where = this.#at(event);
-    this.#spots[this.#held] = hold(
-      { x: where.x - this.#grab.x, y: where.y - this.#grab.y },
-      this.#v,
-    );
-    this.#render();
+    const grab = this.#grab;
+    if (!grab) {
+      this.#point(event, Boolean((event.target as Element).closest('[data-square]')));
+      return;
+    }
+    if (grab.pointer !== event.pointerId || !this.#stage) return;
+    this.#point(event, true);
+    const { side } = this.#stage;
+    this.#put(grab.index, {
+      x: (event.clientX - grab.x) / side,
+      y: (event.clientY - grab.y) / side,
+    });
   };
 
-  #up = (): void => {
-    if (this.#held < 0) return;
-    const index = this.#held;
-    this.#held = -1;
-    this.#squares()[index]?.removeAttribute('data-held');
-    this.#settleTo(index, settle(this.#spots[index]!, this.#v));
+  #up = (event: PointerEvent): void => {
+    const grab = this.#grab;
+    if (!grab || grab.pointer !== event.pointerId || !this.#stage) return;
+    this.#grab = null;
+    delete this.#squares[grab.index]?.dataset['held'];
+    delete this.dataset['dragging'];
+    this.#pen?.press(false);
+    this.#glide(grab.index, settle(this.#spots[grab.index]!, this.#stage));
   };
 
-  /** The square being moved comes to the front, so it is never lost under another. */
-  #toFront(square: HTMLElement): void {
-    for (const other of this.#squares()) other.style.zIndex = '';
-    square.style.zIndex = '1';
+  #leave = (event: PointerEvent): void => {
+    if (!this.#grab) this.#point(event, false);
+  };
+
+  /** The pen is the cursor over a square, for a mouse. */
+  #point(event: PointerEvent, over: boolean): void {
+    if (event.pointerType === 'touch') return;
+    this.toggleAttribute('data-pen', over);
+    if (over) this.#pen?.follow(event);
+    this.#pen?.show(over);
   }
 
   /* Keyboard ------------------------------------------------------------ */
 
   #key = (event: KeyboardEvent): void => {
-    const by = event.shiftKey ? STEP * STRIDE : STEP;
-    const moves: Record<string, Spot> = {
-      ArrowLeft: { x: -by, y: 0 },
-      ArrowRight: { x: by, y: 0 },
-      ArrowUp: { x: 0, y: -by },
-      ArrowDown: { x: 0, y: by },
-    };
-    const move = moves[event.key];
-    if (!move) return;
+    const square = (event.target as Element).closest<HTMLElement>('[data-square]');
+    const way = KEYS[event.key];
+    if (!square || !way || !this.#stage) return;
 
     event.preventDefault();
-    const square = event.currentTarget as HTMLElement;
+    this.#finish();
     const index = Number(square.dataset['square']);
-    this.#toFront(square);
-    /* Keys land on the grid as they go: there is nothing to settle after. */
-    this.#spots[index] = settle(
-      hold({ x: this.#spots[index]!.x + move.x, y: this.#spots[index]!.y + move.y }, this.#v),
-      this.#v,
-    );
-    this.#render({ announce: true });
+    const by = event.shiftKey ? STEP * STRIDE : STEP;
+    const { x, y } = this.#spots[index]!;
+    this.#toFront(index);
+    this.#glide(index, settle({ x: x + way.x * by, y: y + way.y * by }, this.#stage));
   };
 
-  /* Settling ------------------------------------------------------------ */
+  /* Moving -------------------------------------------------------------- */
 
-  #settleTo(index: number, to: Spot): void {
+  #toFront(index: number): void {
+    this.#order = [...this.#order.filter((other) => other !== index), index];
+    this.#squares.forEach((square, i) => {
+      square.style.zIndex = String(this.#order.indexOf(i));
+    });
+  }
+
+  #put(index: number, spot: Spot): void {
+    if (!this.#stage) return;
+    this.#spots[index] = hold(spot, this.#stage);
+    this.#render();
+  }
+
+  /** To its place on the grid, over `motion.settle`. */
+  #glide(index: number, to: Spot): void {
     const from = this.#spots[index]!;
     const near = Math.abs(from.x - to.x) < 1e-4 && Math.abs(from.y - to.y) < 1e-4;
-
     if (calm() || near) {
-      this.#spots[index] = to;
-      this.#render({ announce: true });
+      this.#put(index, to);
+      this.#announce();
       return;
     }
 
     const started = performance.now();
-    const step = (now: number): void => {
-      const t = Math.min(1, (now - started) / motion.settle.duration);
+    const tick = (now: number): void => {
+      if (!this.#tween) return;
+      const t = Math.max(0, Math.min(1, (now - started) / motion.settle.duration));
       const e = 1 - (1 - t) ** 3;
-      this.#spots[index] = {
-        x: from.x + (to.x - from.x) * e,
-        y: from.y + (to.y - from.y) * e,
-      };
-      this.#render({ announce: t === 1 });
-      if (t < 1) this.#frame = requestAnimationFrame(step);
+      this.#put(index, { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e });
+      if (t < 1) {
+        this.#tween.frame = requestAnimationFrame(tick);
+        return;
+      }
+      this.#tween = null;
+      this.#announce();
     };
-    this.#frame = requestAnimationFrame(step);
+    this.#tween = { index, to, frame: requestAnimationFrame(tick) };
+  }
+
+  /** A square still settling is put where it was going, before anything else moves. */
+  #finish(): void {
+    const tween = this.#tween;
+    if (!tween) return;
+    cancelAnimationFrame(tween.frame);
+    this.#tween = null;
+    this.#put(tween.index, tween.to);
   }
 
   /* Drawing ------------------------------------------------------------- */
 
-  /**
-   * How a phrase is set, read off a real one: the font it is measured in, the
-   * height of a line of it, and the room its own padding takes.
-   */
-  #how(): { measure: Measure; line: number; pad: number } {
-    const sample = this.querySelector<HTMLElement>('[data-phrase]');
-    const style = getComputedStyle(sample ?? this.#field!);
-    const size = parseFloat(style.fontSize) || 15;
-    const line = parseFloat(style.lineHeight) || size * 1.4;
-    const pad = (parseFloat(style.paddingLeft) || 0) * 2;
-    const font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
-
+  /** Counts the lines a text takes, in the family it is set in. */
+  #measurer(weight: number, size: number): Measure {
     this.#ruler ??= document.createElement('canvas').getContext('2d');
     const ruler = this.#ruler;
-    if (!ruler) return { measure: () => 1, line, pad };
-    ruler.font = font;
+    if (!ruler) return () => 1;
+    const font = `${weight} ${size}px ${getComputedStyle(this).fontFamily}`;
 
-    const measure: Measure = (text, width) => {
+    return (text, width) => {
+      ruler.font = font;
       const space = ruler.measureText(' ').width;
       let lines = 1;
       let run = 0;
-      for (const word of text.split(/\s+/).filter(Boolean)) {
+      for (const word of text.split(' ')) {
         const w = ruler.measureText(word).width;
-        /* A word that cannot fit means the phrase cannot go here at all. */
         if (w > width) return Infinity;
         if (!run) run = w;
         else if (run + space + w <= width) run += space + w;
@@ -296,101 +296,100 @@ class ThreeSquaresElement extends HTMLElement {
       }
       return lines;
     };
-
-    return { measure, line, pad };
   }
 
-  #render({ announce = false }: { announce?: boolean } = {}): void {
-    if (!this.#field) return;
+  /** The names' boxes on the stage, so a phrase can keep clear of them. */
+  #names(boxes: readonly Box[]): Box[] {
+    return this.#squares.map((square, i) => {
+      const name = square.querySelector<HTMLElement>('.name');
+      const { x0, y0 } = boxes[i]!;
+      const x = x0 + square.clientLeft + (name?.offsetLeft ?? 0);
+      const y = y0 + square.clientTop + (name?.offsetTop ?? 0);
+      return { x0: x, y0: y, x1: x + (name?.offsetWidth ?? 0), y1: y + (name?.offsetHeight ?? 0) };
+    });
+  }
 
-    const made = arrange(this.#spots);
-    const state = stateOf(made);
+  #render(): void {
+    const stage = this.#stage;
+    const field = this.#field;
+    if (!stage || !field) return;
 
-    for (const [index, square] of this.#squares().entries()) {
-      square.setAttribute('style', styleOf({ ...this.#spots[index]!, w: 1, h: 1 }, this.#v));
-      if (this.#held === index) square.style.zIndex = '1';
+    const box = (node: HTMLElement | null, { x0, y0, x1, y1 }: Box): void => {
+      if (!node) return;
+      node.style.left = `${x0}px`;
+      node.style.top = `${y0}px`;
+      node.style.inlineSize = `${x1 - x0}px`;
+      node.style.blockSize = `${y1 - y0}px`;
+    };
+    /* What is gone keeps its last box, and fades there. */
+    const show = (node: HTMLElement | null, where: Box | null): void => {
+      node?.toggleAttribute('data-on', Boolean(where));
+      if (where) box(node, where);
+    };
+    const find = (selector: string): HTMLElement | null => field.querySelector(selector);
+
+    const boxes = this.#spots.map((spot) => boxOf(spot, stage));
+    const made = arrange(boxes);
+    boxes.forEach((where, i) => {
+      box(this.#squares[i] ?? null, where);
+      box(find(`[data-ghost="${i}"]`), where);
+    });
+    made.pairs.forEach((where, i) => show(find(`[data-pair="${PAIRS[i]!.key}"]`), where));
+    show(find('[data-middle]'), made.all);
+
+    const over = find('[data-over]');
+    over?.toggleAttribute('data-on', Boolean(made.all));
+    if (over && made.all) {
+      const { x0, y0, x1, y1 } = made.all;
+      over.style.clipPath = `inset(${y0}px ${stage.width - x1}px ${stage.height - y1}px ${x0}px)`;
     }
 
-    this.#paint(made);
-
-    this.#section?.toggleAttribute('data-all', Boolean(made.all));
-    const words = lineFor(made, this.#states);
-    if (this.#line && words) this.#line.textContent = words;
-
-    if (announce) say(this.#region, this.#sentence(made, state));
-  }
-
-  /** The overlaps, and the phrases that fit in them. */
-  #paint(made: ReturnType<typeof arrange>): void {
-    const { measure, line, pad } = this.#how();
-    const box = this.#field!.getBoundingClientRect();
-    /* One unit, in the pixels the phrases are measured in. */
-    const unit = box.width / U;
-
-    const show = (node: HTMLElement | null, rect: Rect | null): void => {
-      if (!node) return;
-      if (!rect) {
-        node.removeAttribute('data-on');
-        return;
-      }
-      node.setAttribute('data-on', '');
-      node.setAttribute('style', styleOf(rect, this.#v));
+    const say = (key: string, place: Place | null): void => {
+      const node = find(`[data-phrase="${key}"]`);
+      node?.toggleAttribute('data-on', Boolean(place));
+      if (!node || !place) return;
+      node.style.left = `${Math.round(place.x)}px`;
+      node.style.top = `${Math.round(place.y)}px`;
+      node.style.inlineSize = `${Math.round(place.w)}px`;
+      node.style.blockSize = 'auto';
+      node.style.padding = '0';
+      node.style.fontSize = `${stage.type}px`;
     };
-
-    /*
-     * A phrase shows only where it fits: every word on a line of its own
-     * width, and every line inside the band's height. Four lines of it in a
-     * sliver reads as a mistake, so it is simply not shown there — the same
-     * words are set properly in the list beside the stage either way.
-     */
-    const fits = (key: string, where: Rect | null): void => {
-      const node = this.#field!.querySelector<HTMLElement>(`[data-phrase="${key}"]`);
-      if (!node) return;
-
+    const names = this.#names(boxes);
+    const plain = this.#measurer(400, stage.type);
+    made.pairs.forEach((where, i) => {
+      const { key } = PAIRS[i]!;
+      const from = where ? bands(where, made.all) : [];
       const text = this.#phrases[key] ?? '';
-      if (!where || !text) {
-        show(node, null);
-        return;
-      }
-
-      const taken = linesOf(text, where.w * unit - pad, measure);
-      const room = Math.floor((where.h * unit - pad) / line);
-      if (taken > room) {
-        show(node, null);
-        return;
-      }
-
-      /* Two lines, as the phrase is written: what it is, then what it makes. */
-      node.replaceChildren(
-        ...partsOf(text).map((part) => {
-          const span = document.createElement('span');
-          span.textContent = part;
-          return span;
-        }),
-      );
-      show(node, where);
-    };
-
-    made.pairs.forEach((rect, index) => {
-      const key = PAIRS[index]!.key;
-      show(this.#field!.querySelector<HTMLElement>(`[data-pair="${key}"]`), rect);
-      /* The phrase goes in the largest part of the overlap the middle leaves. */
-      fits(key, rect ? (bands(rect, made.all)[0] ?? rect) : null);
+      const chosen = chooseBand(text, from, this.#sides[i] ?? null, stage, names, plain);
+      this.#sides[i] = chosen?.side ?? null;
+      say(key, chosen?.place ?? null);
     });
+    const medium = this.#measurer(500, stage.type);
+    say('all', made.all && placePhrase(this.#phrases['all'] ?? '', made.all, stage, names, medium));
 
-    show(this.#field!.querySelector<HTMLElement>('[data-meet="all"]'), made.all);
-    fits('all', made.all);
+    this.#root?.toggleAttribute('data-all', Boolean(made.all));
+    const words = lineFor(made, this.#states);
+    if (this.#line && words && this.#line.textContent?.trim() !== words) {
+      this.#line.textContent = words;
+      this.#line.dataset['turn'] = this.#line.dataset['turn'] === 'a' ? 'b' : 'a';
+    }
   }
 
   /** What a screen reader is told once a square has come to rest. */
-  #sentence(made: ReturnType<typeof arrange>, state: string): string {
-    if (state === 'all') return `All three overlap. ${this.#phrases['all'] ?? ''}`.trim();
-    const crossing = made.pairs
-      .map((rect, index) => (rect ? PAIRS[index]! : null))
-      .filter((pair): pair is (typeof PAIRS)[number] => Boolean(pair))
-      .map((pair) => `${NAMES[pair.of[0]]} and ${NAMES[pair.of[1]]}`);
-    if (crossing.length === 0) return 'The three squares are apart.';
-    return `${crossing.join(', ')} overlap.`;
+  #announce(): void {
+    if (!this.#stage) return;
+    const made = arrange(this.#spots.map((spot) => boxOf(spot, this.#stage!)));
+    const crossing = made.pairs.flatMap((where, i) =>
+      where ? [`${NAMES[PAIRS[i]!.of[0]]} and ${NAMES[PAIRS[i]!.of[1]]}`] : [],
+    );
+    const words =
+      stateOf(made) === 'all'
+        ? `All three overlap. ${this.#phrases['all'] ?? ''}`.trim()
+        : crossing.length > 0
+          ? `${crossing.join(', ')} overlap.`
+          : 'The three squares are apart.';
+    say(this.querySelector('[role="status"]'), words);
   }
 }
 
